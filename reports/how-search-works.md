@@ -1,8 +1,4 @@
-<!-- Generated from fields-and-search.html by tools/html2md.py; edit the HTML, then regenerate. The HTML version has the styling. -->
-
-<sub>Harvard Forest data archive · hf-dataset-search</sub>
-
-# Fields and Search at Harvard Forest
+# How Search Works: Fields and Indexes
 
 *The structure of a Harvard Forest dataset description, the fields consulted by the archive's own search and by the new search engine, and the rank-fusion step that combines the new engine's two result lists.*
 
@@ -13,6 +9,7 @@ Every Harvard Forest dataset — take `hf206`, *Microclimate at Harvard Forest H
 1. **The landing page** on the Harvard Forest website (`showData.html?id=hf206`). This is what a person sees: a title, an abstract, who made it, where, when, and a "Detailed Metadata" section listing every data file and every column in it.
 2. **The EML file.** It is linked from the landing page: the row labelled **EML file:** points to `data/eml/hf206.xml`. EML (Ecological Metadata Language) is an XML format: the same information as the landing page, but as tagged text a program can read. The landing page is *generated from* this file.
 3. **Copies at EDI and DataONE.** Harvard Forest publishes each dataset to the Environmental Data Initiative, which gives it a package id (`knb-lter-hfr.206.30`) and a DOI. Both links are on the landing page too. The EML there is byte-for-byte the same file.
+
 The actual data — the CSV files with the measurements — is separate. The EML *describes* the CSVs (what each column means, its unit) but does not contain them. Search engines index the description, not the numbers.
 
 ### What the EML file contains
@@ -22,22 +19,22 @@ Counting across all 459 Harvard Forest EML files, these elements appear. "459" m
 | Group | EML element | What it holds | Datasets with it |
 |---|---|---|---|
 | What | `title` | One line | 459 |
-| `abstract` | A paragraph or two | 459 |  |
-| `keywordSet` | Three lists: LTER controlled vocabulary, LTER core area, and a default set (Harvard Forest, HFR, LTER, USA) | 459 |  |
-| `methods` | How the data was collected, in prose | 459 |  |
+| | `abstract` | A paragraph or two | 459 |
+| | `keywordSet` | Three lists: LTER controlled vocabulary, LTER core area, and a default set (Harvard Forest, HFR, LTER, USA) | 459 |
+| | `methods` | How the data was collected, in prose | 459 |
 | Who | `creator` | Investigators (name, organisation) | 459 |
-| `contact` | Who to ask | 459 |  |
-| `associatedParty` | Other people involved | 320 |  |
+| | `contact` | Who to ask | 459 |
+| | `associatedParty` | Other people involved | 320 |
 | Where / when | `geographicCoverage` | Place name plus a bounding box of coordinates | 459 |
-| `temporalCoverage` | Start and end dates | 450 |  |
-| `taxonomicCoverage` | Species studied, Latin and common names | 282 |  |
+| | `temporalCoverage` | Start and end dates | 450 |
+| | `taxonomicCoverage` | Species studied, Latin and common names | 282 |
 | The files | `dataTable` | One per CSV: filename, a one-line description, and every column as an `attribute` with a name, a definition sentence, and a unit | 413 |
-| `otherEntity` | Non-table files: shapefiles, images, zips | 167 |  |
-| `unit` | Units on columns (celsius, micromolePerMeterSquaredPerSecond…) | 400 |  |
+| | `otherEntity` | Non-table files: shapefiles, images, zips | 167 |
+| | `unit` | Units on columns (celsius, micromolePerMeterSquaredPerSecond…) | 400 |
 | Admin | `project`, `funding` | "Harvard Forest Long-Term Ecological Research", NSF grant numbers | 459 |
-| `intellectualRights`, `licensed` | CC0, plus the "please keep the creators informed" text | 459 |  |
-| `pubDate`, `maintenance` | Release date; "ongoing" or "completed" | 459 |  |
-| `alternateIdentifier` | The DOI | 458 |  |
+| | `intellectualRights`, `licensed` | CC0, plus the "please keep the creators informed" text | 459 |
+| | `pubDate`, `maintenance` | Release date; "ongoing" or "completed" | 459 |
+| | `alternateIdentifier` | The DOI | 458 |
 | Custom | `additionalMetadata` | Harvard Forest's own tags: `studyType` and `researchTopic` | 459 |
 
 The 46 datasets with no `dataTable` are ones whose files are not tables — GIS layers, photos — described as `otherEntity` instead. `hf206` alone has 5 tables and 344 columns.
@@ -91,8 +88,6 @@ Tested live on 19 September 2026:
 
 The new engine builds **three separate indexes** from the EML, each fed different fields, and combines two of them at search time. The next section explains each; this table is the summary. Dots mark which fields go where.
 
-● Harvard Forest search ● new: dataset index (TF-IDF) ● new: column index (TF-IDF) ● new: semantic index (bge-m3)
-
 | Field (from the EML) | Harvard Forest | Dataset index | Column index | Semantic |
 |---|---|---|---|---|
 | Title | ● | ● ×4 | – | ● |
@@ -121,7 +116,7 @@ The new engine builds **three separate indexes** from the EML, each fed differen
 | **Only Harvard Forest reads** | methods, investigators, contact, location, ID, taxa, years |
 | **Only the new engine reads** | table descriptions, table filenames, column names, column definitions, column units |
 
-> **Fields not indexed.** The new engine does not index **methods** or **people**; the Harvard Forest search does. A search for an investigator's name, or for a technique mentioned only in the methods text, works on the Harvard Forest site and not in the new engine. The parser already extracts both, so adding them is small — but it has not been tested, and adding text to a TF-IDF index can hurt as well as help (folding column definitions into the dataset index was tried and dropped recall from 0.90 to 0.80).
+> **Fields not indexed.** The new engine does not index **methods** or **people**; the Harvard Forest search does. A search for an investigator's name, or for a technique mentioned only in the methods text, works on the Harvard Forest site and not in the new engine. The parser already extracts both fields.
 
 ## 4. What feeds the new engine's three indexes
 
@@ -137,7 +132,7 @@ Instead, definitions get their own index at column granularity: 15,395 tiny docu
 
 ### **semantic index** one vector per dataset, bge-m3
 
-No word matching at all. The bge-m3 model reads a text and produces a **vector**: a list of 1,024 numbers that captures what the text is about, such that texts with similar meaning get vectors pointing in similar directions. Each dataset is turned into one vector from its title, keywords, abstract, *and* all its distinct column definitions (up to 20,000 characters). At search time your query is turned into a vector the same way, and every dataset is scored by the **cosine** between the two — 1.0 for identical direction, ~0.3 for unrelated. Here the definitions help (tested: 0.14 → 0.43 on paraphrased queries), which is the opposite of what they did to TF-IDF. That is why the two indexes are built from different text.
+No word matching at all. The bge-m3 model reads a text and produces a **vector**: a list of 1,024 numbers that captures what the text is about, such that texts with similar meaning get vectors pointing in similar directions. Each dataset is turned into one vector from its title, keywords, abstract, *and* all its distinct column definitions (up to 20,000 characters). At search time your query is turned into a vector the same way, and every dataset is scored by the **cosine** between the two — 1.0 for identical direction, ~0.3 for unrelated. Here the definitions help: a vector gains from the extra description, where word matching is diluted by it. That is why the two indexes are built from different text.
 
 This is the engine that answers "how much sunlight reaches the forest floor" with a PAR dataset. Its weakness is the mirror image: it is fuzzy about exact names and sites, so on the full 10,639-package EDI corpus, where a dozen sites have tower microclimate data, it loses more than word matching does.
 
@@ -145,7 +140,7 @@ This is the engine that answers "how much sunlight reaches the forest floor" wit
 
 The scores from the two engines are not comparable — a cosine of 0.62 and a TF-IDF score of 0.09 mean nothing next to each other. So hybrid ignores scores and uses **ranks**. The method is called reciprocal rank fusion.
 
-1. **Semantic** scores *all 458* datasets and ranks them 1 to 458.
+1. **Semantic** scores *every* dataset and ranks them all.
 2. **Lexical** returns its top **60**: 45 from the dataset index, up to 15 injected from the column index.
 3. Each dataset gets a fused score, one term per list it appears in:
 ```
@@ -175,4 +170,4 @@ That is the entire mechanism: two engines with complementary failure modes — o
 
 ---
 
-* Sources: the `hf206` landing page and EML file; element counts over the 459 EML files harvested from EDI on 14 September 2026; Harvard Forest's search pages, probed live 19 September 2026; `hf_search/corpus.py`, `lexical.py`, `semantic.py`, `hybrid.py`; and one traced hybrid query. Written for the `hf-dataset-search` project. *
+* Sources: the `hf206` landing page and EML file; element counts over the 459 EML files harvested from EDI on 14 September 2026; Harvard Forest's search pages, probed live 19 September 2026; `hf_search/corpus.py`, `lexical.py`, `semantic.py`, `hybrid.py`; and one traced hybrid query.*
