@@ -12,13 +12,13 @@ data/eml/
 .DS_Store
 .idea/
 .vscode/
+*.log
 
-# EDI corpus (edisearch/). Listings and raw EML are refetched by the probe
-# and the harvester, not committed. records.jsonl ships once M1 produces it.
-data/probe/
+# EDI corpus (edisearch/). Raw EML is refetched by the harvester, not committed.
 data/raw/
-data/evalset/fulltext/
-data/evalset/datasets/
+# Citation-test working files stay local; only the human verdicts ship.
+data/evalset/*
+!data/evalset/verdicts.json
 # working copies; the packed .gz / .f16.npy versions ship instead (GitHub's 100 MB limit)
 data/records.jsonl
 data/edi_embeddings.npy

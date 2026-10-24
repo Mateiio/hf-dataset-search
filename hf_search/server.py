@@ -83,7 +83,7 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):                # quieter console
-        if "/api/" in (args[0] if args else ""):
+        if args and "/api/" in str(args[0]):
             super().log_message(fmt, *args)
 
     def _send(self, code: int, body: bytes, ctype: str) -> None:

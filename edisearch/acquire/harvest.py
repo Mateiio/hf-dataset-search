@@ -4,7 +4,7 @@
     python -m edisearch.acquire.harvest knb-lter-hfr --no-parse
     python -m edisearch.acquire.harvest edi --force
 
-Route, per decision 0010: PASTA+ for everything. One search call lists every
+Route: PASTA+ for everything. One search call lists every
 current `scope.identifier.revision` in the scope; one `readMetadata` per
 package fetches the EML. Two requests per second, GET only, resumable: a
 package whose file is on disk is not fetched again. A package that gets a new
@@ -12,7 +12,7 @@ revision gets a new file; the old one stays on disk but leaves the corpus,
 because the corpus is built from the current list, not from the directory.
 
 Parsing reuses `hf_search.eml.parse` unchanged and adds the identity fields
-the plan's `records.jsonl` interface names. `indexed_text` is not stored: the
+each `records.jsonl` row carries. The indexed text is not stored: the
 engines build it from the record through `hf_search.corpus` at index time,
 exactly as they do for the Harvard Forest corpus, so storing it would only
 be a second copy that could drift.
@@ -93,7 +93,7 @@ def harvest(scope: str, force: bool = False, verbose: bool = True) -> dict:
 # ------------------------------------------------------------------ parse
 
 def record(scope: str, pid: str, path: Path) -> dict:
-    """The plan's records.jsonl row: the reused parser's fields plus identity."""
+    """One records.jsonl row: the reused parser's fields plus identity."""
     rec = eml.parse(path)
     sc, ident, rev = pasta.split_id(pid)
     m = _DOI.search(path.read_bytes())

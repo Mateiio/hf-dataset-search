@@ -1,10 +1,10 @@
 # Evaluation
 
-Rendered 2026-09-14 by `python -m edisearch.measure.report` from `data/results.jsonl`. Indexed: 10,639 current EDI packages across 37 scopes (`data/records.jsonl`). Methods: `lexical`, `bm25`, `semantic`, `hybrid`, `hybrid-bm25`. Retrieval depth 100; a query's rank is the first position of any package in its relevant series (series = `scope.identifier`). Overlap is the pinned measure in `measure/overlap.py`: stemmed, stopword-free query tokens found anywhere in the indexed document, over query tokens.
+Rendered 2026-10-24 by `python -m edisearch.measure.report` from `data/results.jsonl`. Indexed: 10,639 current EDI packages across 37 scopes (`data/records.jsonl.gz`). Methods: `lexical`, `bm25`, `semantic`, `hybrid`, `hybrid-bm25`. Retrieval depth 100; a query's rank is the first position of any package in its relevant series (series = `scope.identifier`). Overlap is the pinned measure in `measure/overlap.py`: stemmed, stopword-free query tokens found anywhere in the indexed document, over query tokens.
 
 ## citation queries, n = 3
 
-**Stage: demonstration.** Ten-ish queries is an existence proof. The table below is the whole result: no percentages, no correlation, no test, no claim about which method is better.
+**Stage: demonstration.** Fewer than 30 queries is an existence proof. The table below is the whole result: no percentages, no correlation, no test, no claim about which method is better.
 
 | Query | Target | Overlap | `lexical` | `bm25` | `semantic` | `hybrid` | `hybrid-bm25` |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -19,4 +19,4 @@ Rendered 2026-09-14 by `python -m edisearch.measure.report` from `data/results.j
 ## What this report does not support
 
 - `citation`, n = 3: no statement about which method is better, no correlation with overlap, no effect size. A demonstration only
-- No human-written query set exists yet (M4c is blocked on the human-subjects route), so nothing here says how these queries relate to what people type
+- No human-written query set exists yet, so nothing here says how these queries relate to what people type

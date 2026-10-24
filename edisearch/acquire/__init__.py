@@ -1,1 +1,1 @@
-"""Metadata in. DataONE is the only route; see `dataone.py` for why."""
+"""Metadata in: EDI's PASTA+ API, authenticated, read methods only."""

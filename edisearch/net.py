@@ -1,8 +1,8 @@
 """One throttled GET for every remote this package talks to.
 
 Two requests per second per host, regardless of what any documentation says
-about limits. Every host here is shared research infrastructure: DataONE's
-coordinating node, EDI's portal, DataCite, OpenAlex, Europe PMC, publishers.
+about limits. Every host here is shared research infrastructure: EDI's PASTA+ API,
+DataCite, OpenAlex, Europe PMC, publishers.
 Short exponential retry on transient failures, none on 403/404.
 """
 

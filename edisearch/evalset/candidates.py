@@ -1,14 +1,12 @@
-"""M3-lite: what fraction of citation links yield a usable query sentence?
+"""Find candidate query sentences in papers that cite EDI datasets.
 
-    python -m edisearch.evalset.yield_probe            50 links, seed 0
-    python -m edisearch.evalset.yield_probe --n 100 --seed 1
+    python -m edisearch.evalset.candidates            50 links, seed 0
+    python -m edisearch.evalset.candidates --n 100 --seed 1
 
-Decision 0009 puts this ahead of the harvest: thousands of links exist, and
-the number that decides the venue is how many survive as sentences a person
-would recognise as describing the dataset. This script measures the
-mechanical half -- can the paper be read, does it name the dataset, how --
-and writes every candidate out for a person to judge. It makes no claim
-about usability itself.
+For a sample of citation links this measures the mechanical half -- can the
+paper be read, does it name the dataset, how -- and writes every candidate
+sentence to a worksheet for a person to judge. It makes no claim about
+usability itself.
 
 Steps, all cached under `data/evalset/`:
 
@@ -16,8 +14,8 @@ Steps, all cached under `data/evalset/`:
 2. sample       n pairs, fixed seed, uniform over the pool -> yield_sample.json
 3. dataset      title, package id, creators, year per DOI -> datasets/
 4. text         full text of the citing paper, if open -> fulltext/
-5. extract      sentences naming the dataset, by kind -> yield_probe.jsonl
-6. report       docs/yield_probe.md: the funnel, then every pair for reading
+5. extract      sentences naming the dataset, by kind -> candidates.jsonl
+6. worksheet    worksheet.md: the funnel, then every pair for reading
 
 Uniform sampling over the pool, not stratified by source, so the rate is the
 pool's rate. Source is recorded per pair so a difference shows up anyway.
@@ -28,20 +26,19 @@ from __future__ import annotations
 import argparse
 import json
 import random
-import shutil
 import sys
 from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
 from edisearch.evalset import citations, extract, fulltext
-from edisearch.paths import DOCS, EVALSET, FIXTURES
+from edisearch.paths import EVALSET
 
 LINKS = EVALSET / "links.jsonl"
 SAMPLE = EVALSET / "yield_sample.json"
 DATASETS = EVALSET / "datasets"
-OUT = EVALSET / "yield_probe.jsonl"
-REPORT = DOCS / "yield_probe.md"
+OUT = EVALSET / "candidates.jsonl"
+REPORT = EVALSET / "worksheet.md"
 
 
 def load_links(force: bool = False) -> list[dict]:
@@ -85,31 +82,6 @@ def dataset(doi: str) -> dict:
     return d
 
 
-def save_fixtures(results: list[dict]) -> None:
-    """One real response per endpoint, taken from the cache, per the plan."""
-    fx = FIXTURES
-    (fx / "datacite").mkdir(parents=True, exist_ok=True)
-    (fx / "openalex").mkdir(exist_ok=True)
-    (fx / "europepmc").mkdir(exist_ok=True)
-    done = set()
-    for r in results:
-        d = fulltext.folder(r["citing_doi"])
-        ds = DATASETS / f"{fulltext.slug(r['dataset_doi'])}.json"
-        if "doi" not in done and ds.exists():
-            shutil.copy(ds, fx / "datacite" / "doi_record.json"); done.add("doi")
-        if "oa" not in done and (d / "openalex.json").exists():
-            shutil.copy(d / "openalex.json", fx / "openalex" / "work.json"); done.add("oa")
-        if "ep" not in done and (d / "europepmc.json").exists():
-            shutil.copy(d / "europepmc.json", fx / "europepmc" / "search.json"); done.add("ep")
-        if "xml" not in done and (d / "fulltext.xml").exists():
-            shutil.copy(d / "fulltext.xml", fx / "europepmc" / "fulltext.xml"); done.add("xml")
-    if not (fx / "datacite" / "events_page.json").exists():
-        code, body, _ = citations.net.get(
-            f"{citations.API}/events?prefix={citations.PREFIX}"
-            "&relation-type-id=references&page%5Bsize%5D=3")
-        (fx / "datacite" / "events_page.json").write_bytes(body)
-
-
 def run(n: int, seed: int, force: bool) -> list[dict]:
     rows = load_links(force)
     print(f"{len(rows):,} distinct (dataset, paper) pairs in the pool")
@@ -139,7 +111,6 @@ def run(n: int, seed: int, force: bool) -> list[dict]:
         print(f"  {i:3d} {link['citing_doi'][:32]:32s} {meta.get('outcome') or '-':12s} "
               f"{(hits[0]['kind'] if hits else '-'):12s} {ds.get('package_id')}")
     OUT.write_text("".join(json.dumps(r) + "\n" for r in results), encoding="utf-8")
-    save_fixtures(results)
     return results
 
 
@@ -163,9 +134,9 @@ def report(results: list[dict], pool: int, seed: int) -> Path:
 
     L = []
     w = L.append
-    w("# Yield probe: citation links to candidate query sentences")
+    w("# Worksheet: citation links to candidate query sentences")
     w("")
-    w(f"Run {date.today().isoformat()} by `python -m edisearch.evalset.yield_probe`, "
+    w(f"Run {date.today().isoformat()} by `python -m edisearch.evalset.candidates`, "
       f"n = {n}, seed {seed}, sampled uniformly from {pool:,} distinct (dataset, paper) "
       "pairs in DataCite. Mechanical yield only: whether the paper could be read and "
       "whether it names the dataset. **Whether a sentence describes what the dataset "
@@ -215,8 +186,8 @@ def report(results: list[dict], pool: int, seed: int) -> Path:
         w(f"**Verdicts so far:** {judged} of {n} judged: " +
           ", ".join(f"{k} {v}" for k, v in c.most_common()) +
           f". Yield {c['usable']}/{judged} of judged pairs, {c['usable']}/{n} of sampled links. "
-          "Pre-screened by the coding agent, confirmed by the owner; verdicts live in "
-          "`data/evalset/verdicts.json` and survive a regenerated report.")
+          "Verdicts live in "
+          "`data/evalset/verdicts.json` and survive a regenerated worksheet.")
         w("")
     w("Read the sentence(s). Mark **usable** if a person who had never seen the "
       "dataset could tell from the sentence roughly what it contains; **use-only** "
@@ -224,7 +195,7 @@ def report(results: list[dict], pool: int, seed: int) -> Path:
       "neither. Write the verdict in the last column and the yield is the count. "
       "A hit marked *reference list* is the bibliography entry, which proves the "
       "citation but is not a query; judge the *body* hits, and where there are none "
-      "the body sentence has still to be found (M3's marker resolution).")
+      "the body sentence has still to be found.")
     w("")
     for r in results:
         d, p = r["dataset"], r["paper"]

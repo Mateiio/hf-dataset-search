@@ -1,6 +1,6 @@
 """The EDI corpus as the engines see it, and where its vectors live.
 
-`data/records.jsonl` (M1) holds one JSON object per package with the reused
+`data/records.jsonl` holds one JSON object per package with the reused
 parser's fields plus identity. Read back through `eml.Record.from_dict`, the
 rows are the same `Record` objects `hf_search`'s engines were written for, so
 `LexicalIndex`, `SemanticIndex` and `HybridIndex` index them unchanged.
@@ -8,7 +8,7 @@ rows are the same `Record` objects `hf_search`'s engines were written for, so
 Vectors sit beside the Harvard Forest ones under different names, so the
 original demo keeps working from the same clone:
 
-    data/embeddings.npy          458 Harvard Forest archive datasets (v1-hf-only)
+    data/embeddings.npy          458 Harvard Forest archive datasets
     data/edi_embeddings.npy      the EDI corpus, however many scopes are harvested
 
 What ships in the repository is the packed form, because GitHub refuses

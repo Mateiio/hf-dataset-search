@@ -18,8 +18,8 @@ lexical indexes over 10,639 packages take a few seconds, the vectors load
 from disk.
 
 The evaluation endpoint reads `data/results.jsonl`, `data/queries.jsonl`
-and the yield probe's verdict file and returns exactly what
-`docs/evaluation.md` shows, so the page can render the per-query table and
+and `data/evalset/verdicts.json` and returns exactly what
+`reports/evaluation.md` shows, so the page can render the per-query table and
 the disagreement cases without anyone explaining them.
 """
 
@@ -104,7 +104,7 @@ def _jsonable(o):
 
 
 def _evaluation() -> dict:
-    """What docs/evaluation.md shows, as data."""
+    """What reports/evaluation.md shows, as data."""
     results_path, queries_path = DATA / "results.jsonl", DATA / "queries.jsonl"
     if not results_path.exists() or not queries_path.exists():
         return {"n": 0, "queries": [], "methods": [], "note": "no evaluation run yet"}
@@ -143,7 +143,7 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt, *args):
-        if "/api/" in (args[0] if args else ""):
+        if args and "/api/" in str(args[0]):
             super().log_message(fmt, *args)
 
     def _send(self, code: int, body: bytes, ctype: str) -> None:

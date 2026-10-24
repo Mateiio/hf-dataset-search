@@ -11,9 +11,8 @@ both deliberate:
 - Incremental. Package ids carry the revision, so a re-harvested package with
   a new revision is a new id and gets embedded; ids no longer in the corpus
   are dropped. Nothing already embedded is sent to the model twice
-- Throughput is measured and printed, because it is the one number M7 needs
-  before deciding whether the whole contributed tier can be embedded on this
-  machine
+- Throughput is measured and printed, so the cost of embedding the whole
+  contributed tier on a given machine is known before it starts
 """
 
 from __future__ import annotations

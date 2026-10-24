@@ -9,9 +9,8 @@ vaguer on identifiers. Measured recall@5:
     semantic     0.90       0.43
     hybrid       1.00       0.29
 
-They are combined by RANK, not by score. Score-level blending was tried and
-failed: attribute and dataset cosines live on different scales, and any fixed
-weight drowns one signal or the other. Reciprocal rank fusion never needs the
+They are combined by RANK, not by score: attribute and dataset cosines live
+on different scales, and any fixed weight drowns one signal or the other. Reciprocal rank fusion never needs the
 two scales to be commensurable.
 
 Hybrid is the default for normal phrasing. For deliberately loose phrasing,

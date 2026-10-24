@@ -3,9 +3,8 @@
 A query built from one revision or one period of a long-running dataset is
 not a miss when a sibling is returned, so relevance is judged on series
 ids, not package ids: a ranked package counts as a hit if its series is in
-the query's relevant set. Series ids are `scope.identifier` (M5's trivial
-grouping; the title heuristic for one series under several identifiers is
-layered on top when it exists).
+the query's relevant set. Series ids are `scope.identifier`; one series
+published under several identifiers is not grouped yet.
 
 All metrics take the ranked list of package ids and a map from package id
 to series id. `rank` is 1-based, None when nothing relevant is in the list.

@@ -3,14 +3,14 @@
 PASTA+ at pasta.lternet.edu is EDI's own API and the source of truth for
 which packages exist and which revision is current. It refuses every method
 this project needs to anonymous callers (403, "Public Access ... is not
-authorized"), but answers an authenticated one. Decision 0010 (2026-09-14):
-harvest through PASTA+ with the owner's EDI access key; keep DataONE as the
-anonymous cross-check (`probe.py`).
+authorized"), but answers an authenticated one. The access key comes with a
+free EDI profile: sign in at portal.edirepository.org with ORCID or Google.
 
 Credential handling, and this is the whole of it:
 
-- The access key is read from one file, `EDI_ACCESS_KEY_FILE` or
-  `<crtusers>/secrets/edi_access_key`, outside every repo and zip
+- The access key is read from one file: `EDI_ACCESS_KEY_FILE` if set,
+  otherwise `../../../secrets/edi_access_key` relative to the repo, so it
+  sits outside every repo and zip
 - It is exchanged once per process for a token at
   `auth.edirepository.org/auth/v1/key`; the token lives in this module's
   memory and is sent as a cookie. Tokens last 96 hours; a 401 mid-run
@@ -46,7 +46,7 @@ from edisearch.paths import ROOT
 PASTA = "https://pasta.lternet.edu/package"
 AUTH = "https://auth.edirepository.org/auth/v1"
 
-# Sibling of prj/, per the owner's layout: C:\crtusers\matei\secrets\...
+# Default: ../../../secrets/edi_access_key relative to the repo, outside it.
 KEY_FILE = Path(os.environ.get(
     "EDI_ACCESS_KEY_FILE",
     ROOT.parent.parent.parent / "secrets" / "edi_access_key"))

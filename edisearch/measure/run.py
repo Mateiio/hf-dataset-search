@@ -6,7 +6,7 @@
 Reads `data/queries.jsonl` and `data/qrels.jsonl` (every origin: citation,
 generated, human), scores each query with each method over the whole
 harvested corpus, and writes one line per (query, method) to
-`data/results.jsonl` in the plan's interface:
+`data/results.jsonl`:
 
     {"query_id", "method", "ranked_package_ids", "overlap", "rank", "origin"}
 

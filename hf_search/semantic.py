@@ -37,12 +37,10 @@ class _Store:
 class SemanticIndex:
     """Dataset-level vectors only.
 
-    Column-level vectors were tried and dropped. Promoting a dataset by its
-    best-matching column lost to plain dataset vectors on six of seven
-    paraphrase queries: column texts are short, so their cosine against a short
-    query runs systematically high, and an unrelated dataset's stray column
-    outranks the right dataset's. The trick that helps TF-IDF does not transfer
-    to a dense encoder.
+    Column texts are short, so their cosine against a short query runs
+    systematically high: promoting a dataset by its best-matching column would
+    let an unrelated dataset's stray column outrank the right one. Column
+    matching is left to the TF-IDF column index in `lexical.py`.
     """
 
     def __init__(self, ids, vectors, records=None):

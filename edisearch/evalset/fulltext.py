@@ -196,7 +196,7 @@ def manual_file(doi: str) -> Path | None:
 
     `data/evalset/manual/<doi-slug>.pdf` (or `.xml` for JATS). The slug is
     the DOI lowercased with everything but letters, digits, `.`, `_` and `-`
-    replaced by `_`; `docs/yield_probe.md` prints it per walled pair.
+    replaced by `_`; `data/evalset/worksheet.md` prints it per walled pair.
     """
     for ext in (".pdf", ".xml"):
         p = MANUAL / f"{slug(doi)}{ext}"

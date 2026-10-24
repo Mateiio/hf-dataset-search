@@ -1,0 +1,62 @@
+{
+ "10.6073/pasta/1688bdf9c001c89972d2cb53d242c4ef|10.21203/rs.3.rs-859794/v1": {
+  "hit": null,
+  "judged": "2026-09-14",
+  "note": "data availability statement",
+  "verdict": "use-only"
+ },
+ "10.6073/pasta/1f05f1f52a2759dc096da9c24e88b1e8|10.1038/s41598-018-25414-8": {
+  "hit": null,
+  "judged": "2026-09-14",
+  "note": "",
+  "verdict": "usable"
+ },
+ "10.6073/pasta/42727d38837cb4bdf04ce4e0d158ea92|10.5194/bg-2020-304": {
+  "hit": null,
+  "judged": "2026-09-14",
+  "note": "bibliography entry, the dataset's own title",
+  "verdict": "skip"
+ },
+ "10.6073/pasta/5683662180499904732e654e3869f3e6|10.1002/ecs2.4208": {
+  "hit": null,
+  "judged": "2026-09-14",
+  "note": "data availability statement",
+  "verdict": "use-only"
+ },
+ "10.6073/pasta/a5a4d4154e0a8181a5523b4d9c49ed99|10.5194/essd-2023-222": {
+  "hit": null,
+  "judged": "2026-09-14",
+  "note": "bibliography entry misread as body (Copernicus preprint)",
+  "verdict": "skip"
+ },
+ "10.6073/pasta/ab7c87401f08db2e682b428e524fec03|10.32942/x2z31q": {
+  "hit": null,
+  "judged": "2026-09-14",
+  "note": "",
+  "verdict": "usable"
+ },
+ "10.6073/pasta/c96875918bb9c86d330a457bf4295cd9|10.5194/hess-23-3765-2019": {
+  "hit": null,
+  "judged": "2026-09-14",
+  "note": "data availability list",
+  "verdict": "use-only"
+ },
+ "10.6073/pasta/dd706bbd8bae2386517d3bf20be02396|10.1073/pnas.2502289122": {
+  "hit": null,
+  "judged": "2026-09-14",
+  "note": "deposited-at statement",
+  "verdict": "use-only"
+ },
+ "10.6073/pasta/edd9e457fd22a703a587cc8608d54bde|10.1371/journal.pclm.0000049": {
+  "hit": null,
+  "judged": "2026-09-14",
+  "note": "data availability list, paper cites 5 EDI datasets",
+  "verdict": "use-only"
+ },
+ "10.6073/pasta/f5740876b68ec42b695c39d8ad790cee|10.5194/hess-24-17-2020": {
+  "hit": null,
+  "judged": "2026-09-14",
+  "note": "",
+  "verdict": "usable"
+ }
+}

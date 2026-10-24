@@ -1,21 +1,19 @@
-"""M2 acceptance: the original 17 queries over the EDI corpus, like for like.
+"""The original 17 queries over the EDI corpus, like for like.
 
     python -m edisearch.measure.reproduce
 
-The repo's README reports, on 17 hand-written queries over the 458 Harvard
-Forest archive datasets: lexical 0.90 / 0.00, semantic 0.90 / 0.43, hybrid
-1.00 / 0.29 recall@5 on the 10 natural and 7 paraphrase queries. (The plan's
-"recall@5 of 1.00 on 17 queries" was that table's natural column.) The plan's rule: before anything else changes, reproduce that
-number over the EDI harvest of the same 459 packages with the same engines
-unchanged. If it does not reproduce, the corpus or the index differs and that
-has to be understood first. Only then is BM25 recorded beside TF-IDF.
+The original Harvard Forest engine scores, on 17 hand-written queries over
+the 458 archive datasets: lexical 0.90 / 0.00, semantic 0.90 / 0.43, hybrid
+1.00 / 0.29 recall@5 on the 10 natural and 7 paraphrase queries. This
+checks that the EDI harvest of the same 459 packages, with the same engines
+unchanged, gives the same numbers, and records BM25 beside TF-IDF.
 
 Both corpora are scored here, in one run, on one machine, so the comparison
 is between two columns of the same table rather than a README written on a
 different day. The query targets are the same datasets under two id schemes:
 `hf116` in the archive, `knb-lter-hfr.116.<rev>` in EDI.
 
-Writes `docs/reproduction.md`.
+Writes `reports/reproduction.md`.
 """
 
 from __future__ import annotations
@@ -27,9 +25,9 @@ from hf_search import corpus as hf_corpus
 from hf_search.benchmark import NATURAL, PARAPHRASE, rank_of
 from hf_search.hybrid import get_engine as hf_engine
 from edisearch.index import store
-from edisearch.paths import DOCS
+from edisearch.paths import REPORTS
 
-REPORT = DOCS / "reproduction.md"
+REPORT = REPORTS / "reproduction.md"
 HF_MODES = ("lexical", "semantic", "hybrid")
 
 
@@ -105,8 +103,8 @@ def _write(res, names):
     w("")
     w(f"Run {res['date']} by `python -m edisearch.measure.reproduce`. Both corpora scored "
       f"in the same process on the same machine: the archive corpus is the repo's shipped "
-      f"`data/records.json` ({res['hf_size']} datasets, tag `v1-hf-only`); the EDI corpus is "
-      f"the M1 harvest of `knb-lter-hfr` ({res['edi_size']} packages) parsed by the same "
+      f"`data/records.json` ({res['hf_size']} datasets); the EDI corpus is "
+      f"the harvest of `knb-lter-hfr` ({res['edi_size']} packages) parsed by the same "
       f"`eml.py`. Engines are `hf_search`'s, unchanged; `bm25` is the new baseline.")
     w("")
     w("## Recall@5")
@@ -121,10 +119,9 @@ def _write(res, names):
     ok = all(abs(a[f"archive/{m}"] - e[f"edi/{m}"]) < 1e-9 for m in HF_MODES)
     w("**Like for like:** " + (
         "every unchanged engine scores the same on the EDI harvest as on the archive "
-        "corpus, rank for rank, and the archive column matches the README's table "
+        "corpus, rank for rank, and the archive column matches the original engine's numbers "
         "(lexical 0.90 / 0.00, semantic 0.90 / 0.43, hybrid 1.00 / 0.29). The corpus "
-        "and the index reproduce. The plan's \"recall@5 of 1.00 on 17 queries\" was the "
-        "natural column of that table; there was never a 1.00 on all 17."
+        "and the index reproduce."
         if ok else
         "the unchanged engines do **not** score the same on the two corpora. Per-query "
         "ranks below show where; that has to be understood before anything else changes."))
@@ -159,8 +156,8 @@ def _write(res, names):
       "fuses it with the same dense vectors by the same reciprocal rank fusion.")
     w("")
     w("Seventeen queries is a regression check, not a measurement. The author of these "
-      "queries built the system, so they cannot serve as the human arm of the evaluation "
-      "(decision 0009); they exist to show the port did not break anything.")
+      "queries built the system, so they cannot serve as the human arm of the evaluation; "
+      "they exist to show the port did not break anything.")
     w("")
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("\n".join(L), encoding="utf-8")

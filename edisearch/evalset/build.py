@@ -1,8 +1,8 @@
-"""M4a: turn the owner's verdicts into queries.jsonl and qrels.jsonl.
+"""Turn the judged verdicts into queries.jsonl and qrels.jsonl.
 
     python -m edisearch.evalset.build
 
-The owner reads `docs/yield_probe.md` and writes one word after each
+A person reads `data/evalset/worksheet.md` and writes one word after each
 `- **Verdict:**` line:
 
     usable      a stranger could tell from the sentence what the dataset holds
@@ -13,15 +13,15 @@ The owner reads `docs/yield_probe.md` and writes one word after each
 Optionally `#2` picks the second listed hit instead of the marked candidate,
 and anything after that is a note. The verdicts are saved to
 `data/evalset/verdicts.json` keyed by (dataset DOI, citing DOI), so they
-survive a regenerated report and a larger sample.
+survive a regenerated worksheet and a larger sample.
 
 Only `usable` pairs become queries. `use-only` pairs are kept in the verdict
-file and counted in the report, because the plan's staged ladder reports n
-and the yield, not just the survivors. Every query stores the citing DOI and
-character offsets into the saved text, which is what a released collection
-publishes instead of the harvested sentences (plan, M4a, copyright).
+file and counted, because the report states n and the yield, not just the
+survivors. Every query stores the citing DOI and character offsets into the
+saved text, so a released collection can publish offsets instead of the
+harvested sentences.
 
-Interfaces are the plan's:
+Formats:
 
     data/queries.jsonl  {query_id, text, origin, provenance, created_at}
     data/qrels.jsonl    {query_id, package_id, series_id, relevance}
@@ -35,7 +35,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from edisearch.evalset import yield_probe
+from edisearch.evalset import candidates
 from edisearch.paths import DATA, EVALSET
 
 VERDICTS = EVALSET / "verdicts.json"
@@ -47,11 +47,11 @@ _VERDICT = re.compile(r"^- \*\*Verdict:\*\*\s*(.*)$", re.M)
 WORDS = ("usable", "use-only", "vague", "skip")
 
 
-def read_verdicts(report: Path = yield_probe.REPORT) -> dict:
-    """{(dataset_doi, citing_doi): {"verdict", "hit", "note"}} from the report."""
+def read_verdicts(report: Path = candidates.REPORT) -> dict:
+    """{(dataset_doi, citing_doi): {"verdict", "hit", "note"}} from the worksheet."""
     text = report.read_text(encoding="utf-8")
     rows = {(r["dataset_doi"], r["citing_doi"]): r
-            for r in (json.loads(l) for l in yield_probe.OUT.read_text(encoding="utf-8").splitlines())}
+            for r in (json.loads(l) for l in candidates.OUT.read_text(encoding="utf-8").splitlines())}
     by_i = {r["i"]: r for r in rows.values()}
     out = json.loads(VERDICTS.read_text(encoding="utf-8")) if VERDICTS.exists() else {}
     heads = list(_HEAD.finditer(text))
@@ -79,7 +79,7 @@ def read_verdicts(report: Path = yield_probe.REPORT) -> dict:
 
 def build(verdicts: dict | None = None) -> dict:
     verdicts = verdicts if verdicts is not None else read_verdicts()
-    rows = [json.loads(l) for l in yield_probe.OUT.read_text(encoding="utf-8").splitlines()]
+    rows = [json.loads(l) for l in candidates.OUT.read_text(encoding="utf-8").splitlines()]
     queries, qrels, counts = [], [], {w: 0 for w in WORDS}
     counts["unjudged"] = 0
     for r in rows:

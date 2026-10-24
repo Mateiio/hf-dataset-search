@@ -13,13 +13,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 DATA = Path(os.environ.get("EDISEARCH_DATA", ROOT / "data"))
-FIXTURES = ROOT / "fixtures"
-DOCS = ROOT / "docs"
+REPORTS = ROOT / "reports"
 
-PROBE = DATA / "probe"                   # M0 listings, regenerable, not shipped
-RAW = DATA / "raw"                       # M1+ raw EML by scope, not shipped
+RAW = DATA / "raw"                       # raw EML by scope, not shipped
 RECORDS = DATA / "records.jsonl"         # parsed EDI corpus, one JSON per line
-EVALSET = DATA / "evalset"               # citation links, full text cache, probes
+EVALSET = DATA / "evalset"               # citation links, full text cache, candidates
 FULLTEXT = EVALSET / "fulltext"          # one folder per citing DOI, not shipped
 
 USER_AGENT = ("hf-dataset-search/edisearch (research metadata index; "

@@ -1,13 +1,13 @@
-"""M7: harvest every research scope in EDI's contributed tier.
+"""Harvest every research scope in EDI's contributed tier.
 
     python -m edisearch.acquire.harvest_all
     python -m edisearch.acquire.harvest_all --only edi knb-lter-arc
 
-The scope list is the 37 the portal counts as contributed (M0's
-`data/probe/portal_counts.json`, every scope with a nonzero count that is not
-one of the three bulk-loaded ones). Each scope goes through `harvest.py` in
-turn, so the run is resumable at package granularity and one bad scope does
-not stop the rest. At two requests per second the tier is about 90 minutes.
+The scope list is every scope PASTA+ lists except the three bulk-loaded,
+machine-generated ones (EcoTrends and the Landsat products). Each scope goes
+through `harvest.py` in turn, so the run is resumable at package granularity
+and one bad scope does not stop the rest. At two requests per second the
+tier takes about two and a half hours.
 """
 
 from __future__ import annotations
@@ -17,16 +17,13 @@ import json
 import sys
 import time
 
-from edisearch.acquire import harvest, portal
-from edisearch.paths import PROBE
+from edisearch.acquire import harvest, pasta
 
-COUNTS = PROBE / "portal_counts.json"
+BULK_SCOPES = ("ecotrends", "lter-landsat", "lter-landsat-ledaps")
 
 
 def research_scopes() -> list[str]:
-    counts = json.loads(COUNTS.read_text(encoding="utf-8"))["scopes"]
-    return sorted((s for s, n in counts.items() if n and s not in portal.BULK_SCOPES),
-                  key=lambda s: -counts[s])
+    return [s for s in pasta.scopes() if s not in BULK_SCOPES]
 
 
 def main(argv=None) -> int:

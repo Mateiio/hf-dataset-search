@@ -21,7 +21,7 @@ from edisearch.index import store
 
 def search(query: str, k: int = 10, method: str = "hybrid",
            records=None) -> list[tuple[str, float]]:
-    """(package_id, score) ranked best first. The plan's retrieval interface."""
+    """(package_id, score) ranked best first. The interface every method shares."""
     eng = store.get_engine(method, records)
     return [(h.dataset, h.score) for h in eng.search(query, k=k)]
 

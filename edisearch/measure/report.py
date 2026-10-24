@@ -2,7 +2,7 @@
 
     python -m edisearch.measure.report
 
-The plan's staged ladder is authoritative and is enforced here rather than
+A staged ladder decides what may be reported, enforced here rather than
 left to whoever writes the paper:
 
     n < 30      a per-query table (query, target, rank under each method,
@@ -31,9 +31,9 @@ from datetime import date
 
 from edisearch.index import store
 from edisearch.measure.run import RESULTS
-from edisearch.paths import DOCS, DATA
+from edisearch.paths import DATA, REPORTS
 
-REPORT = DOCS / "evaluation.md"
+REPORT = REPORTS / "evaluation.md"
 QUERIES = DATA / "queries.jsonl"
 METHOD_ORDER = ["lexical", "bm25", "semantic", "hybrid", "hybrid-bm25"]
 
@@ -89,7 +89,7 @@ def render(rows, queries, records_n: int, scopes_n: int) -> str:
     w("")
     w(f"Rendered {date.today().isoformat()} by `python -m edisearch.measure.report` from "
       f"`data/results.jsonl`. Indexed: {records_n:,} current EDI packages across "
-      f"{scopes_n} scopes (`data/records.jsonl`). Methods: {', '.join(f'`{m}`' for m in methods)}. "
+      f"{scopes_n} scopes (`data/records.jsonl.gz`). Methods: {', '.join(f'`{m}`' for m in methods)}. "
       "Retrieval depth 100; a query's rank is the first position of any package in its "
       "relevant series (series = `scope.identifier`). Overlap is the pinned measure in "
       "`measure/overlap.py`: stemmed, stopword-free query tokens found anywhere in the "
@@ -101,7 +101,7 @@ def render(rows, queries, records_n: int, scopes_n: int) -> str:
         w("")
         stage = "demonstration" if n < 30 else ("correlation" if n < 60 else "paired test")
         w(f"**Stage: {stage}.** " + {
-            "demonstration": "Ten-ish queries is an existence proof. The table below is the "
+            "demonstration": "Fewer than 30 queries is an existence proof. The table below is the "
                              "whole result: no percentages, no correlation, no test, no "
                              "claim about which method is better.",
             "correlation": "Thirty-ish queries carries a correlation between overlap and "
@@ -222,8 +222,8 @@ def render(rows, queries, records_n: int, scopes_n: int) -> str:
             w(f"- `{origin}`, n = {n}: a paired comparison of hybrid against lexical only; "
               "other pairs of methods are not tested")
     if "human" not in by_origin:
-        w("- No human-written query set exists yet (M4c is blocked on the human-subjects "
-          "route), so nothing here says how these queries relate to what people type")
+        w("- No human-written query set exists yet, so nothing here says how these "
+          "queries relate to what people type")
     w("")
     return "\n".join(L)
 
