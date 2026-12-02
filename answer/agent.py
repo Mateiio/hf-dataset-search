@@ -32,7 +32,7 @@ import anthropic
 from answer import config, local, report
 from answer.fetch import normalize_id
 from answer.prompt import NO_IMAGES, SEES_IMAGES, SYSTEM
-from answer.tools import Search, check_final, make_tools
+from answer.tools import Search, check_final, figure_path, make_tools
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
@@ -114,12 +114,13 @@ class Run:
                       + u["cache_read"] * p[3]) / 1e6, 4)
 
 
-def final_record(inp: dict) -> dict:
-    """A final_answer call's input, cleaned, as kept in run.final."""
+def final_record(run: "Run", inp: dict) -> dict:
+    """A final_answer call's input, cleaned, as kept in run.final. Figures are
+    given by their path in the run folder."""
     return {"answer": (inp.get("answer") or "").strip(),
             "can_answer": inp.get("can_answer", ""),
             "datasets": [normalize_id(d) for d in inp.get("datasets") or []],
-            "figures": list(inp.get("figures") or []),
+            "figures": [figure_path(run.dir, f) or f for f in inp.get("figures") or []],
             "caveats": list(inp.get("caveats") or [])}
 
 
@@ -211,7 +212,7 @@ def _claude_loop(run: Run, tools: list, system: str, question: str,
                 inp = dict(calls[0].input)
                 if not check_final(run, inp.get("answer", ""), inp.get("datasets", []),
                                    inp.get("figures") or []):
-                    run.final = final_record(inp)
+                    run.final = final_record(run, inp)
                     run.stop = "answered"
                     break
                 # Otherwise the runner calls final_answer, whose error tells the

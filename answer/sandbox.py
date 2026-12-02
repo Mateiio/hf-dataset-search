@@ -97,7 +97,11 @@ class Result:
 
 
 def _listing(folder: Path) -> dict[str, float]:
-    return {p.name: p.stat().st_mtime for p in folder.iterdir() if p.is_file()}
+    """Every file under the run folder, by its path relative to the folder.
+    Subfolders count: a model that writes "OUT/fig.png" as a string makes a
+    folder named OUT inside the run folder."""
+    return {p.relative_to(folder).as_posix(): p.stat().st_mtime
+            for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
 
 
 def _env() -> dict:

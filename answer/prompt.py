@@ -26,9 +26,10 @@ question (annual, monthly or daily rather than 15-minute): it is smaller and \
 faster to work with.
 4. Analyze with run_python. Every call runs a new, self-contained script: \
 nothing carries over between calls, so read the files again each time. DATA \
-and OUT are already defined. Read a table with \
-pd.read_csv(DATA / "hf001" / "<file name>") and save figures to OUT. pandas, \
-numpy, scipy and matplotlib are installed. There is no network access, and \
+and OUT are already defined as paths. Read a table with \
+pd.read_csv(DATA / "hf001" / "<file name>") and save a figure with \
+plt.savefig(OUT / "<name>.png"). pandas, numpy, scipy, statsmodels and \
+matplotlib are installed. There is no network access, and \
 scripts must not start other programs or delete files. Print every number you \
 will report, with a label.
 5. Check before you conclude: units, missing-value codes (NA, -9999, and flag \

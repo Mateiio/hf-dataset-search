@@ -152,7 +152,7 @@ Claude (`claude-opus-5-5` by default; `--model` changes it) works through five t
 1. **search_datasets** runs the hybrid engine above over the 458 Harvard Forest datasets. Without Ollama it falls back to keyword search.
 2. **describe_dataset** shows a dataset's years, place, methods, and every table's columns with units and definitions.
 3. **load_table** downloads one table from the archive into `data/answer-cache/` (not committed) and shows its first rows and a summary of each column.
-4. **run_python** runs an analysis script that Claude writes, with pandas, numpy, scipy and matplotlib. Figures it saves are shown back to Claude.
+4. **run_python** runs an analysis script that Claude writes, with pandas, numpy, scipy, statsmodels and matplotlib. Figures it saves are shown back to Claude.
 5. **final_answer** ends the run with the answer, whether the data can answer the question (yes, partly, no), the datasets used, figures and caveats.
 
 Each question gets its own folder under `runs/`:

@@ -13,6 +13,7 @@ transcript.jsonl, so a run can be read back step by step.
 from __future__ import annotations
 
 import base64
+from pathlib import Path
 from typing import Literal
 
 import pandas as pd
@@ -170,6 +171,19 @@ def _trim(text: str) -> str:
     return f"{head}\n... [{len(text) - MAX_OUTPUT_CHARS:,} characters cut] ...\n{tail}"
 
 
+def figure_path(run_dir: Path, name: str) -> str | None:
+    """Where a figure the answer names is, relative to the run folder, or None.
+
+    A bare file name also finds a figure in a subfolder of the run folder, if
+    only one file has that name. Paths outside the run folder are refused."""
+    root = Path(run_dir).resolve()
+    p = (root / name).resolve()
+    if p.is_relative_to(root) and p.is_file():
+        return p.relative_to(root).as_posix()
+    hits = [h for h in root.rglob(Path(name).name) if h.is_file()]
+    return hits[0].relative_to(root).as_posix() if len(hits) == 1 else None
+
+
 def check_final(run, answer: str, datasets: list[str], figures: list[str]) -> list[str]:
     """Problems with a final answer, or an empty list."""
     problems = []
@@ -183,8 +197,12 @@ def check_final(run, answer: str, datasets: list[str], figures: list[str]) -> li
         except fetch.FetchError as e:
             problems.append(str(e))
     for f in figures:
-        if not (run.dir / f).is_file():
-            problems.append(f"figure {f} is not in OUT")
+        if figure_path(run.dir, f) is None:
+            pngs = sorted(p.relative_to(run.dir).as_posix() for p in run.dir.rglob("*.png"))
+            problems.append(f"figure {f} is not in OUT ("
+                            + ("PNG files there: " + ", ".join(pngs) if pngs
+                               else "no PNG files there yet")
+                            + '; save figures with plt.savefig(OUT / "<name>.png"))')
     return problems
 
 
@@ -287,9 +305,10 @@ def make_tools(run, search: Search) -> list:
         """Run a self-contained Python analysis script and return what it prints.
 
         DATA (downloaded tables) and OUT (this run's folder, for figures) are
-        already defined. pandas, numpy, scipy and matplotlib are installed; there
-        is no network access. Nothing carries over between calls. Figures (PNG
-        files) the script saves to OUT are listed in the result.
+        already defined as paths: save a figure with plt.savefig(OUT / "fig1.png").
+        pandas, numpy, scipy, statsmodels and matplotlib are installed; there is
+        no network access. Nothing carries over between calls. Figures (PNG
+        files) the script saves are listed in the result.
 
         Args:
             code: The Python code. Print every number you will report, with a label.
@@ -351,7 +370,7 @@ def make_tools(run, search: Search) -> list:
             raise ToolError("Not recorded: " + "; ".join(problems) + ". Fix and call "
                             "final_answer again.")
         from answer.agent import final_record
-        run.final = final_record({"answer": answer, "can_answer": can_answer,
+        run.final = final_record(run, {"answer": answer, "can_answer": can_answer,
                                   "datasets": datasets, "figures": figures,
                                   "caveats": caveats})
         return "Recorded. The run is over; no reply is needed."

@@ -145,6 +145,27 @@ class SandboxTests(CacheCase):
         again = sandbox.execute(run_dir / "step-01.py", save=False)
         self.assertEqual(again.stdout, res.stdout)
 
+    def test_figure_saved_in_a_subfolder_is_found(self):
+        # gpt-oss:20b on the laptop wrote plt.savefig("OUT/x.png"), a string,
+        # which made a folder named OUT inside the run folder.
+        run_dir = self.tmp / "run"
+        run_dir.mkdir()
+        code = ("from pathlib import Path\nimport matplotlib.pyplot as plt\n"
+                "Path('OUT').mkdir(exist_ok=True)\nplt.plot([1, 2])\n"
+                "plt.savefig('OUT/trend.png')\n")
+        res = sandbox.run(code, run_dir, 1, "m", "q")
+        self.assertTrue(res.ok, res.stderr)
+        self.assertEqual(res.new_files, ["OUT/trend.png"])
+
+        run = mock.MagicMock(dir=run_dir)
+        self.assertEqual(tools.check_final(run, "An answer.", ["hf001"], ["trend.png"]), [])
+        self.assertEqual(agent.final_record(run, {"answer": "a", "figures": ["trend.png"]})
+                         ["figures"], ["OUT/trend.png"])
+        missing = tools.check_final(run, "An answer.", ["hf001"], ["fig9.png"])
+        self.assertIn("PNG files there: OUT/trend.png", missing[0])
+        (self.tmp / "outside.png").write_bytes(b"x")
+        self.assertTrue(tools.check_final(run, "An answer.", ["hf001"], ["../outside.png"]))
+
     def test_time_limit(self):
         run_dir = self.tmp / "run2"
         run_dir.mkdir()
