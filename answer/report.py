@@ -1,0 +1,149 @@
+"""What a run leaves behind: answer.md for people, run.json for code.
+
+`trace_numbers()` is the run's own check on its answer: every number in the
+answer should appear in the printed output of a script that ran without error.
+A number it cannot find is listed under "Checks" in answer.md, to look at by
+hand. It matches after rounding, so "0.31" is found in "0.3127", and it ignores
+sign, so "fell by 0.3" is found in "-0.3".
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from pathlib import Path
+
+from answer import fetch
+
+_NUM = r"[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?"
+STRICT = re.compile(r"(?<![\w.])" + _NUM + r"(?![\w])")   # skips hf001, 10cm
+LOOSE = re.compile(_NUM)
+THRESHOLD = re.compile(r"\bp\s*(?:[<>≤≥]=?)\s*$")  # "p < 0.05" is not a result
+
+
+def _numbers(text: str, strict: bool) -> list[tuple[str, float, int]]:
+    """(as written, value, decimals) for each number in the text."""
+    out = []
+    for m in (STRICT if strict else LOOSE).finditer(text):
+        raw = m.group(0)
+        if strict and THRESHOLD.search(text[max(0, m.start() - 12):m.start()]):
+            continue
+        clean = raw.replace(",", "").replace("−", "-")
+        mantissa = re.split(r"[eE]", clean)[0]
+        decimals = len(mantissa.split(".")[1]) if "." in mantissa else 0
+        out.append((raw, float(clean), decimals))
+    return out
+
+
+def trace_numbers(answer: str, outputs: list[str]) -> tuple[list[str], list[str]]:
+    """Numbers in the answer that are, and are not, in the scripts' output."""
+    printed = {abs(v) for text in outputs for _, v, _ in _numbers(text, strict=False)}
+    found, missing = [], []
+    for raw, value, decimals in _numbers(answer, strict=True):
+        a = abs(value)
+        tol = 0.5 * 10 ** -decimals + 1e-9
+        ok = any(abs(p - a) <= tol or abs(p * 100 - a) <= tol for p in printed)
+        (found if ok else missing).append(raw)
+    return found, missing
+
+
+def _money(usd: float | None) -> str:
+    return "not estimated" if usd is None else f"${usd:.2f}"
+
+
+def summary(run) -> dict:
+    """Everything a batch table or a later script needs, as plain data."""
+    final = run.final or {}
+    found, missing = trace_numbers(final.get("answer", ""), run.outputs)
+    return {
+        "question": run.question,
+        "run_dir": run.dir.name,
+        "asked": time.strftime("%Y-%m-%d %H:%M", time.localtime(run.started)),
+        "model": run.model,
+        "effort": run.effort,
+        "search_engine": run.search_engine,
+        "stop": run.stop,
+        "can_answer": final.get("can_answer", ""),
+        "answer": final.get("answer", ""),
+        "datasets": final.get("datasets", []),
+        "figures": final.get("figures", []),
+        "caveats": final.get("caveats", []),
+        "tables": [{"dataset": d, "file": f, "bytes": b} for d, f, b in run.loaded],
+        "scripts": [{"file": r.script.name, "ok": r.ok, "seconds": round(r.seconds, 2)}
+                    for r in run.scripts],
+        "tool_calls": run.tool_calls,
+        "model_turns": run.usage["requests"],
+        "seconds": round(time.time() - run.started, 1),
+        "tokens": {k: v for k, v in run.usage.items() if k != "requests"},
+        "est_cost_usd": run.cost(),
+        "numbers_found": found,
+        "numbers_not_found": missing,
+    }
+
+
+def write(run) -> Path:
+    """Write answer.md and run.json into the run folder; return answer.md."""
+    s = summary(run)
+    (run.dir / "run.json").write_text(json.dumps(s, indent=2), encoding="utf-8")
+    recs = fetch.records()
+    can = {"yes": "Yes", "partly": "Partly", "no": "No"}.get(s["can_answer"], "Unknown")
+    md = [f"# {run.question}", ""]
+    if s["answer"]:
+        md += [s["answer"], ""]
+    else:
+        md += [f"No final answer. The run ended because: {run.stop or 'unknown'}.", ""]
+    for i, f in enumerate(s["figures"], 1):
+        md += [f"![Figure {i}]({f})", ""]
+    md += [f"**Can the data answer it?** {can}", ""]
+
+    md += ["## Data used", "", "| # | Dataset | Table | Years |", "|---|---|---|---|"]
+    used = [t for t in s["tables"] if t["dataset"] in s["datasets"]] or s["tables"]
+    for i, t in enumerate(used, 1):
+        rec = recs.get(t["dataset"])
+        title = rec.title if rec else ""
+        years = (f"{rec.temporal.get('begin', '')} to {rec.temporal.get('end', '')}"
+                 if rec else "")
+        md.append(f"| {i} | [{t['dataset']}]({fetch.page_url(t['dataset'])}) {title} | "
+                  f"{t['file']} | {years} |")
+    if not used:
+        md.append("| 1 | none loaded | | |")
+    md.append("")
+
+    if s["caveats"]:
+        md += ["## Caveats", ""] + [f"{i}. {c}" for i, c in enumerate(s["caveats"], 1)] + [""]
+
+    md += ["## How it was worked out", "", "| Step | Script | Result |", "|---|---|---|"]
+    for r in run.scripts:
+        status = ("ran" if r.ok else "stopped at the time limit" if r.returncode is None
+                  else "error, not used")
+        md.append(f"| {r.step} | [{r.script.name}]({r.script.name}) | {status}, "
+                  f"{r.seconds:.1f} s |")
+    if not run.scripts:
+        md.append("| | no scripts ran | |")
+    md += ["", "Each script's printed output is next to it as step-NN.out.txt. "
+           "Every model turn and tool call is in transcript.jsonl.", ""]
+
+    total = len(s["numbers_found"]) + len(s["numbers_not_found"])
+    md += ["## Checks", "",
+           f"- Numbers in the answer found in the scripts' printed output: "
+           f"{len(s['numbers_found'])} of {total}."]
+    if s["numbers_not_found"]:
+        md.append("- Not found, check by hand: " + ", ".join(s["numbers_not_found"]) + ".")
+    md.append("")
+
+    t = s["tokens"]
+    md += ["## Run details", "",
+           f"- Asked: {s['asked']}",
+           f"- Model: {s['model']}, effort {s['effort']}",
+           f"- Search engine: {s['search_engine']}",
+           f"- Model turns: {s['model_turns']}, tool calls: {s['tool_calls']}, "
+           f"scripts: {len(run.scripts)}, time: {s['seconds']:.0f} s",
+           f"- Tokens: {t['input']:,} input, {t['cache_read']:,} read from cache, "
+           f"{t['cache_write']:,} written to cache, {t['output']:,} output",
+           f"- Estimated cost: {_money(s['est_cost_usd'])} (list prices in "
+           "answer/config.py; check current pricing)",
+           f"- Ended: {s['stop']}", ""]
+    path = run.dir / "answer.md"
+    path.write_text("\n".join(md), encoding="utf-8")
+    return path

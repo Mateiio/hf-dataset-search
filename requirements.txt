@@ -6,3 +6,8 @@ scipy>=1.10
 
 # Reading PDFs of papers that cite datasets (edisearch.evalset.fulltext)
 pypdf>=4
+
+# The answer agent (answer/)
+anthropic>=2.16
+pandas>=2.0
+matplotlib>=3.7

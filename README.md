@@ -74,9 +74,16 @@ edisearch/          the EDI engine
   measure/          overlap.py, metrics.py, run.py, report.py, reproduce.py
   serve/            server.py: five engines, trace, scope filter, evaluation view
   search.py         command-line search
+answer/             the answer agent: a question in, an answer from the data out
+  agent.py          the loop: Claude and five tools, until a final answer
+  tools.py          search, describe, load a table, run a script, final answer
+  fetch.py          downloads Harvard Forest tables into a local cache
+  sandbox.py        runs and keeps each analysis script
+  report.py         answer.md and run.json for each run, and the number check
 web/                index.html (Harvard Forest), edi.html (EDI)
 data/               shipped corpus, vectors and evaluation files
 reports/            findings and generated reports
+tests/              offline tests: python -m unittest discover -s tests
 ```
 
 ## Rebuilding the data
@@ -125,6 +132,44 @@ python -m hf_search.benchmark            # the 17-query recall table
 python -m hf_search.harvest              # refetch the 458 EML files
 python -m hf_search.semantic --build     # re-embed, ~40 s
 ```
+
+## The answer agent
+
+The search engines return datasets. The answer agent returns an answer: given a research question about Harvard Forest, it finds the datasets that can answer it, downloads the tables it needs, analyzes them, and reports what the data show, with a chart and the datasets it used.
+
+```bash
+pip install -r requirements.txt
+export ANTHROPIC_API_KEY=...            # Windows: set ANTHROPIC_API_KEY=...
+
+python -m answer "How has soil temperature at Harvard Forest changed since 2002?"
+python -m answer --confirm "..."        # read and approve each script before it runs
+python -m answer --batch questions.txt  # one question per line -> runs/batch-*.csv
+python -m answer --rerun runs/<folder>  # re-run a saved run's scripts, no model, no cost
+```
+
+Claude (`claude-opus-5-5` by default; `--model` changes it) works through five tools:
+
+1. **search_datasets** runs the hybrid engine above over the 458 Harvard Forest datasets. Without Ollama it falls back to keyword search.
+2. **describe_dataset** shows a dataset's years, place, methods, and every table's columns with units and definitions.
+3. **load_table** downloads one table from the archive into `data/answer-cache/` (not committed) and shows its first rows and a summary of each column.
+4. **run_python** runs an analysis script that Claude writes, with pandas, numpy, scipy and matplotlib. Figures it saves are shown back to Claude.
+5. **final_answer** ends the run with the answer, whether the data can answer the question (yes, partly, no), the datasets used, figures and caveats.
+
+Each question gets its own folder under `runs/`:
+
+| File | What it holds |
+|---|---|
+| `answer.md` | The answer, the chart, the datasets and tables used, caveats, each script, and the number check |
+| `step-NN.py`, `step-NN.out.txt` | Every script, exactly as run, and what it printed. Each re-runs on its own |
+| `fig*.png` | The figures |
+| `transcript.jsonl` | Every model turn (with a summary of its reasoning) and every tool call and result |
+| `run.json` | The same facts as data: tokens, estimated cost, time, numbers found |
+
+**The number check.** The system prompt requires every number in the answer to come from a script's printed output. `report.py` then checks it: it lists each number in the answer and whether it appears, after rounding, in the output of a script that ran. Numbers it cannot find are listed in `answer.md` to check by hand.
+
+**Running model-written code.** Scripts run on your machine, in a separate Python process inside the run folder, with a time limit (300 s). A check refuses scripts that import network or process modules or delete files. That check catches accidents; it is not a security sandbox. Use `--confirm` to approve each script.
+
+**Settings.** Adaptive thinking at effort `high`, prompt caching, and server-side refusal fallbacks are on for every request. `ANSWER_MODEL`, `ANSWER_EFFORT`, `ANSWER_MAX_STEPS`, `ANSWER_SCRIPT_TIMEOUT` and `ANSWER_MAX_MB` override the defaults in `answer/config.py`.
 
 ## Data and licence
 

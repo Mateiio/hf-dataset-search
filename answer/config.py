@@ -1,0 +1,35 @@
+"""Settings for the answer agent. Each one can be overridden by an environment
+variable, and the model, effort and step limit also by command-line flags."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from hf_search.paths import DATA, ROOT
+
+# Downloaded data tables, shared by every run. Not committed (see .gitignore).
+CACHE = DATA / "answer-cache"
+
+# One folder per question: scripts, printed output, figures, answer.md.
+RUNS = Path(os.environ.get("ANSWER_RUNS", ROOT / "runs"))
+
+MODEL = os.environ.get("ANSWER_MODEL", "claude-opus-5-5")
+EFFORT = os.environ.get("ANSWER_EFFORT", "high")        # low | medium | high | xhigh | max
+MAX_STEPS = int(os.environ.get("ANSWER_MAX_STEPS", "25"))  # model turns per question
+MAX_TOKENS = 16000                                      # per model turn
+
+# A model-written script is stopped after this long.
+SCRIPT_TIMEOUT_S = int(os.environ.get("ANSWER_SCRIPT_TIMEOUT", "300"))
+
+# Refuse to download a single table larger than this.
+MAX_DOWNLOAD_MB = float(os.environ.get("ANSWER_MAX_MB", "300"))
+
+# US dollars per million tokens: input, output, cache write, cache read.
+# List prices as of November 2026, used only for the cost estimate in each
+# run's report. Check current pricing before quoting a cost anywhere.
+PRICES = {
+    "claude-opus-5-5": (4.00, 20.00, 5.00, 0.20),
+    "claude-sonnet-5-5": (2.00, 10.00, 2.50, 0.10),
+    "claude-haiku-5-5": (0.10, 0.50, 0.125, 0.01),
+}

@@ -1,0 +1,359 @@
+"""The five tools Claude can call during a run.
+
+    search_datasets   find datasets with the hf_search engine
+    describe_dataset  title, years, place, methods, tables and their columns
+    load_table        download one table and show its first rows and columns
+    run_python        run an analysis script (see sandbox.py)
+    final_answer      the answer, the datasets it rests on, figures, caveats
+
+Each tool logs what it was asked and what it returned to the run's
+transcript.jsonl, so a run can be read back step by step.
+"""
+
+from __future__ import annotations
+
+import base64
+from typing import Literal
+
+import pandas as pd
+from anthropic import beta_tool
+from anthropic.lib.tools import ToolError
+
+from answer import fetch, sandbox
+from hf_search import corpus, ollama
+from hf_search.lexical import LexicalIndex
+
+MAX_DESCRIBE_COLUMNS = 150     # above this, describe_dataset lists tables only
+MAX_SUMMARY_COLUMNS = 80       # load_table details this many columns
+MAX_OUTPUT_CHARS = 8000        # printed output shown to the model per script
+MAX_IMAGES = 2                 # new figures shown to the model per script
+MAX_IMAGE_BYTES = 3_000_000
+
+
+class Search:
+    """Hybrid search when Ollama is running with bge-m3, keywords otherwise."""
+
+    def __init__(self, records=None):
+        self.records = records if records is not None else corpus.load()
+        self.lex = LexicalIndex(self.records)
+        self.hybrid = None
+        self.engine = "keywords only (meaning search needs Ollama running with bge-m3)"
+        if ollama.available() and ollama.has_model():
+            from hf_search.hybrid import HybridIndex
+            try:
+                self.hybrid = HybridIndex(records=self.records, lexical=self.lex)
+                self.engine = "hybrid: meaning and keywords"
+            except (SystemExit, Exception):           # noqa: BLE001
+                self.hybrid = None
+
+    def search(self, query: str, k: int):
+        if self.hybrid is not None:
+            try:
+                return self.hybrid.search(query, k=k)
+            except ollama.OllamaUnavailable:
+                self.hybrid = None
+                self.engine = "keywords only (Ollama stopped responding)"
+        return self.lex.search(query, k=k)
+
+
+def _years(rec) -> str:
+    b, e = rec.temporal.get("begin", ""), rec.temporal.get("end", "")
+    return f"{b} to {e}" if b and e and b != e else (b or e or "years not stated")
+
+
+def _clip(text: str, n: int) -> str:
+    text = " ".join((text or "").split())
+    return text if len(text) <= n else text[: n - 3].rsplit(" ", 1)[0] + "..."
+
+
+def _column_line(a) -> str:
+    unit = f" [{a.unit}]" if a.unit else ""
+    d = a.definition if a.definition and a.definition.lower() != a.name.lower() else ""
+    return f"  - {a.name}{unit}" + (f": {_clip(d, 160)}" if d else "")
+
+
+def describe(rec, table: str | None = None) -> str:
+    place = "; ".join(_clip(g.get("description", ""), 120)
+                      for g in rec.geographic if g.get("description"))
+    methods = " ".join(m.get("text", "") for m in rec.methods)
+    lines = [f"{rec.id}: {rec.title}",
+             f"Years: {_years(rec)}" + (f". Place: {place}" if place else ""),
+             f"People: {', '.join(rec.people[:6]) or 'not stated'}",
+             f"Page: {fetch.page_url(rec.id)}",
+             f"Abstract: {_clip(rec.abstract, 1500)}"]
+    if methods.strip():
+        lines.append(f"Methods: {_clip(methods, 2000)}")
+    n_cols = sum(len(t.attributes) for t in rec.tables)
+    tables = rec.tables
+    if table:
+        tables = [t for t in rec.tables if t.filename == table.strip()]
+        if not tables:
+            raise ToolError(f"{rec.id} has no table {table!r}. Its tables are: "
+                            + ", ".join(t.filename for t in rec.tables))
+    lines.append(f"\nTables ({len(rec.tables)}, {n_cols} columns in all):")
+    brief = not table and n_cols > MAX_DESCRIBE_COLUMNS
+    for i, t in enumerate(tables, 1):
+        lines.append(f"{i}. {t.filename}: {t.description or 'no description'} "
+                     f"({len(t.attributes)} columns)")
+        if brief:
+            names = ", ".join(a.name for a in t.attributes[:12])
+            more = ", ..." if len(t.attributes) > 12 else ""
+            lines.append(f"  columns: {names}{more}")
+        else:
+            lines += [_column_line(a) for a in t.attributes[:500]]
+            if len(t.attributes) > 500:
+                lines.append(f"  ... and {len(t.attributes) - 500} more columns")
+    if brief:
+        lines.append(f"\nThis dataset has {n_cols} columns, so they are not all "
+                     "listed. Call describe_dataset again with table=<file name> to "
+                     "see every column of one table.")
+    return "\n".join(lines)
+
+
+def _fmt(x) -> str:
+    if isinstance(x, float):
+        return f"{x:.4g}"
+    return str(x)
+
+
+def summarize(path, rec, table) -> str:
+    """First rows and a per-column summary of a downloaded table."""
+    if path.suffix.lower() == ".txt":          # delimiter varies: let pandas sniff it
+        df = pd.read_csv(path, sep=None, engine="python", encoding_errors="replace")
+    else:
+        df = pd.read_csv(path, low_memory=False, encoding_errors="replace")
+    units = {a.name: a.unit for a in table.attributes}
+    size_mb = path.stat().st_size / 1e6
+    out = [f"Loaded {table.filename} from {rec.id} ({size_mb:.1f} MB, "
+           f"{len(df):,} rows, {len(df.columns)} columns).",
+           f'Read it in a script with: pd.read_csv(DATA / "{rec.id}" / "{table.filename}")',
+           "", "First rows:",
+           df.head(5).to_string(max_cols=24, max_colwidth=24), "",
+           "Columns (name [unit]: kind, values present, range):"]
+    suspicious = []
+    for col in list(df.columns)[:MAX_SUMMARY_COLUMNS]:
+        s = df[col]
+        unit = f" [{units[col]}]" if units.get(col) else ""
+        n = int(s.notna().sum())
+        if pd.api.types.is_numeric_dtype(s) and n:
+            lo, hi, mean = s.min(), s.max(), s.mean()
+            out.append(f"- {col}{unit}: number, {n:,} present, "
+                       f"{_fmt(lo)} to {_fmt(hi)}, mean {_fmt(mean)}")
+            if lo <= -999 or hi >= 9999:
+                suspicious.append(col)
+        elif n:
+            vals = s.dropna().astype(str)
+            uniq = vals.unique()
+            if len(uniq) <= 8:
+                kind = "text, values: " + ", ".join(sorted(uniq)[:8])
+            elif vals.str.match(r"^\d{4}-\d{2}(-\d{2})?").mean() > 0.9:
+                kind = f"dates, {vals.min()} to {vals.max()}"
+            else:
+                kind = f"text, {len(uniq):,} distinct, e.g. {', '.join(uniq[:3])}"
+            out.append(f"- {col}{unit}: {kind}, {n:,} present")
+        else:
+            out.append(f"- {col}{unit}: empty")
+    if len(df.columns) > MAX_SUMMARY_COLUMNS:
+        rest = list(df.columns)[MAX_SUMMARY_COLUMNS:]
+        out.append(f"... {len(rest)} more columns: {', '.join(map(str, rest[:60]))}"
+                   + (", ..." if len(rest) > 60 else ""))
+    if suspicious:
+        out.append(f"\nPossible missing-value codes (values <= -999 or >= 9999) in: "
+                   f"{', '.join(map(str, suspicious[:20]))}. Check before averaging.")
+    return "\n".join(out)
+
+
+def _trim(text: str) -> str:
+    if len(text) <= MAX_OUTPUT_CHARS:
+        return text
+    head, tail = text[: MAX_OUTPUT_CHARS - 2000], text[-2000:]
+    return f"{head}\n... [{len(text) - MAX_OUTPUT_CHARS:,} characters cut] ...\n{tail}"
+
+
+def check_final(run, answer: str, datasets: list[str], figures: list[str]) -> list[str]:
+    """Problems with a final answer, or an empty list."""
+    problems = []
+    if not answer.strip():
+        problems.append("the answer is empty")
+    known = fetch.records()
+    for d in datasets:
+        try:
+            if fetch.normalize_id(d) not in known:
+                problems.append(f"{d} is not a dataset in the archive")
+        except fetch.FetchError as e:
+            problems.append(str(e))
+    for f in figures:
+        if not (run.dir / f).is_file():
+            problems.append(f"figure {f} is not in OUT")
+    return problems
+
+
+def make_tools(run, search: Search) -> list:
+    """The tools, bound to one run."""
+    records = {r.id: r for r in search.records}
+
+    def lookup(dataset_id: str):
+        try:
+            ds = fetch.normalize_id(dataset_id)
+        except fetch.FetchError as e:
+            raise ToolError(str(e)) from e
+        if ds not in records:
+            raise ToolError(f"No dataset {ds}. Use search_datasets to find ids.")
+        return records[ds]
+
+    @beta_tool
+    def search_datasets(query: str, max_results: int = 8) -> str:
+        """Search the Harvard Forest data archive by meaning and keywords.
+
+        Returns dataset ids, titles, the years each covers, its tables and why
+        it matched. Search titles, abstracts, keywords and column definitions,
+        not the data values themselves.
+
+        Args:
+            query: What to look for in plain words, for example "soil temperature" or "foliar nitrogen".
+            max_results: How many datasets to return, 1 to 20.
+        """
+        k = max(1, min(int(max_results), 20))
+        hits = search.search(query, k)
+        run.echo(f"search: {query}")
+        lines = [f"Search engine: {search.engine}. Top {len(hits)} for {query!r}:"]
+        for i, h in enumerate(hits, 1):
+            rec = records.get(h.dataset)
+            if rec is None:
+                continue
+            n_cols = sum(len(t.attributes) for t in rec.tables)
+            why = f" Matched: {_clip(h.why, 140)}." if h.why else ""
+            lines.append(f"{i}. {rec.id}: {rec.title} ({_years(rec)}; "
+                         f"{len(rec.tables)} tables, {n_cols} columns).{why}")
+        result = "\n".join(lines)
+        run.log("tool", name="search_datasets", input={"query": query, "max_results": k},
+                result=result)
+        return result
+
+    @beta_tool
+    def describe_dataset(dataset_id: str, table: str | None = None) -> str:
+        """Describe one dataset: title, years, place, people, abstract, methods, and
+        its tables with every column's name, unit and definition.
+
+        Very wide datasets list only their tables; then call again with `table` to
+        see one table's columns.
+
+        Args:
+            dataset_id: The dataset id, for example "hf001".
+            table: Optional. One table's file name, to list only that table's columns.
+        """
+        rec = lookup(dataset_id)
+        run.echo(f"describe: {rec.id}" + (f" / {table}" if table else ""))
+        result = describe(rec, table)
+        run.log("tool", name="describe_dataset",
+                input={"dataset_id": rec.id, "table": table}, result=result)
+        return result
+
+    @beta_tool
+    def load_table(dataset_id: str, filename: str) -> str:
+        """Download one data table (cached after the first time) and show its
+        first rows and a summary of each column. Scripts can then read it from
+        DATA / "<dataset id>" / "<file name>".
+
+        Args:
+            dataset_id: The dataset id, for example "hf001".
+            filename: The table's file name exactly as describe_dataset lists it.
+        """
+        rec = lookup(dataset_id)
+        try:
+            _, table = fetch.find_table(rec.id, filename)
+            path = fetch.fetch(rec.id, filename)
+        except fetch.FetchError as e:
+            run.log("tool", name="load_table", input={"dataset_id": rec.id,
+                    "filename": filename}, error=str(e))
+            raise ToolError(str(e)) from e
+        run.echo(f"load: {rec.id} / {table.filename} "
+                 f"({path.stat().st_size / 1e6:.1f} MB)")
+        try:
+            result = summarize(path, rec, table)
+        except Exception as e:                     # noqa: BLE001
+            result = (f"Downloaded {table.filename} to DATA / {rec.id!r} / "
+                      f"{table.filename!r}, but could not summarize it with "
+                      f"pandas ({type(e).__name__}: {_clip(str(e), 300)}). Open it in "
+                      "a script and look at the raw lines first.")
+        if (rec.id, table.filename) not in [(d, f) for d, f, _ in run.loaded]:
+            run.loaded.append((rec.id, table.filename, path.stat().st_size))
+        run.log("tool", name="load_table",
+                input={"dataset_id": rec.id, "filename": table.filename}, result=result)
+        return result
+
+    @beta_tool
+    def run_python(code: str) -> list:
+        """Run a self-contained Python analysis script and return what it prints.
+
+        DATA (downloaded tables) and OUT (this run's folder, for figures) are
+        already defined. pandas, numpy, scipy and matplotlib are installed; there
+        is no network access. Nothing carries over between calls. Any PNG the
+        script saves to OUT is shown back to you.
+
+        Args:
+            code: The Python code. Print every number you will report, with a label.
+        """
+        problems = sandbox.check(code)
+        if problems:
+            run.log("tool", name="run_python", input={"code": code}, refused=problems)
+            raise ToolError("This script was not run because it " + "; ".join(problems)
+                            + ". Scripts may only read tables under DATA and write "
+                            "files to OUT.")
+        step = len(run.scripts) + 1
+        if run.confirm and not run.approve(code, step):
+            run.log("tool", name="run_python", input={"code": code}, declined=True)
+            raise ToolError("The person running this tool declined to run this "
+                            "script. Explain what you want to compute, or try "
+                            "another approach.")
+        res = sandbox.run(code, run.dir, step, run.model, run.question)
+        run.scripts.append(res)
+        if res.ok:
+            run.outputs.append(res.stdout)
+        status = ("ok" if res.ok else "stopped at the time limit"
+                  if res.returncode is None else f"error (exit code {res.returncode})")
+        run.echo(f"run: {res.script.name} {status} in {res.seconds:.1f} s"
+                 + (f", made {', '.join(res.new_files)}" if res.new_files else ""))
+        text = [f"{res.script.name}: {status}, {res.seconds:.1f} s."]
+        if res.new_files:
+            text.append("New files in OUT: " + ", ".join(res.new_files))
+        text.append("--- printed output ---\n" + (_trim(res.stdout) or "(nothing printed)"))
+        if res.stderr.strip():
+            text.append("--- errors and warnings ---\n" + _trim(res.stderr)[-4000:])
+        blocks: list = [{"type": "text", "text": "\n".join(text)}]
+        for name in [n for n in res.new_files if n.lower().endswith(".png")][:MAX_IMAGES]:
+            data = (run.dir / name).read_bytes()
+            if len(data) <= MAX_IMAGE_BYTES:
+                blocks.append({"type": "text", "text": f"{name}:"})
+                blocks.append({"type": "image", "source": {
+                    "type": "base64", "media_type": "image/png",
+                    "data": base64.standard_b64encode(data).decode("ascii")}})
+        run.log("tool", name="run_python", input={"code": code}, step=step,
+                status=status, seconds=round(res.seconds, 2), new_files=res.new_files,
+                result=blocks[0]["text"])
+        return blocks
+
+    @beta_tool
+    def final_answer(answer: str, can_answer: Literal["yes", "partly", "no"],
+                     datasets: list[str], figures: list[str] | None = None,
+                     caveats: list[str] | None = None) -> str:
+        """Finish the run with the answer. Call this once, at the end.
+
+        Args:
+            answer: Two to five plain sentences that answer the question, with units on every number, the years covered and how each result was obtained. Every number must appear in a script's printed output.
+            can_answer: "yes" if the data answer the question, "partly" if only part of it, "no" if not.
+            datasets: Ids of the datasets the answer rests on, for example ["hf001"].
+            figures: File names of the figures in OUT that show the answer, best first.
+            caveats: Short statements of the answer's limits: gaps, short records, one site only, and so on.
+        """
+        problems = check_final(run, answer, datasets, figures or [])
+        if problems:
+            raise ToolError("Not recorded: " + "; ".join(problems) + ". Fix and call "
+                            "final_answer again.")
+        from answer.agent import final_record
+        run.final = final_record({"answer": answer, "can_answer": can_answer,
+                                  "datasets": datasets, "figures": figures,
+                                  "caveats": caveats})
+        return "Recorded. The run is over; no reply is needed."
+
+    return [search_datasets, describe_dataset, load_table, run_python, final_answer]

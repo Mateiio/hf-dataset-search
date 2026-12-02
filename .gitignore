@@ -22,3 +22,6 @@ data/evalset/*
 # working copies; the packed .gz / .f16.npy versions ship instead (GitHub's 100 MB limit)
 data/records.jsonl
 data/edi_embeddings.npy
+
+# Answer agent: downloaded data tables are refetched on demand
+data/answer-cache/
