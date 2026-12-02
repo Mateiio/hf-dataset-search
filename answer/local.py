@@ -35,6 +35,10 @@ TIMEOUT_S = 1800                                             # one model turn on
 REMINDERS = 1                                                # times the model is told to finish
 REMINDER = ("You stopped without calling final_answer. Use the tools if you need "
             "more, and finish by calling final_answer.")
+# WSL stops a Linux distro soon after its last Windows-started process ends,
+# and Ollama inside it stops too, even when it runs as a service.
+WSL_HINT = ("If Ollama runs in WSL, keep an Ubuntu window open while the agent "
+            "runs: WSL stops when idle, and Ollama with it.")
 
 
 def is_local(model: str) -> bool:
@@ -73,7 +77,7 @@ def problem(model: str) -> str | None:
         have = [m["name"] for m in _get("/api/tags").get("models", [])]
     except Exception:                                   # noqa: BLE001
         return (f"Ollama isn't running at {OLLAMA_HOST}. Start the Ollama app "
-                "(or run `ollama serve`) and try again.")
+                f"(or run `ollama serve`) and try again. {WSL_HINT}")
     if name not in have and f"{name}:latest" not in have:
         return f"Ollama doesn't have {name} yet. Download it with:  ollama pull {name}"
     caps = capabilities(name)
@@ -184,7 +188,7 @@ def run_loop(run, tools, system: str, question: str, max_steps: int) -> str:
             run.log("error", error=run.stop)
             return last_text
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-            run.stop = f"could not reach Ollama: {getattr(e, 'reason', e)}"
+            run.stop = f"could not reach Ollama: {getattr(e, 'reason', e)}. {WSL_HINT}"
             run.log("error", error=run.stop)
             return last_text
         msg = resp.get("message") or {}
