@@ -288,8 +288,8 @@ def make_tools(run, search: Search) -> list:
 
         DATA (downloaded tables) and OUT (this run's folder, for figures) are
         already defined. pandas, numpy, scipy and matplotlib are installed; there
-        is no network access. Nothing carries over between calls. Any PNG the
-        script saves to OUT is shown back to you.
+        is no network access. Nothing carries over between calls. Figures (PNG
+        files) the script saves to OUT are listed in the result.
 
         Args:
             code: The Python code. Print every number you will report, with a label.

@@ -14,7 +14,7 @@ import re
 import time
 from pathlib import Path
 
-from answer import fetch
+from answer import fetch, local
 
 _NUM = r"[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?"
 STRICT = re.compile(r"(?<![\w.])" + _NUM + r"(?![\w])")   # skips hf001, 10cm
@@ -73,6 +73,7 @@ def summary(run) -> dict:
         "scripts": [{"file": r.script.name, "ok": r.ok, "seconds": round(r.seconds, 2)}
                     for r in run.scripts],
         "tool_calls": run.tool_calls,
+        "reminders": run.reminders,
         "model_turns": run.usage["requests"],
         "seconds": round(time.time() - run.started, 1),
         "tokens": {k: v for k, v in run.usage.items() if k != "requests"},
@@ -138,12 +139,19 @@ def write(run) -> Path:
            f"- Model: {s['model']}, effort {s['effort']}",
            f"- Search engine: {s['search_engine']}",
            f"- Model turns: {s['model_turns']}, tool calls: {s['tool_calls']}, "
-           f"scripts: {len(run.scripts)}, time: {s['seconds']:.0f} s",
-           f"- Tokens: {t['input']:,} input, {t['cache_read']:,} read from cache, "
-           f"{t['cache_write']:,} written to cache, {t['output']:,} output",
-           f"- Estimated cost: {_money(s['est_cost_usd'])} (list prices in "
-           "answer/config.py; check current pricing)",
-           f"- Ended: {s['stop']}", ""]
+           f"scripts: {len(run.scripts)}, time: {s['seconds']:.0f} s"]
+    if local.is_local(run.model):
+        md += [f"- Tokens: {t['input']:,} input, {t['output']:,} output (as Ollama "
+               "counts them)",
+               "- Cost: none (a free model on this computer)"]
+    else:
+        md += [f"- Tokens: {t['input']:,} input, {t['cache_read']:,} read from cache, "
+               f"{t['cache_write']:,} written to cache, {t['output']:,} output",
+               f"- Estimated cost: {_money(s['est_cost_usd'])} (list prices in "
+               "answer/config.py; check current pricing)"]
+    if s["reminders"]:
+        md.append(f"- Reminders to call final_answer: {s['reminders']}")
+    md += [f"- Ended: {s['stop']}", ""]
     path = run.dir / "answer.md"
     path.write_text("\n".join(md), encoding="utf-8")
     return path

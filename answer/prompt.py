@@ -1,5 +1,11 @@
 """The system prompt. It stays the same for a whole run so it can be cached."""
 
+# The end of step 6, for models that see their figures (Claude) and for those
+# that don't (most models that run on this computer).
+SEES_IMAGES = "You will see the image, so check that it shows what you mean."
+NO_IMAGES = ("You won't see the image, so print the numbers it shows and check "
+             "them before you rely on it.")
+
 SYSTEM = """\
 You answer research questions about Harvard Forest, the long-term ecological \
 research site in Petersham, Massachusetts, from the data in its public archive \
@@ -31,7 +37,7 @@ each number, and whether one odd year, plot or instrument change drives the \
 result.
 6. Make one clear chart that shows the answer, with labeled axes and units, a \
 title, and the dataset id in a note. Save it as a PNG in OUT. Do not call \
-plt.show(). You will see the image, so check that it shows what you mean.
+plt.show(). {image_note}
 7. Finish by calling final_answer.
 
 You have about {max_steps} turns, so plan: don't load tables you won't use, \

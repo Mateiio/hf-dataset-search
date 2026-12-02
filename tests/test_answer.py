@@ -4,11 +4,13 @@
 
 The model is replaced by a scripted fake that calls the real tools in the order
 Claude would, on a small synthetic table, so the whole pipeline runs: search,
-describe, load, scripts, final answer, answer.md, run.json and --rerun.
+describe, load, scripts, final answer, answer.md, run.json and --rerun. A
+second fake stands in for Ollama, so the free-model loop runs the same way.
 """
 
 from __future__ import annotations
 
+import csv
 import io
 import json
 import shutil
@@ -20,7 +22,8 @@ from unittest import mock
 
 from anthropic.types.beta import BetaMessage
 
-from answer import agent, fetch, report, sandbox, tools
+from answer import __main__ as cli
+from answer import agent, fetch, local, report, sandbox, tools
 from answer.__main__ import rerun
 
 ANNUAL = "hf001-02-annual-m.csv"
@@ -321,6 +324,161 @@ class WholeRunTests(CacheCase):
         self.assertEqual(run.stop, "the model stopped without calling final_answer")
         self.assertEqual(run.final["answer"], "I could not find soil data.")
         self.assertTrue((run.dir / "answer.md").exists())
+
+
+# ---------------------------------------------------------------- free local model
+
+def ollama_reply(content="", calls=(), thinking=None):
+    """One /api/chat response, as Ollama returns it."""
+    msg = {"role": "assistant", "content": content}
+    if thinking:
+        msg["thinking"] = thinking
+    if calls:
+        msg["tool_calls"] = [{"function": {"name": n, "arguments": a}} for n, a in calls]
+    return {"model": "gpt-oss:20b", "message": msg, "done": True,
+            "prompt_eval_count": 800, "eval_count": 60}
+
+
+ANSWER = ("Annual mean soil temperature at the Fisher station rose 0.5 °C per decade "
+          "from 2002 to 2025 (linear trend on 24 annual means).")
+
+OLLAMA_TURNS = [
+    ollama_reply(thinking="Find soil temperature data.",
+                 calls=[("search_datasets", {"query": "soil temperature Fisher station"})]),
+    ollama_reply(calls=[("describe_dataset", json.dumps({"dataset_id": "hf001"}))]),  # JSON text
+    ollama_reply(calls=[("plot_data", {"x": 1})]),                                     # no such tool
+    ollama_reply(calls=[("load_table", {"dataset_id": "hf001", "filename": ANNUAL})]),
+    ollama_reply(calls=[("run_python", {"code": ANALYSIS})]),
+    ollama_reply(content="Soil temperature rose 0.5 °C per decade."),                 # reminded
+    ollama_reply(calls=[("final_answer", {"answer": ANSWER, "can_answer": "yes",
+                                          "datasets": ["hf001"], "figures": ["fig1.png"]})]),
+]
+
+
+class FakeOllama:
+    """Stands in for local.chat: returns scripted replies, keeps what was sent."""
+
+    def __init__(self, replies):
+        self.replies, self.sent = iter(replies), []
+
+    def __call__(self, model, messages, tools, think=None):
+        self.sent.append({"model": model, "messages": [dict(m) for m in messages],
+                          "tools": tools, "think": think})
+        return next(self.replies)
+
+
+class LocalModelTests(CacheCase):
+    def ask(self, replies, **kw):
+        fake = FakeOllama(replies)
+        with mock.patch("answer.local.chat", side_effect=fake), \
+                mock.patch("answer.local.capabilities", return_value=["completion", "tools"]), \
+                mock.patch("anthropic.Anthropic", side_effect=AssertionError("no Claude here")):
+            run = agent.ask("How has soil temperature changed at Harvard Forest?",
+                            model="ollama:gpt-oss:20b", runs_dir=self.runs, quiet=True, **kw)
+        return run, fake.sent
+
+    def test_scripted_local_run_end_to_end(self):
+        run, sent = self.ask(OLLAMA_TURNS)
+        self.assertEqual(run.stop, "answered")
+        self.assertEqual(run.final["datasets"], ["hf001"])
+        self.assertEqual((run.reminders, run.usage["requests"], len(run.scripts)), (1, 7, 1))
+        self.assertEqual(run.cost(), 0.0)
+        self.assertTrue(run.dir.name.endswith("-gpt-oss-20b"))
+
+        first = sent[0]
+        self.assertEqual((first["model"], first["think"]), ("gpt-oss:20b", "high"))
+        self.assertEqual([t["function"]["name"] for t in first["tools"]],
+                         ["search_datasets", "describe_dataset", "load_table",
+                          "run_python", "final_answer"])
+        self.assertNotIn("anyOf", json.dumps(first["tools"]))
+        system = first["messages"][0]["content"]
+        self.assertIn("You won't see the image", system)
+        self.assertNotIn("You will see the image", system)
+
+        results = [m["content"] for m in sent[-1]["messages"] if m["role"] == "tool"]
+        self.assertIn("hf001", results[1])                       # JSON-text arguments worked
+        self.assertIn("no tool named 'plot_data'", results[2])
+        self.assertIn("can't see them here", results[4])         # the figure is named, not shown
+        self.assertIn(local.REMINDER, [m["content"] for m in sent[-1]["messages"]])
+
+        s = json.loads((run.dir / "run.json").read_text(encoding="utf-8"))
+        self.assertEqual((s["model"], s["reminders"], s["est_cost_usd"]),
+                         ("ollama:gpt-oss:20b", 1, 0.0))
+        self.assertEqual(s["numbers_found"], ["0.5", "2002", "2025", "24"])
+        md = (run.dir / "answer.md").read_text(encoding="utf-8")
+        for expected in ["Cost: none (a free model on this computer)",
+                         "Reminders to call final_answer: 1", "![Figure 1](fig1.png)"]:
+            self.assertIn(expected, md)
+
+    def test_reminded_once_then_the_text_is_kept(self):
+        run, sent = self.ask([ollama_reply(content="Looking."),
+                              ollama_reply(content="I could not find soil data.")])
+        self.assertEqual(run.stop, "the model stopped without calling final_answer")
+        self.assertEqual(run.final["answer"], "I could not find soil data.")
+        self.assertEqual((run.reminders, len(sent)), (1, 2))
+
+    def test_ollama_error_ends_the_run_with_a_report(self):
+        err = urllib.error.HTTPError("http://localhost:11434/api/chat", 400, "Bad Request", {},
+                                     io.BytesIO(b'{"error":"gemma2 does not support tools"}'))
+        with mock.patch("answer.local.chat", side_effect=err), \
+                mock.patch("answer.local.capabilities", return_value=None):
+            run = agent.ask("q", model="ollama:gemma2", runs_dir=self.runs, quiet=True)
+        self.assertTrue(run.stop.startswith("Ollama error: HTTP 400"))
+        self.assertIn("does not support tools", run.stop)
+        self.assertTrue((run.dir / "answer.md").exists())
+
+    def test_optional_arguments_are_plain_for_ollama(self):
+        schema = {"type": "object", "title": "T", "properties": {
+            "title": {"type": "string", "title": "Title"},
+            "table": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": None,
+                      "title": "Table", "description": "d"},
+            "figures": {"anyOf": [{"type": "array", "items": {"type": "string"}},
+                                  {"type": "null"}], "default": None}}}
+        self.assertEqual(local._plain(schema), {"type": "object", "properties": {
+            "title": {"type": "string"},
+            "table": {"type": "string", "description": "d"},
+            "figures": {"type": "array", "items": {"type": "string"}}}})
+
+    def test_problem_says_what_to_do(self):
+        with mock.patch("answer.local._get", side_effect=OSError("refused")):
+            self.assertIn("Ollama isn't running", local.problem("ollama:gpt-oss:20b"))
+        with mock.patch("answer.local._get", return_value={"models": [{"name": "qwen3:14b"}]}):
+            self.assertIn("ollama pull gpt-oss:20b", local.problem("ollama:gpt-oss:20b"))
+        have = {"models": [{"name": "gpt-oss:20b"}, {"name": "gemma2:latest"}]}
+        with mock.patch("answer.local._get", return_value=have), \
+                mock.patch("answer.local.capabilities", return_value=["completion"]):
+            self.assertIn("can't call tools", local.problem("ollama:gemma2"))
+        with mock.patch("answer.local._get", return_value=have), \
+                mock.patch("answer.local.capabilities", return_value=["completion", "tools"]):
+            self.assertIsNone(local.problem("ollama:gpt-oss:20b"))
+
+    def test_the_same_question_for_claude_and_a_local_model(self):
+        qfile = self.tmp / "questions.txt"
+        qfile.write_text("# one question\nHow has soil temperature changed at Harvard "
+                         "Forest?\n", encoding="utf-8")
+        argv = ["--batch", str(qfile), "--runs-dir", str(self.runs), "--quiet",
+                "--model", "claude-opus-5-5, ollama:gpt-oss:20b"]
+        with mock.patch.object(cli, "_client_or_exit", return_value=FakeClient(TURNS)), \
+                mock.patch("answer.local.problem", return_value=None), \
+                mock.patch("answer.local.capabilities", return_value=None), \
+                mock.patch("answer.local.chat", side_effect=FakeOllama(OLLAMA_TURNS)), \
+                mock.patch("sys.stdout", new=io.StringIO()):
+            self.assertEqual(cli.main(argv), 0)
+        table = next(self.runs.glob("batch-*.csv"))
+        with open(table, newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual([(r["model"], r["stop"], r["reminders"]) for r in rows],
+                         [("claude-opus-5-5", "answered", "0"),
+                          ("ollama:gpt-oss:20b", "answered", "1")])
+        self.assertEqual(rows[1]["est_cost_usd"], "0.0")
+        self.assertTrue(rows[0]["run_dir"].endswith("-opus-5-5"))
+
+    def test_a_model_that_cannot_run_stops_before_any_question(self):
+        with mock.patch("answer.local.problem", return_value="Ollama isn't running."), \
+                mock.patch("answer.agent.ask", side_effect=AssertionError("asked")):
+            with self.assertRaises(SystemExit) as stop:
+                cli.main(["--model", "ollama:gpt-oss:20b", "q"])
+        self.assertEqual(str(stop.exception), "Ollama isn't running.")
 
 
 if __name__ == "__main__":

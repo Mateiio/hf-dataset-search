@@ -139,7 +139,7 @@ The search engines return datasets. The answer agent returns an answer: given a 
 
 ```bash
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY=...            # Windows: set ANTHROPIC_API_KEY=...
+export ANTHROPIC_API_KEY=...            # for Claude. Windows: set ANTHROPIC_API_KEY=...
 
 python -m answer "How has soil temperature at Harvard Forest changed since 2002?"
 python -m answer --confirm "..."        # read and approve each script before it runs
@@ -170,6 +170,17 @@ Each question gets its own folder under `runs/`:
 **Running model-written code.** Scripts run on your machine, in a separate Python process inside the run folder, with a time limit (300 s). A check refuses scripts that import network or process modules or delete files. That check catches accidents; it is not a security sandbox. Use `--confirm` to approve each script.
 
 **Settings.** Adaptive thinking at effort `high`, prompt caching, and server-side refusal fallbacks are on for every request. `ANSWER_MODEL`, `ANSWER_EFFORT`, `ANSWER_MAX_STEPS`, `ANSWER_SCRIPT_TIMEOUT` and `ANSWER_MAX_MB` override the defaults in `answer/config.py`.
+
+**A free model instead of Claude.** Any Ollama model that can call tools runs the same agent on your own computer, with no API key and no cost. `gpt-oss:20b` (about 14 GB) fits a 16 GB GPU.
+
+```bash
+ollama pull gpt-oss:20b
+python -m answer --model ollama:gpt-oss:20b "..."
+python -m answer --model claude-opus-5-5,ollama:gpt-oss:20b "..."    # the same question to both
+python -m answer --batch questions.txt --model claude-opus-5-5,ollama:gpt-oss:20b
+```
+
+The tools, run folder and report are the same. The differences are in `answer/local.py`: the model doesn't see its figures (the prompt asks it to print the numbers a figure shows instead), it is reminded once to call final_answer if it stops without it, and there is no prompt caching. `--effort` sets gpt-oss's reasoning level, and `ANSWER_OLLAMA_CTX` its context window (default 32,768 tokens). Batch tables have a `model` column, so two models' answers to the same questions sit side by side.
 
 ## Data and licence
 
