@@ -168,7 +168,9 @@ def rerun(run_dir: Path) -> int:
 
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(errors="replace")
+        # UTF-8 even when output goes to a log file on Windows, so degree
+        # signs and other non-ASCII text survive.
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(prog="python -m answer", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("question", nargs="?", help="the question, in quotes")

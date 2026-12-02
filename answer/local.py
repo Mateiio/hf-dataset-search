@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 
@@ -39,6 +40,17 @@ REMINDER = ("You stopped without calling final_answer. Use the tools if you need
 # and Ollama inside it stops too, even when it runs as a service.
 WSL_HINT = ("If Ollama runs in WSL, keep an Ubuntu window open while the agent "
             "runs: WSL stops when idle, and Ollama with it.")
+
+
+# Chat-template tokens that a model sometimes writes out when it loses track
+# of whose turn it is, such as "<|im_start|>". Text from there on is noise.
+_CONTROL = re.compile(r"<\|[a-z_]+\|>")
+
+
+def clean(text: str) -> str:
+    """A model's text up to the first chat-template token, stripped."""
+    m = _CONTROL.search(text or "")
+    return (text[:m.start()] if m else text or "").strip()
 
 
 def is_local(model: str) -> bool:
@@ -196,17 +208,19 @@ def run_loop(run, tools, system: str, question: str, max_steps: int) -> str:
         run.usage["input"] += resp.get("prompt_eval_count") or 0
         run.usage["output"] += resp.get("eval_count") or 0
         calls = msg.get("tool_calls") or []
-        content = (msg.get("content") or "").strip()
+        raw = (msg.get("content") or "").strip()
+        content = clean(raw)
         if content:
             last_text = content
         run.log("model", model=name, content=[
             *([{"type": "thinking", "summary": msg["thinking"]}] if msg.get("thinking") else []),
-            *([{"type": "text", "text": content}] if content else []),
+            *([{"type": "text", "text": raw}] if raw else []),          # as written
             *[{"type": "tool_use", "name": (c.get("function") or {}).get("name"),
                "input": (c.get("function") or {}).get("arguments")} for c in calls]])
         run.tool_calls += len(calls)
-        messages.append({k: v for k, v in msg.items() if k in
-                         ("role", "content", "thinking", "tool_calls")})
+        messages.append({**{k: v for k, v in msg.items() if k in
+                            ("role", "thinking", "tool_calls")},
+                         "role": "assistant", "content": content})
         if not calls:
             if run.reminders < REMINDERS:
                 run.reminders += 1

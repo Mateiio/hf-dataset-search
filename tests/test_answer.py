@@ -411,11 +411,16 @@ class LocalModelTests(CacheCase):
             self.assertIn(expected, md)
 
     def test_reminded_once_then_the_text_is_kept(self):
-        run, sent = self.ask([ollama_reply(content="Looking."),
-                              ollama_reply(content="I could not find soil data.")])
+        # The second reply runs on into chat-template tokens, as a small model's
+        # did on the laptop; the answer keeps only the text before them.
+        run, sent = self.ask([
+            ollama_reply(content="Looking."),
+            ollama_reply(content="I could not find soil data.\n<|im_start|>\n"
+                                 "<|im_start|>user\nFinal answer please.")])
         self.assertEqual(run.stop, "the model stopped without calling final_answer")
         self.assertEqual(run.final["answer"], "I could not find soil data.")
         self.assertEqual((run.reminders, len(sent)), (1, 2))
+        self.assertEqual(local.clean("<|im_end|>"), "")
 
     def test_ollama_error_ends_the_run_with_a_report(self):
         err = urllib.error.HTTPError("http://localhost:11434/api/chat", 400, "Bad Request", {},
