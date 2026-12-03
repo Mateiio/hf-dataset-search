@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="answer-token" content="__ANSWER_TOKEN__">
+<title>Answer agent · Harvard Forest data</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232d6a4f'/%3E%3Cpath d='M8 24c0-9 6-15 16-16-1 10-7 16-16 16zm0 0 9-9' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  /* ------------------------------------------------------------ tokens */
+  :root {
+    --bg: #f5f4ef; --panel: #ffffff; --panel-2: #faf9f5; --ink: #1b1c18; --ink-2: #464640;
+    --muted: #77756c; --line: #e3e0d6; --line-2: #eeece5;
+    --accent: #2d6a4f; --accent-ink: #ffffff; --accent-soft: #e5efe8; --accent-line: #b9d3c3;
+    --amber: #9a5b06; --amber-soft: #fbf0da; --amber-line: #ecd3a4;
+    --red: #b3261e; --red-soft: #fbe8e6; --red-line: #efc2bd;
+    --blue: #2d5ba8; --blue-soft: #e8eef9; --violet: #6b3fa0; --violet-soft: #f1eaf8;
+    --code-bg: #f8f7f3;
+    --t-k: #8b3fa8; --t-s: #2f7a4f; --t-n: #b4540a; --t-c: #8a877d; --t-f: #1f5fbf;
+    --shadow: 0 1px 2px rgba(27, 28, 24, .04), 0 6px 24px rgba(27, 28, 24, .05);
+    --sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
+    --display: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter Display", Inter, system-ui, sans-serif;
+    --mono: "Cascadia Code", "Cascadia Mono", ui-monospace, SFMono-Regular, Consolas, "JetBrains Mono", monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121310; --panel: #1a1b17; --panel-2: #161714; --ink: #ecebe4; --ink-2: #c8c6bd;
+      --muted: #99968c; --line: #2e2f29; --line-2: #24251f;
+      --accent: #74c69d; --accent-ink: #0e1a13; --accent-soft: #1b2a21; --accent-line: #2f5a43;
+      --amber: #e3ab52; --amber-soft: #2c2414; --amber-line: #5a4520;
+      --red: #f08a80; --red-soft: #2e1a18; --red-line: #5c2d28;
+      --blue: #93b2f0; --blue-soft: #1a2233; --violet: #c9a5ef; --violet-soft: #261d33;
+      --code-bg: #141512;
+      --t-k: #d7a6f0; --t-s: #8fd4a8; --t-n: #f5b26b; --t-c: #8a877e; --t-f: #8db7f5;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 24px rgba(0, 0, 0, .25);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121310; --panel: #1a1b17; --panel-2: #161714; --ink: #ecebe4; --ink-2: #c8c6bd;
+    --muted: #99968c; --line: #2e2f29; --line-2: #24251f;
+    --accent: #74c69d; --accent-ink: #0e1a13; --accent-soft: #1b2a21; --accent-line: #2f5a43;
+    --amber: #e3ab52; --amber-soft: #2c2414; --amber-line: #5a4520;
+    --red: #f08a80; --red-soft: #2e1a18; --red-line: #5c2d28;
+    --blue: #93b2f0; --blue-soft: #1a2233; --violet: #c9a5ef; --violet-soft: #261d33;
+    --code-bg: #141512;
+    --t-k: #d7a6f0; --t-s: #8fd4a8; --t-n: #f5b26b; --t-c: #8a877e; --t-f: #8db7f5;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 24px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+
+  /* ------------------------------------------------------------ base */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  .i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .i.sm { width: 15px; height: 15px; }
+  .muted { color: var(--muted); }
+  .mono { font-family: var(--mono); }
+  .grow { flex: 1; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  kbd { font: 600 .72rem var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; background: var(--panel); color: var(--ink-2); }
+
+  /* ------------------------------------------------------------ top bar */
+  .top { position: sticky; top: 0; z-index: 20; height: 62px; display: flex; align-items: center; gap: 16px; padding: 0 20px;
+         background: color-mix(in srgb, var(--panel) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; min-width: 0; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+  .logo .i { width: 20px; height: 20px; stroke-width: 2.1; }
+  .brand-text { min-width: 0; }
+  .brand b { display: block; font: 650 1.02rem/1.2 var(--display); letter-spacing: -.01em; }
+  .brand-sub { display: block; font-size: .78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pills { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line);
+          background: var(--panel); font-size: .78rem; color: var(--ink-2); white-space: nowrap; }
+  .d { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+  .d.ok { background: #3a9a68; } .d.warn { background: #d08a1c; } .d.off { background: var(--line); border: 1px solid var(--muted); }
+  .iconbtn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; cursor: pointer; color: var(--ink-2); flex: none; }
+  .iconbtn:hover { border-color: var(--muted); color: var(--ink); }
+
+  /* ------------------------------------------------------------ layout */
+  .app { display: grid; grid-template-columns: 304px minmax(0, 1fr); min-height: calc(100vh - 62px); }
+  .side { position: sticky; top: 62px; height: calc(100vh - 62px); overflow: auto; padding: 18px 14px 24px; border-right: 1px solid var(--line); background: var(--panel-2); }
+  main { padding: 30px 36px 90px; min-width: 0; }
+  .wrap { max-width: 940px; margin: 0 auto; }
+  @media (max-width: 920px) {
+    .app { grid-template-columns: 1fr; }
+    .side { position: static; height: auto; max-height: 300px; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 22px 16px 70px; }
+    .pills .pill.opt { display: none; }
+  }
+  @media (max-width: 640px) { .pills { display: none; } .brand-sub { display: none; } .iconbtn#themeBtn { margin-left: auto; } }
+
+  /* ------------------------------------------------------------ sidebar */
+  .newbtn { width: 100%; justify-content: center; }
+  .side-head { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 6px 8px; }
+  .side-head b { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .side-head span { font-size: .78rem; color: var(--muted); }
+  .filter { width: 100%; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); margin-bottom: 8px; font-size: .86rem; }
+  .runs { list-style: none; margin: 0; padding: 0; }
+  .run { display: block; padding: 10px 10px 9px; border-radius: 10px; color: inherit; text-decoration: none; border: 1px solid transparent; }
+  .run:hover { background: var(--panel); border-color: var(--line-2); }
+  .run[aria-current="page"] { background: var(--panel); border-color: var(--accent-line); box-shadow: inset 3px 0 0 var(--accent); }
+  .run-q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .88rem; font-weight: 550; line-height: 1.35; }
+  .run-meta { display: flex; align-items: center; gap: 7px; margin-top: 5px; font-size: .76rem; color: var(--muted); }
+  .run-meta .d { margin-right: 1px; }
+  .d.live { background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+  .empty { color: var(--muted); font-size: .86rem; padding: 10px 8px; }
+
+  /* ------------------------------------------------------------ cards, buttons */
+  #result, #stepsCard { scroll-margin-top: 78px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 22px 24px; margin-bottom: 16px; }
+  .eyebrow { display: flex; align-items: center; gap: 8px; font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+         font-weight: 600; font-size: .9rem; cursor: pointer; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .btn:hover { border-color: var(--muted); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.07); }
+  .btn.big { padding: 12px 24px; font-size: 1rem; border-radius: 12px; }
+  .btn.small { padding: 5px 10px; font-size: .8rem; border-radius: 8px; }
+  .btn.ghost { background: transparent; }
+  .btn.danger { color: var(--red); border-color: var(--red-line); }
+  .btn.danger:hover:not(:disabled) { background: var(--red-soft); }
+
+  /* ------------------------------------------------------------ ask */
+  .ask h1 { font: 650 1.85rem/1.2 var(--display); letter-spacing: -.02em; margin: 0 0 8px; }
+  .lede { color: var(--ink-2); margin: 0 0 20px; max-width: 62ch; }
+  .qbox { position: relative; }
+  textarea#q { width: 100%; min-height: 104px; resize: vertical; padding: 15px 17px; border-radius: 12px; border: 1px solid var(--line);
+               background: var(--panel-2); font-size: 1.08rem; line-height: 1.5; }
+  textarea#q:focus { outline: 2px solid var(--accent); border-color: transparent; background: var(--panel); }
+  .qcount { position: absolute; right: 12px; bottom: 9px; font-size: .72rem; color: var(--muted); }
+  .label { font-size: .78rem; font-weight: 650; color: var(--ink-2); margin: 18px 0 8px; display: flex; align-items: center; gap: 8px; }
+  .models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 680px) { .models { grid-template-columns: 1fr; } }
+  .mcard { position: relative; display: block; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 15px 13px; cursor: pointer; background: var(--panel); transition: border-color .15s, box-shadow .15s; }
+  .mcard:hover { border-color: var(--muted); }
+  .mcard:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .mcard input[type=radio] { position: absolute; top: 16px; right: 15px; accent-color: var(--accent); width: 17px; height: 17px; margin: 0; }
+  .mc-head { display: flex; gap: 11px; align-items: center; padding-right: 26px; }
+  .mc-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+  .mc-icon.claude { background: var(--violet-soft); color: var(--violet); }
+  .mc-icon.local { background: var(--accent-soft); color: var(--accent); }
+  .mc-head b { display: block; font-size: .98rem; }
+  .mc-head small { display: block; color: var(--muted); font-size: .8rem; }
+  .mcard select { width: 100%; margin-top: 11px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel-2); font-size: .88rem; }
+  .mc-note { display: block; margin-top: 8px; font-size: .78rem; color: var(--muted); min-height: 1.2em; }
+  .mc-note.warn { color: var(--amber); }
+  .opts { margin-top: 14px; }
+  .opts summary { cursor: pointer; color: var(--ink-2); font-size: .85rem; font-weight: 600; width: max-content; }
+  .opt-grid { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 10px; }
+  .opt-grid label { display: grid; gap: 5px; font-size: .8rem; color: var(--ink-2); }
+  .opt-grid select, .opt-grid input { padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel-2); min-width: 150px; }
+  .opt-grid .hint { font-size: .74rem; color: var(--muted); max-width: 34ch; }
+  .ask-row { display: flex; align-items: center; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
+  .ask-err { color: var(--red); font-size: .88rem; flex-basis: 100%; white-space: pre-wrap; }
+  .ask-err:empty { display: none; }
+  .busy-note { display: flex; gap: 10px; align-items: center; padding: 11px 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-bottom: 16px; }
+  .how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 900px) { .how { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .how-item { border: 1px dashed var(--line); border-radius: 14px; padding: 15px 16px; }
+  .how-item .hi { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); color: var(--accent); }
+  .how-item b { display: block; margin: 10px 0 3px; font-size: .92rem; }
+  .how-item p { margin: 0; font-size: .83rem; color: var(--muted); }
+  .foot { color: var(--muted); font-size: .8rem; text-align: center; margin-top: 26px; }
+
+  /* ------------------------------------------------------------ run header */
+  .rh-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-2); }
+  .badge.claude { background: var(--violet-soft); border-color: transparent; color: var(--violet); }
+  .badge.local { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+  .badge.live { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+  .badge.live i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.2s ease-in-out infinite; }
+  .rh-q { font: 650 1.62rem/1.25 var(--display); letter-spacing: -.018em; margin: 14px 0 18px; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .stat { background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 13px; }
+  .stat-v { display: block; font: 650 1.3rem/1.2 var(--display); font-variant-numeric: tabular-nums; }
+  .stat-l { display: block; font-size: .76rem; color: var(--muted); margin-top: 2px; }
+  .budget { height: 4px; border-radius: 99px; background: var(--line-2); overflow: hidden; margin-top: 14px; }
+  .budget i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .4s ease; }
+  .budget-l { font-size: .74rem; color: var(--muted); margin-top: 5px; }
+
+  /* ------------------------------------------------------------ result */
+  .verdicts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+  .verdict { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 12px; font-weight: 600; font-size: .88rem; border: 1px solid; }
+  .verdict.good { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+  .verdict.warn { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber); }
+  .verdict.bad { background: var(--red-soft); border-color: var(--red-line); color: var(--red); }
+  .verdict.plain { background: var(--panel); border-color: var(--line); color: var(--ink-2); }
+  .notice { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; margin-bottom: 16px; border: 1px solid var(--amber-line); background: var(--amber-soft); color: var(--ink); }
+  .notice .i { color: var(--amber); margin-top: 2px; }
+  .notice.bad { border-color: var(--red-line); background: var(--red-soft); }
+  .notice.bad .i { color: var(--red); }
+  .answer-text { font-size: 1.1rem; line-height: 1.68; }
+  .answer-text p { margin: 0 0 .8em; } .answer-text p:last-child { margin-bottom: 0; }
+  .answer-text code, .caveats code { font: .9em var(--mono); background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+  a.dsref { font-family: var(--mono); font-size: .92em; text-decoration: none; background: var(--accent-soft); padding: 0 5px; border-radius: 5px; }
+  a.dsref:hover { text-decoration: underline; }
+  .fig { padding: 14px; margin: 0 0 16px; }
+  .fig img { display: block; width: 100%; height: auto; border-radius: 10px; background: #fff; cursor: zoom-in; border: 1px solid var(--line-2); }
+  .fig figcaption { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--muted); margin: 10px 4px 0; }
+  .fig .missing { padding: 40px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .two > .card { margin-bottom: 16px; }
+  @media (max-width: 780px) { .two { grid-template-columns: 1fr; gap: 0; } }
+  .ds { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; padding: 11px 0; border-top: 1px solid var(--line-2); }
+  .ds:first-child { border-top: 0; padding-top: 2px; }
+  .ds-id { grid-row: span 3; font: 650 .8rem var(--mono); color: var(--accent); background: var(--accent-soft); padding: 4px 8px; border-radius: 7px; height: max-content; text-decoration: none; }
+  .ds-title { font-weight: 600; font-size: .92rem; line-height: 1.35; }
+  .ds-years { color: var(--muted); font-size: .8rem; }
+  .ds-tables { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+  .ds-tables li { font: .74rem var(--mono); color: var(--ink-2); background: var(--panel-2); border: 1px solid var(--line-2); padding: 2px 7px; border-radius: 6px; }
+  .ds.extra .ds-id { color: var(--muted); background: var(--panel-2); }
+  .caveats { list-style: none; counter-reset: cv; margin: 0; padding: 0; }
+  .caveats li { counter-increment: cv; position: relative; padding: 0 0 12px 34px; font-size: .92rem; }
+  .caveats li:last-child { padding-bottom: 0; }
+  .caveats li::before { content: counter(cv); position: absolute; left: 0; top: 0; width: 23px; height: 23px; border-radius: 50%; display: grid; place-items: center;
+                        font: 650 .74rem var(--sans); background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-line); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tab { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); cursor: pointer;
+         font: 600 .8rem var(--sans); color: var(--ink-2); }
+  .tab:hover { border-color: var(--muted); }
+  .tab[aria-selected="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .tab .d { background: #3a9a68; } .tab .d.bad { background: var(--red); }
+  .code-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); margin: 0 2px 8px; }
+  .code-head b { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+  pre.code, pre.out { margin: 0; border-radius: 11px; border: 1px solid var(--line-2); background: var(--code-bg); overflow: auto; font: 12.6px/1.62 var(--mono); tab-size: 4; }
+  pre.code { padding: 12px 0; max-height: 540px; counter-reset: ln; }
+  pre.code .ln { display: block; padding: 0 16px 0 52px; position: relative; white-space: pre; }
+  pre.code .ln::before { counter-increment: ln; content: counter(ln); position: absolute; left: 0; width: 36px; text-align: right; color: var(--muted); opacity: .55; }
+  pre.out { padding: 12px 16px; max-height: 360px; white-space: pre; color: var(--ink-2); }
+  pre.out.err { color: var(--red); background: var(--red-soft); border-color: var(--red-line); }
+  .out-l { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 2px 7px; }
+  .t-k { color: var(--t-k); font-weight: 600; } .t-s { color: var(--t-s); } .t-n { color: var(--t-n); } .t-c { color: var(--t-c); font-style: italic; } .t-f { color: var(--t-f); }
+  .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 22px; margin: 0; font-size: .88rem; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+  /* ------------------------------------------------------------ steps timeline */
+  .steps-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .steps-head h2 { margin: 0; font: 650 1.05rem var(--display); }
+  .timeline { list-style: none; margin: 14px 0 0; padding: 0; position: relative; }
+  .timeline::before { content: ""; position: absolute; left: 17px; top: 10px; bottom: 10px; width: 2px; background: var(--line-2); border-radius: 2px; }
+  .step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 0 13px; padding: 7px 0; }
+  .step.anim { animation: rise .28s ease-out; }
+  .dot { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 1.5px solid var(--line); color: var(--ink-2); }
+  .k-search .dot { background: var(--blue-soft); border-color: transparent; color: var(--blue); }
+  .k-describe .dot { background: var(--panel-2); color: var(--ink-2); }
+  .k-load .dot { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+  .k-script .dot { background: var(--violet-soft); border-color: transparent; color: var(--violet); }
+  .k-good .dot { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+  .k-warn .dot { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber); }
+  .k-bad .dot { background: var(--red-soft); border-color: var(--red-line); color: var(--red); }
+  .k-note .dot { width: 22px; height: 22px; margin: 7px; border-style: dashed; background: var(--panel); color: var(--muted); }
+  .k-note .dot .i { width: 12px; height: 12px; }
+  .st-body { min-width: 0; padding-top: 7px; }
+  .st-title { font-size: .93rem; line-height: 1.4; overflow-wrap: anywhere; }
+  .st-title b { font-weight: 650; }
+  .st-sub { color: var(--muted); font-size: .82rem; margin-top: 2px; overflow-wrap: anywhere; }
+  .st-t { font: .74rem var(--mono); color: var(--muted); padding-top: 10px; font-variant-numeric: tabular-nums; }
+  .k-note .st-body { padding-top: 6px; }
+  .note { color: var(--ink-2); font-size: .87rem; font-style: italic; white-space: pre-line; overflow-wrap: anywhere; }
+  .more { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-size: .8rem; font-weight: 600; font-style: normal; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .chip { font: 600 .74rem var(--mono); padding: 2px 8px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-2); }
+  .hits { list-style: none; margin: 8px 0 0; padding: 0; font-size: .82rem; }
+  .hits li { padding: 3px 0; display: flex; gap: 8px; }
+  .hits .chip { flex: none; height: max-content; }
+  .thumb { display: block; margin-top: 9px; width: min(340px, 100%); border-radius: 9px; border: 1px solid var(--line); background: #fff; cursor: zoom-in; }
+  .inline-code { margin-top: 9px; }
+  .inline-code pre.code { max-height: 320px; }
+  .inline-code pre.out { max-height: 220px; }
+  .now { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 15px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: .92rem; }
+  .now span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .now-t { font: .78rem var(--mono); opacity: .8; }
+  .spinner { width: 17px; height: 17px; flex: none; border: 2.2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .75s linear infinite; }
+  .collapsed .timeline, .collapsed .now { display: none; }
+
+  /* ------------------------------------------------------------ lightbox, toast */
+  .lightbox { position: fixed; inset: 0; z-index: 60; background: rgba(8, 10, 8, .84); display: grid; place-items: center; padding: 24px; cursor: zoom-out; }
+  .lightbox img { max-width: min(96vw, 1700px); max-height: 90vh; border-radius: 12px; background: #fff; box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 10px; font-size: .86rem; z-index: 70; box-shadow: var(--shadow); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#new" aria-label="Answer agent: ask a new question">
+    <span class="logo" data-icon="leaf"></span>
+    <span class="brand-text"><b>Answer agent</b><span class="brand-sub">Questions answered from Harvard Forest data</span></span>
+  </a>
+  <div class="pills" id="pills"></div>
+  <button class="iconbtn" id="themeBtn" type="button" title="Theme"></button>
+</header>
+
+<div class="app">
+  <aside class="side" aria-label="Runs">
+    <a class="btn primary newbtn" href="#new"><span data-icon="plus"></span>New question</a>
+    <div class="side-head"><b>Past runs</b><span id="runCount"></span></div>
+    <input class="filter" id="filter" type="search" placeholder="Filter runs" aria-label="Filter runs">
+    <ol class="runs" id="runList"></ol>
+  </aside>
+
+  <main>
+    <div class="wrap">
+      <!-- ============================================== ask -->
+      <section id="askView">
+        <div class="busy-note" id="busyNote" hidden><span class="spinner"></span><span id="busyText"></span><a class="btn small" id="busyLink" href="#">Watch it</a></div>
+        <div class="card ask">
+          <h1>Ask a question about Harvard Forest</h1>
+          <p class="lede" id="lede">The agent searches the Harvard Forest data archive, downloads the tables it needs, writes and runs Python to analyze them, and answers with a chart, the datasets it used and its caveats. You can watch every step.</p>
+          <div class="qbox">
+            <textarea id="q" maxlength="1000" placeholder="Type a research question" aria-label="Your question"></textarea>
+            <span class="qcount" id="qcount"></span>
+          </div>
+          <div class="label">Model <button class="btn small ghost" id="refreshBtn" type="button" title="Check the models again"><span data-icon="refresh" data-cls="sm"></span>Check again</button></div>
+          <div class="models" role="radiogroup" aria-label="Model">
+            <label class="mcard">
+              <input type="radio" name="kind" value="claude">
+              <span class="mc-head"><span class="mc-icon claude" data-icon="cloud"></span><span><b>Claude</b><small>Anthropic API · paid per question</small></span></span>
+              <select id="claudeSel" aria-label="Claude model"></select>
+              <span class="mc-note" id="claudeNote"></span>
+            </label>
+            <label class="mcard">
+              <input type="radio" name="kind" value="local">
+              <span class="mc-head"><span class="mc-icon local" data-icon="chip"></span><span><b>Free model</b><small>Runs on this computer · no cost</small></span></span>
+              <select id="localSel" aria-label="Free model"></select>
+              <span class="mc-note" id="localNote"></span>
+            </label>
+          </div>
+          <details class="opts">
+            <summary>Options</summary>
+            <div class="opt-grid">
+              <label>How hard the model thinks
+                <select id="effort"></select>
+                <span class="hint">For gpt-oss, low, medium or high reasoning. Higher is slower.</span>
+              </label>
+              <label>Most model turns
+                <input id="maxSteps" type="number" min="3" max="60">
+                <span class="hint">The run stops after this many turns, answered or not.</span>
+              </label>
+            </div>
+          </details>
+          <div class="ask-row">
+            <button class="btn primary big" id="askBtn" type="button"><span data-icon="send"></span><span id="askLabel">Ask</span></button>
+            <span class="muted" style="font-size:.82rem"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+            <div class="ask-err" id="askErr" role="alert"></div>
+          </div>
+        </div>
+        <div class="how" aria-label="How it works">
+          <div class="how-item"><span class="hi" data-icon="search"></span><b>1. Finds the data</b><p id="howSearch">Searches the archive's datasets by meaning and keywords.</p></div>
+          <div class="how-item"><span class="hi" data-icon="download"></span><b>2. Downloads tables</b><p>Fetches only the tables it needs from the archive, and keeps them for next time.</p></div>
+          <div class="how-item"><span class="hi" data-icon="code"></span><b>3. Runs the analysis</b><p>Writes short Python scripts and runs them on this computer, one step at a time.</p></div>
+          <div class="how-item"><span class="hi" data-icon="check"></span><b>4. Answers</b><p>A few sentences, a chart, the datasets and caveats, and a check that every number came from a script.</p></div>
+        </div>
+        <p class="foot">Answers come from an AI model and can be wrong. Check them against the scripts and the data.</p>
+      </section>
+
+      <!-- ============================================== one run -->
+      <section id="runView" hidden>
+        <div class="card run-head">
+          <div class="rh-row">
+            <span class="badge" id="rhModel"></span>
+            <span class="badge" id="rhWhen"></span>
+            <span class="badge live" id="rhLive" hidden><i></i>Live</span>
+            <span class="grow"></span>
+            <button class="btn small danger" id="stopBtn" type="button" hidden><span data-icon="stop" data-cls="sm"></span><span id="stopLabel">Stop</span></button>
+            <a class="btn small" href="#new" id="againBtn" hidden><span data-icon="plus" data-cls="sm"></span>New question</a>
+          </div>
+          <h1 class="rh-q" id="rhQ"></h1>
+          <div class="stats">
+            <div class="stat"><span class="stat-v" id="stTime">0:00</span><span class="stat-l">time</span></div>
+            <div class="stat"><span class="stat-v" id="stTurns">0</span><span class="stat-l">model turns</span></div>
+            <div class="stat"><span class="stat-v" id="stScripts">0</span><span class="stat-l">scripts run</span></div>
+            <div class="stat"><span class="stat-v" id="stCost">$0.00</span><span class="stat-l" id="stCostL">cost</span></div>
+          </div>
+          <div id="budgetBox" hidden><div class="budget"><i id="budgetBar"></i></div><div class="budget-l" id="budgetL"></div></div>
+        </div>
+
+        <div id="result"></div>
+
+        <div class="card" id="stepsCard">
+          <div class="steps-head">
+            <h2>Steps</h2><span class="muted" id="stepsCount"></span><span class="grow"></span>
+            <button class="btn small" id="replayBtn" type="button" hidden><span data-icon="replay" data-cls="sm"></span><span id="replayLabel">Replay</span></button>
+            <button class="btn small ghost" id="toggleSteps" type="button" hidden>Show</button>
+          </div>
+          <ol class="timeline" id="timeline"></ol>
+          <div class="now" id="now" hidden aria-live="polite"><span class="spinner"></span><span id="nowText"></span><span class="now-t" id="nowT"></span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox" hidden><img id="lightImg" alt=""></div>
+
+<script>
+"use strict";
+/* ================================================================ basics */
+const TOKEN = document.querySelector('meta[name="answer-token"]').content;
+const MODEL_MARK = "# ---- written by the model from here on ----";
+const $ = (sel, el = document) => el.querySelector(sel);
+const ICONS = {
+  leaf: '<path d="M5 19c0-8.5 5.6-14 14-14.5C18.5 13 13 19 5 19z"/><path d="M5 19l7.5-7.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  send: '<path d="M4.5 12h13"/><path d="m12.5 6.5 6 5.5-6 5.5"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  book: '<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H18v13H6.5A1.5 1.5 0 0 0 5 18.5z"/><path d="M5 18.5A1.5 1.5 0 0 0 6.5 20H18v-3"/>',
+  download: '<path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>',
+  code: '<path d="m9 8-4 4 4 4"/><path d="m15 8 4 4-4 4"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  alert: '<path d="M12 4.2 2.9 19.5h18.2z"/><path d="M12 10v4.3"/><path d="M12 17.2v.3"/>',
+  x: '<path d="m7 7 10 10M17 7 7 17"/>',
+  note: '<path d="M4.5 6.5h15v9h-8l-4 3.5v-3.5h-3z"/>',
+  flag: '<path d="M6 20.5V4.5"/><path d="M6 5h11l-2.2 3.5L17 12H6"/>',
+  cloud: '<path d="M7.2 18.5h9.6a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.8 9.3a4.6 4.6 0 0 0 .4 9.2z"/>',
+  chip: '<rect x="6" y="6" width="12" height="12" rx="2.2"/><path d="M10 10h4v4h-4z"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/>',
+  stop: '<rect x="7" y="7" width="10" height="10" rx="1.6"/>',
+  replay: '<path d="M4.6 12a7.4 7.4 0 1 0 2.2-5.3"/><path d="M4.2 4.4v4.2h4.2"/>',
+  refresh: '<path d="M19.4 12a7.4 7.4 0 1 1-2.2-5.3"/><path d="M19.8 4.4v4.2h-4.2"/>',
+  copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6A1.5 1.5 0 0 0 14 4.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
+  ext: '<path d="M13.5 4.5h6v6"/><path d="M19.5 4.5 11 13"/><path d="M17.5 14v4.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1H10"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.1M12 19.1v2.1M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2.8 12h2.1M19.1 12h2.1M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/>',
+  moon: '<path d="M19.5 14.2A7.6 7.6 0 0 1 9.8 4.5a7.6 7.6 0 1 0 9.7 9.7z"/>',
+  auto: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  table: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/>',
+  list: '<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.8" cy="7" r=".6"/><circle cx="4.8" cy="12" r=".6"/><circle cx="4.8" cy="17" r=".6"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.8v.3"/>',
+};
+const icon = (name, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+function paintIcons(root = document) {
+  root.querySelectorAll("[data-icon]").forEach(el => {
+    el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon, el.dataset.cls || ""));
+    el.removeAttribute("data-icon");
+  });
+}
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = {
+  get(k) { try { return localStorage.getItem("answer." + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem("answer." + k, v); } catch { /* private window */ } },
+};
+const isLocal = m => String(m || "").startsWith("ollama:");
+const pad2 = n => String(n).padStart(2, "0");
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const fileUrl = (run, path) => `/runs/${encodeURIComponent(run)}/` + String(path).split("/").map(encodeURIComponent).join("/");
+const dsUrl = id => "https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=" + id.toUpperCase();
+
+function clock(sec) {
+  sec = Math.max(0, Math.round(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+  return h ? `${h}:${pad2(m)}:${pad2(s)}` : `${m}:${pad2(s)}`;
+}
+function duration(sec) {
+  if (sec == null) return "";
+  sec = Math.round(sec);
+  if (sec < 60) return `${sec} s`;
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return s ? `${m} min ${s} s` : `${m} min`;
+}
+const money = c => c == null ? "?" : c === 0 ? "free" : c < 0.005 ? "< $0.01" : "$" + c.toFixed(2);
+function when(asked) {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(asked || "");
+  if (!m) return asked || "";
+  const d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  const today = new Date(), yday = new Date(); yday.setDate(today.getDate() - 1);
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (d.toDateString() === today.toDateString()) return "Today, " + time;
+  if (d.toDateString() === yday.toDateString()) return "Yesterday, " + time;
+  const sameYear = d.getFullYear() === today.getFullYear();
+  return d.toLocaleDateString([], sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" }) + ", " + time;
+}
+function toast(text) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1800);
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); toast("Copied"); } catch { toast("Could not copy"); }
+}
+async function getJSON(path) {
+  const r = await fetch(path, { cache: "no-store" });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+  return r.json();
+}
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Answer-Token": TOKEN }, body: JSON.stringify(body || {}) });
+  return { ok: r.ok, status: r.status, body: await r.json().catch(() => ({})) };
+}
+
+/* Text the model wrote: paragraphs, **bold**, `code`, and dataset ids as links. */
+function inline(text) {
+  return esc(text)
+    .replace(/\b(hf\d{3})\b/gi, m => `<a class="dsref" href="${dsUrl(m)}" target="_blank" rel="noopener">${m}</a>`)
+    .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>");
+}
+function paras(text) {
+  return String(text || "").trim().split(/\n\s*\n/).map(p => {
+    const lines = p.split("\n");
+    if (lines.every(l => /^\s*[-*•]\s+/.test(l)))
+      return "<ul>" + lines.map(l => "<li>" + inline(l.replace(/^\s*[-*•]\s+/, "")) + "</li>").join("") + "</ul>";
+    return "<p>" + lines.map(inline).join("<br>") + "</p>";
+  }).join("");
+}
+
+/* A small Python highlighter: comments, strings, numbers, keywords, calls. */
+const PY = /(#[^\n]*)|((?:\b[rRbBuUfF]{1,2})?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|\b(\d[\d_]*(?:\.\d*)?(?:[eE][-+]?\d+)?j?)\b|\b(False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b|\b([A-Za-z_]\w*)(?=\()/g;
+function highlight(code) {
+  let out = "", last = 0, m;
+  PY.lastIndex = 0;
+  while ((m = PY.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    const cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "n" : m[4] ? "k" : "f";
+    out += m[0].split("\n").map(part => `<span class="t-${cls}">${esc(part)}</span>`).join("\n");
+    last = PY.lastIndex;
+  }
+  out += esc(code.slice(last));
+  return out.split("\n").map(line => `<span class="ln">${line || "​"}</span>`).join("");
+}
+function codeBlock(code, output, errors) {
+  let h = `<pre class="code"><code>${highlight(code || "")}</code></pre>`;
+  h += `<div class="out-l">Printed output</div><pre class="out">${esc(output || "(nothing printed)")}</pre>`;
+  if (errors && errors.trim()) h += `<div class="out-l">Errors and warnings</div><pre class="out err">${esc(errors)}</pre>`;
+  return h;
+}
+function modelCode(text) {
+  const i = text.indexOf(MODEL_MARK);
+  return (i >= 0 ? text.slice(i + MODEL_MARK.length) : text).replace(/^\n+/, "").replace(/\s+$/, "");
+}
+
+/* ================================================================ state */
+const S = {
+  status: null, runs: [], details: null,
+  mode: null,                 // "live" | "past" | "replay"
+  runId: null, jobId: null, es: null,
+  startedAt: 0, nowSince: 0, pending: [],
+  turns: 0, scripts: 0, cost: null, maxSteps: 25, local: false,
+  replayTimer: null, stopping: false,
+};
+
+/* ================================================================ status and runs */
+async function loadStatus() {
+  try { S.status = await getJSON("/api/status"); } catch (e) { S.status = null; }
+  renderPills(); renderModels(); renderBusy();
+}
+function renderPills() {
+  const st = S.status, el = $("#pills");
+  if (!st) { el.innerHTML = `<span class="pill"><span class="d warn"></span>Server not reachable</span>`; return; }
+  const meaning = st.search === "meaning and keywords";
+  const nLocal = st.local.models.length;
+  el.innerHTML = [
+    `<span class="pill opt"><span class="d ok"></span>${st.datasets} datasets</span>`,
+    `<span class="pill opt" title="${meaning ? "Search by meaning uses bge-m3 in Ollama" : "Start Ollama with bge-m3 for search by meaning"}"><span class="d ${meaning ? "ok" : "warn"}"></span>${meaning ? "Search by meaning and keywords" : "Keyword search only"}</span>`,
+    `<span class="pill"><span class="d ${st.claude.key ? "ok" : "warn"}"></span>${st.claude.key ? "Claude key found" : "No Claude key"}</span>`,
+    `<span class="pill"><span class="d ${st.local.running ? (nLocal ? "ok" : "warn") : "off"}"></span>${st.local.running ? `${nLocal} free model${nLocal === 1 ? "" : "s"}` : "Ollama off"}</span>`,
+  ].join("");
+  $("#howSearch").textContent = `Searches the archive's ${st.datasets} datasets ${meaning ? "by meaning and keywords" : "by keywords (by meaning too, when Ollama runs bge-m3)"}.`;
+}
+function pastStats(model) {
+  const done = S.runs.filter(r => r.finished && r.model === model && r.stop === "answered");
+  if (!done.length) return null;
+  const avg = k => done.reduce((a, r) => a + (r[k] || 0), 0) / done.length;
+  return { n: done.length, cost: avg("cost"), secs: avg("seconds") };
+}
+function renderModels() {
+  const st = S.status;
+  if (!st) return;
+  const cSel = $("#claudeSel"), lSel = $("#localSel");
+  const keepC = cSel.value || store.get("claudeModel"), keepL = lSel.value || store.get("localModel");
+  cSel.innerHTML = st.claude.models.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
+  if (st.claude.models.some(m => m.id === keepC)) cSel.value = keepC;
+  const lm = st.local.models;
+  lSel.innerHTML = lm.length ? lm.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("") : `<option value="">No free models found</option>`;
+  lSel.disabled = !lm.length;
+  const preferred = lm.find(m => m.id === keepL) || lm.find(m => /gpt-oss/.test(m.id)) || lm[0];
+  if (preferred) lSel.value = preferred.id;
+  const lRadio = $('input[name="kind"][value="local"]');
+  lRadio.disabled = !lm.length;
+  // Notes under each card: key status, and what past runs cost and took.
+  const cNote = $("#claudeNote"), lNote = $("#localNote");
+  const cs = pastStats(cSel.value);
+  if (!st.claude.key) { cNote.className = "mc-note warn"; cNote.textContent = "No ANTHROPIC_API_KEY in the window that started this page."; }
+  else { cNote.className = "mc-note"; cNote.textContent = cs ? `About ${money(cs.cost)} and ${duration(cs.secs)} a question so far (${cs.n} run${cs.n === 1 ? "" : "s"}).` : "Uses your API key. A run shows its cost when it ends."; }
+  const ls = pastStats(lSel.value);
+  if (!st.local.running) { lNote.className = "mc-note warn"; lNote.textContent = "Ollama isn't running. Start it (with WSL, open Ubuntu), then click Check again."; }
+  else if (!lm.length) { lNote.className = "mc-note warn"; lNote.textContent = "Ollama has no model that can call tools. Try: ollama pull gpt-oss:20b"; }
+  else { lNote.className = "mc-note"; lNote.textContent = ls ? `No cost; about ${duration(ls.secs)} a question so far (${ls.n} run${ls.n === 1 ? "" : "s"}).` : "No cost. Slower than Claude; keep the laptop plugged in."; }
+  // Which card is picked: the last choice, else Claude when a key is set.
+  const kind = store.get("kind") || (st.claude.key || !lm.length ? "claude" : "local");
+  const radio = $(`input[name="kind"][value="${kind === "local" && lm.length ? "local" : "claude"}"]`);
+  if (!$('input[name="kind"]:checked') || $('input[name="kind"]:checked').disabled) radio.checked = true;
+  // Options
+  const eff = $("#effort");
+  if (!eff.options.length) {
+    eff.innerHTML = st.efforts.map(e => `<option>${e}</option>`).join("");
+    eff.value = store.get("effort") || st.effort;
+    $("#maxSteps").value = st.max_steps;
+  }
+}
+function chosenModel() {
+  const kind = ($('input[name="kind"]:checked') || {}).value;
+  return kind === "local" ? $("#localSel").value : $("#claudeSel").value;
+}
+function renderBusy() {
+  const a = S.status && S.status.active;
+  $("#busyNote").hidden = !a;
+  if (a) {
+    $("#busyText").textContent = `Answering “${a.question}” with ${a.name}.`;
+    $("#busyLink").href = "#job=" + a.id;
+  }
+}
+async function loadRuns() {
+  try { S.runs = (await getJSON("/api/runs")).runs; } catch { S.runs = []; }
+  renderRuns(); renderModels();
+}
+function runDot(r) {
+  if (r.running) return "live";
+  if (!r.finished) return "off";
+  if (r.stop !== "answered") return "bad";
+  return r.can_answer === "yes" ? "ok" : "warn";
+}
+function renderRuns() {
+  const f = $("#filter").value.trim().toLowerCase();
+  const list = S.runs.filter(r => !f || (r.question + " " + r.name).toLowerCase().includes(f));
+  $("#runCount").textContent = S.runs.length ? String(S.runs.length) : "";
+  const current = S.mode === "live" ? null : S.runId;
+  const active = S.status && S.status.active;
+  let html = "";
+  if (active && !S.runs.some(r => r.id === active.run_dir)) {
+    html += `<li><a class="run" href="#job=${esc(active.id)}" ${S.jobId === active.id ? 'aria-current="page"' : ""}>
+      <span class="run-q">${esc(active.question)}</span>
+      <span class="run-meta"><span class="d live"></span>${esc(active.name)} · running now</span></a></li>`;
+  }
+  html += list.map(r => {
+    const href = r.running && active ? "#job=" + active.id : "#run=" + encodeURIComponent(r.id);
+    const cur = (r.id === current) || (r.running && active && S.jobId === active.id);
+    const tail = r.running ? "running now" : !r.finished ? "did not finish" : esc(when(r.asked));
+    return `<li><a class="run" href="${href}" ${cur ? 'aria-current="page"' : ""} title="${esc(r.question)}">
+      <span class="run-q">${esc(r.question)}</span>
+      <span class="run-meta"><span class="d ${runDot(r)}"></span>${esc(r.name)} · ${tail}</span></a></li>`;
+  }).join("");
+  $("#runList").innerHTML = html || `<li class="empty">${S.runs.length ? "No runs match." : "No runs yet. Your first question will show up here."}</li>`;
+}
+
+/* ================================================================ routing */
+async function route() {
+  const h = location.hash;
+  stopReplay(false);
+  if (h.startsWith("#run=")) return showRun(decodeURIComponent(h.slice(5)));
+  if (h.startsWith("#job=")) return showJob(h.slice(5));
+  return showAsk();
+}
+function closeStream() { if (S.es) { S.es.close(); S.es = null; } }
+function showAsk() {
+  closeStream();
+  S.mode = null; S.runId = null; S.jobId = null;
+  $("#askView").hidden = false; $("#runView").hidden = true;
+  document.title = "Answer agent · Harvard Forest data";
+  renderRuns();
+  loadStatus();
+  setTimeout(() => $("#q").focus(), 30);
+}
+
+/* ================================================================ asking */
+async function ask() {
+  const q = $("#q").value.trim(), err = $("#askErr");
+  err.textContent = "";
+  if (!q) { err.textContent = "Type a question first."; $("#q").focus(); return; }
+  const model = chosenModel();
+  if (!model) { err.textContent = "Pick a model."; return; }
+  const btn = $("#askBtn");
+  btn.disabled = true; $("#askLabel").textContent = isLocal(model) ? "Checking Ollama…" : "Checking the API key…";
+  const effort = $("#effort").value, maxSteps = +$("#maxSteps").value || undefined;
+  store.set("kind", isLocal(model) ? "local" : "claude");
+  store.set(isLocal(model) ? "localModel" : "claudeModel", model);
+  store.set("effort", effort);
+  try {
+    const r = await post("/api/ask", { question: q, model, effort, max_steps: maxSteps });
+    if (r.status === 409 && r.body.job) { location.hash = "#job=" + r.body.job; return; }
+    if (!r.ok) { err.textContent = r.body.error || "Something went wrong."; return; }
+    location.hash = "#job=" + r.body.job;
+  } catch (e) {
+    err.textContent = "Could not reach the server. Is python -m answer.web still running?";
+  } finally {
+    btn.disabled = false; $("#askLabel").textContent = "Ask";
+  }
+}
+
+/* ================================================================ one run: shared view */
+function resetRunView({ question, model, name, asked, live }) {
+  $("#askView").hidden = true; $("#runView").hidden = false;
+  $("#rhQ").textContent = question || "";
+  document.title = (question || "Run") + " · Answer agent";
+  const b = $("#rhModel");
+  b.className = "badge " + (isLocal(model) ? "local" : "claude");
+  b.innerHTML = icon(isLocal(model) ? "chip" : "cloud", "sm") + esc(name || model || "");
+  $("#rhWhen").textContent = live ? "Now" : when(asked);
+  $("#rhLive").hidden = !live;
+  $("#stopBtn").hidden = !live; $("#stopBtn").disabled = false; $("#stopLabel").textContent = "Stop";
+  $("#againBtn").hidden = live;
+  $("#result").innerHTML = "";
+  $("#timeline").innerHTML = "";
+  $("#stepsCount").textContent = "";
+  $("#now").hidden = true;
+  $("#budgetBox").hidden = !live;
+  S.turns = 0; S.scripts = 0; S.cost = null; S.pending = []; S.local = isLocal(model); S.stopping = false;
+  setStats({ time: 0, turns: 0, scripts: 0, cost: S.local ? 0 : null });
+  setCollapsed(false);
+  $("#toggleSteps").hidden = live; $("#replayBtn").hidden = live;
+  window.scrollTo({ top: 0 });
+}
+function setStats({ time, turns, scripts, cost }) {
+  if (time != null) $("#stTime").textContent = clock(time);
+  if (turns != null) $("#stTurns").textContent = turns;
+  if (scripts != null) $("#stScripts").textContent = scripts;
+  if (cost !== undefined) {
+    $("#stCost").textContent = S.local ? "Free" : cost == null ? "–" : money(cost);
+    $("#stCostL").textContent = S.local ? "cost (this computer)" : "cost (estimate)";
+  }
+  if (S.maxSteps) {
+    $("#budgetBar").style.width = Math.min(100, 100 * S.turns / S.maxSteps) + "%";
+    $("#budgetL").textContent = `Turn ${S.turns} of at most ${S.maxSteps}`;
+  }
+}
+function setCollapsed(c) {
+  $("#stepsCard").classList.toggle("collapsed", c);
+  $("#toggleSteps").textContent = c ? "Show" : "Hide";
+}
+function setNow(text) {
+  const now = $("#now");
+  if (!text) { now.hidden = true; return; }
+  now.hidden = false;
+  $("#nowText").textContent = text;
+  S.nowSince = Date.now();
+  $("#nowT").textContent = "";
+}
+function waitingText() {
+  return S.local ? "The model is thinking (a free model takes longer)" : "The model is thinking";
+}
+
+/* Each event of a run becomes a row on the timeline. */
+const TOOL_OF = { search: "search_datasets", describe: "describe_dataset", load: "load_table", script: "run_python", final: "final_answer" };
+function stepRow(kind, iconName, title, sub, t, extra = "") {
+  return `<li class="step k-${kind}"><span class="dot">${icon(iconName)}</span>
+    <div class="st-body"><div class="st-title">${title}</div>${sub ? `<div class="st-sub">${sub}</div>` : ""}${extra}</div>
+    <span class="st-t">${t == null ? "" : clock(t)}</span></li>`;
+}
+function noteHtml(notes) {
+  const text = notes.join("\n\n");
+  if (text.length <= 280) return `<div class="note">${esc(text)}</div>`;
+  return `<div class="note" data-full="${esc(text)}">${esc(text.slice(0, 260).trimEnd())}… <button class="more" data-act="more" type="button">more</button></div>`;
+}
+function eventHtml(ev, run) {
+  const t = ev.t;
+  switch (ev.type) {
+    case "start":
+      return stepRow("describe", "flag", "<b>Started</b>", "Search: " + esc(ev.search_engine || "?"), t);
+    case "turn": {
+      let h = "";
+      if (ev.notes && ev.notes.length) h += `<li class="step k-note"><span class="dot">${icon("note")}</span><div class="st-body">${noteHtml(ev.notes)}</div><span class="st-t">${clock(t)}</span></li>`;
+      if (ev.cut_off) h += stepRow("warn", "alert", "A model turn hit the output limit", "The run went on.", t);
+      return h;
+    }
+    case "search": {
+      const hits = ev.hits || [];
+      const chips = hits.slice(0, 8).map(x => `<span class="chip" title="${esc(x.title)} (${esc(x.years)})">${esc(x.id)}</span>`).join("");
+      const list = hits.map(x => `<li><a class="chip" href="${dsUrl(x.id)}" target="_blank" rel="noopener">${esc(x.id)}</a><span>${esc(x.title)} <span class="muted">· ${esc(x.years)}</span></span></li>`).join("");
+      const extra = hits.length ? `<div class="chips">${chips}${hits.length > 8 ? `<span class="chip">+${hits.length - 8}</span>` : ""}</div>
+        <button class="more" data-act="toggle-next" type="button" style="margin-top:6px">Show titles</button><ul class="hits" hidden>${list}</ul>` : "";
+      return stepRow("search", "search", `<b>Searched</b> for “${esc(ev.query)}”`, `${hits.length} dataset${hits.length === 1 ? "" : "s"} found`, t, extra);
+    }
+    case "describe":
+      if (ev.error) return stepRow("warn", "alert", `Could not read about <b>${esc(ev.id)}</b>`, esc(ev.error), t);
+      return stepRow("describe", "book", `<b>Read about ${esc(ev.id)}</b>${ev.title ? ": " + esc(ev.title) : ""}`,
+        [ev.years, ev.table ? "table " + ev.table : ""].filter(Boolean).map(esc).join(" · "), t);
+    case "load":
+      if (ev.error) return stepRow("warn", "alert", `Could not download <b>${esc(ev.file)}</b>`, esc(ev.error), t);
+      return stepRow("load", "download", `<b>Downloaded</b> <span class="mono">${esc(ev.file)}</span>`,
+        [ev.id, ev.mb == null ? "" : ev.mb < 0.1 ? "under 0.1 MB" : `${ev.mb} MB`, ev.rows != null ? `${ev.rows.toLocaleString()} rows` : "", ev.columns != null ? `${ev.columns} columns` : ""].filter(Boolean).map(esc).join(" · "), t);
+    case "script": {
+      if (ev.refused) return stepRow("warn", "alert", "<b>A script was refused</b> before it ran", "It " + esc(ev.refused.join("; ")) + ". Scripts may only read the data and write to the run folder.", t);
+      if (ev.declined) return stepRow("warn", "alert", "<b>A script was declined</b>", "", t);
+      if (ev.error && !ev.step) return stepRow("warn", "alert", "<b>A script did not run</b>", esc(ev.error), t);
+      const ok = ev.ok;
+      const made = (ev.files || []).length ? " · made " + ev.files.map(esc).join(", ") : "";
+      const thumbs = run ? (ev.figures || []).map(f => `<img class="thumb" src="${fileUrl(run, f)}" alt="${esc(f)}" data-act="zoom" loading="lazy">`).join("") : "";
+      const extra = (run ? `<button class="more" data-act="code" data-step="${ev.step}" type="button" style="margin-top:6px">Show code and output</button><div class="inline-code" hidden></div>` : "") + thumbs;
+      return stepRow(ok ? "script" : "bad", ok ? "code" : "x", `<b>Ran script ${ev.step}</b>${ok ? "" : ": " + esc(ev.status)}`,
+        `${ev.seconds != null ? ev.seconds.toFixed(1) + " s" : ""}${made}`, t, extra);
+    }
+    case "final":
+      return ev.ok ? stepRow("good", "check", "<b>Answer recorded</b>", "", t)
+                   : stepRow("warn", "alert", "<b>The answer was sent back</b> to fix", esc(ev.error.replace(/^Not recorded: /, "")), t);
+    case "unknown_tool":
+      return stepRow("warn", "alert", `The model asked for a tool that doesn't exist: <b>${esc(ev.name)}</b>`, "", t);
+    case "reminder":
+      return stepRow("warn", "alert", "<b>Reminded the model</b> to finish with an answer", "", t);
+    case "warning":
+      return stepRow("warn", "alert", esc(ev.text), "", t);
+    case "error":
+      return stepRow("bad", "x", "<b>Error</b>", esc(ev.text), t);
+    case "end":
+      return ev.stop === "answered" ? stepRow("good", "check", "<b>Finished</b>", "answered", t)
+                                    : stepRow("bad", "x", "<b>Ended without an answer</b>", esc(ev.stop), t);
+  }
+  return "";
+}
+
+/* Apply one event: timeline row, stats, and the "now" line. */
+function applyEvent(ev, { animate = false } = {}) {
+  if (ev.type === "start") {
+    if (ev.run_dir) S.runId = ev.run_dir;
+    if (ev.max_steps) S.maxSteps = ev.max_steps;
+  }
+  if (ev.type === "turn") {
+    S.turns = ev.n;
+    if (ev.cost != null) S.cost = ev.cost;
+    if (ev.max_steps) S.maxSteps = ev.max_steps;
+    S.pending = (ev.calls || []).slice();
+  }
+  if (ev.type === "script" && ev.step) S.scripts += 1;
+  if (TOOL_OF[ev.type] || ev.type === "unknown_tool") {
+    const tool = TOOL_OF[ev.type] || ev.name;
+    const i = S.pending.findIndex(c => c.tool === tool);
+    if (i >= 0) S.pending.splice(i, 1);
+  }
+  if (ev.type === "end" && ev.cost != null) S.cost = ev.cost;
+  setStats({ turns: S.turns, scripts: S.scripts, cost: S.cost });
+
+  const html = eventHtml(ev, S.runId);
+  const follow = animate && following();
+  if (html) {
+    const tmp = document.createElement("template");
+    tmp.innerHTML = html;
+    [...tmp.content.children].forEach(r => { if (animate) r.classList.add("anim"); $("#timeline").appendChild(r); });
+  }
+  // What is happening now
+  if (S.mode === "live" || S.mode === "replay") {
+    if (ev.type === "end") setNow("");
+    else if (S.pending.length) {
+      let label = S.pending[0].label;
+      if (label === "Running a script") label = `Running script ${S.scripts + 1}`;
+      setNow(label + (S.pending.length > 1 ? ` (and ${S.pending.length - 1} more)` : ""));
+    } else if (ev.type === "start") setNow(S.local ? "Loading the model and reading the question" : "Reading the question");
+    else if (ev.type !== "turn" || !(ev.calls || []).length) setNow(waitingText());
+  }
+  if (follow) {
+    const tl = $("#timeline"), end = $("#now").hidden ? tl.lastElementChild : $("#now");
+    if (end) end.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+/* Keep the newest step in view, unless the person has scrolled away from it. */
+function following() {
+  const tl = $("#timeline"), last = $("#now").hidden ? tl.lastElementChild : $("#now");
+  const r = (last || tl).getBoundingClientRect();
+  return r.top < window.innerHeight + 60 && r.bottom > 0;
+}
+
+/* ================================================================ live run */
+async function showJob(jobId) {
+  closeStream();
+  S.mode = "live"; S.jobId = jobId; S.runId = null; S.details = null;
+  resetRunView({ question: "", model: "", name: "", live: true });
+  setNow("Connecting");
+  S.startedAt = Date.now();
+  renderRuns();
+  const es = new EventSource(`/api/jobs/${encodeURIComponent(jobId)}/events`);
+  S.es = es;
+  let gotDone = false;
+  es.onmessage = msg => {
+    const ev = JSON.parse(msg.data);
+    if (ev.type === "hello") {
+      const j = ev.job;
+      $("#rhQ").textContent = j.question;
+      document.title = j.question + " · Answer agent";
+      const b = $("#rhModel");
+      b.className = "badge " + (isLocal(j.model) ? "local" : "claude");
+      b.innerHTML = icon(isLocal(j.model) ? "chip" : "cloud", "sm") + esc(j.name);
+      S.local = isLocal(j.model); S.maxSteps = j.max_steps;
+      S.startedAt = Date.now() - j.elapsed * 1000;
+      if (j.stop_requested) markStopping();
+      if (S.status) { S.status.active = j; renderRuns(); }
+      if (!$("#timeline").children.length) setNow(S.local ? "Getting the free model ready" : "Getting ready");
+      setStats({ cost: S.local ? 0 : S.cost });
+      return;
+    }
+    if (ev.type === "done") { gotDone = true; closeStream(); finishLive(ev); return; }
+    if (ev.type === "start" && S.status && S.status.active) S.status.active.run_dir = ev.run_dir;
+    applyEvent(ev, { animate: true });
+  };
+  es.onerror = async () => {
+    if (es.readyState !== EventSource.CLOSED || gotDone || S.es !== es) return;
+    // The server closed the stream for good (a 204 or a 404): show what is saved.
+    closeStream();
+    try {
+      const st = await getJSON("/api/status");
+      if (st.active && st.active.id === jobId) return showJob(jobId);
+    } catch { /* fall through */ }
+    if (S.runId) location.hash = "#run=" + encodeURIComponent(S.runId);
+    else { setNow(""); $("#result").innerHTML = `<div class="notice bad">${icon("x")}<div>Lost touch with this question. It may have ended; check the runs list.</div></div>`; }
+  };
+}
+function markStopping() {
+  S.stopping = true;
+  $("#stopBtn").disabled = true; $("#stopLabel").textContent = "Stopping…";
+  setNow("Stopping after the current step");
+}
+async function stopJob() {
+  if (!S.jobId) return;
+  markStopping();
+  const r = await post(`/api/jobs/${encodeURIComponent(S.jobId)}/stop`, {});
+  if (!r.ok) { toast(r.body.error || "Could not stop it"); }
+}
+async function finishLive(ev) {
+  S.mode = "past";
+  setNow("");
+  $("#rhLive").hidden = true; $("#stopBtn").hidden = true; $("#againBtn").hidden = false;
+  $("#budgetBox").hidden = true;
+  $("#replayBtn").hidden = false; $("#toggleSteps").hidden = false;
+  await loadStatus();
+  await loadRuns();
+  if (!ev.run_dir) {
+    $("#result").innerHTML = `<div class="notice bad">${icon("x")}<div><b>The question could not be answered.</b> See the error in the steps below.</div></div>`;
+    return;
+  }
+  S.runId = ev.run_dir;
+  history.replaceState(null, "", "#run=" + encodeURIComponent(ev.run_dir));
+  try {
+    S.details = await getJSON("/api/runs/" + encodeURIComponent(ev.run_dir));
+    renderResult(S.details);
+    const s = S.details.summary;
+    if (s) setStats({ time: s.seconds, turns: s.model_turns, scripts: s.scripts.length, cost: s.est_cost_usd });
+    $("#stepsCount").textContent = stepCount(S.details.steps);
+    $("#rhWhen").textContent = when(S.details.item.asked);
+  } catch (e) {
+    toast("Could not load the run: " + e.message);
+  }
+  renderRuns();
+  $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function stepCount(steps) {
+  const n = steps.filter(e => !["turn", "start", "end"].includes(e.type)).length;
+  return n ? plural(n, "step") : "";
+}
+
+/* ================================================================ a finished run */
+async function showRun(id) {
+  closeStream();
+  const active = S.status && S.status.active;
+  if (active && active.run_dir === id) { location.hash = "#job=" + active.id; return; }
+  S.mode = "past"; S.runId = id; S.jobId = null;
+  let d;
+  try { d = await getJSON("/api/runs/" + encodeURIComponent(id)); }
+  catch (e) {
+    resetRunView({ question: "This run could not be opened", model: "", name: "", asked: "", live: false });
+    $("#result").innerHTML = `<div class="notice bad">${icon("x")}<div>${esc(e.message)}</div></div>`;
+    return;
+  }
+  if (S.runId !== id) return;          // the person clicked elsewhere meanwhile
+  S.details = d;
+  const it = d.item;
+  resetRunView({ question: it.question, model: it.model, name: it.name, asked: it.asked, live: false });
+  renderRuns();
+  renderResult(d);
+  renderStaticSteps(d);
+}
+function renderStaticSteps(d) {
+  const tl = $("#timeline");
+  tl.innerHTML = "";
+  S.turns = 0; S.scripts = 0; S.cost = null; S.pending = [];
+  const keepMode = S.mode; S.mode = "past";
+  d.steps.forEach(ev => applyEvent(ev));
+  S.mode = keepMode;
+  const s = d.summary;
+  S.local = isLocal(d.item.model);
+  if (s) setStats({ time: s.seconds, turns: s.model_turns, scripts: s.scripts.length, cost: s.est_cost_usd });
+  else setStats({ time: d.steps.length ? d.steps[d.steps.length - 1].t : 0, turns: S.turns, scripts: S.scripts, cost: S.cost });
+  $("#stepsCount").textContent = stepCount(d.steps);
+  setNow("");
+  setCollapsed(true);
+  $("#replayBtn").hidden = !d.steps.length; $("#toggleSteps").hidden = false;
+  $("#replayLabel").textContent = "Replay";
+}
+
+function verdicts(s) {
+  const out = [];
+  const can = { yes: ["good", "check", "The data can answer it"], partly: ["warn", "alert", "The data can partly answer it"], no: ["plain", "info", "The data can't answer it"] }[s.can_answer];
+  if (can && s.stop === "answered") out.push(`<span class="verdict ${can[0]}">${icon(can[1])}${can[2]}</span>`);
+  const found = s.numbers_found.length, missing = s.numbers_not_found.length, total = found + missing;
+  if (s.answer && total) {
+    if (!missing) out.push(`<span class="verdict good" title="Every number in the answer appears in the printed output of a script that ran">${icon("check")}All ${total} numbers found in the scripts' output</span>`);
+    else out.push(`<span class="verdict warn" title="Check these by hand: ${esc(s.numbers_not_found.join(", "))}">${icon("alert")}${found} of ${total} numbers found in the scripts' output</span>`);
+  }
+  return out.length ? `<div class="verdicts">${out.join("")}</div>` : "";
+}
+function renderResult(d) {
+  const s = d.summary, run = d.id;
+  let h = "";
+  if (!s) {
+    h += `<div class="notice">${icon("alert")}<div><b>This run did not finish.</b> It has no report, so only its steps are shown. It may have been running when the page's server was closed.</div></div>`;
+    $("#result").innerHTML = h;
+    return;
+  }
+  const answered = s.stop === "answered";
+  if (!answered) h += `<div class="notice ${s.answer ? "" : "bad"}">${icon(s.answer ? "alert" : "x")}<div><b>No final answer.</b> The run ended: ${esc(String(s.stop || "an unknown problem").replace(/\.$/, ""))}.</div></div>`;
+  h += verdicts(s);
+  if (s.answer) {
+    h += `<article class="card"><div class="eyebrow">${icon("note", "sm")}${answered ? "Answer" : "The model's last message"}</div><div class="answer-text">${paras(s.answer)}</div>`;
+    if (s.numbers_not_found.length) h += `<p class="muted" style="font-size:.84rem;margin:14px 0 0">Not found in any script's output, check by hand: ${esc(s.numbers_not_found.join(", "))}</p>`;
+    h += `</article>`;
+  }
+  (s.figures || []).forEach((f, i) => {
+    h += `<figure class="card fig"><img src="${fileUrl(run, f)}" alt="Figure ${i + 1}" data-act="zoom">
+      <figcaption>${icon("table", "sm")}Figure ${i + 1} · <span class="mono">${esc(f)}</span><span class="grow"></span>Click to enlarge</figcaption></figure>`;
+  });
+  // Data used and caveats
+  const byDs = {};
+  (s.tables || []).forEach(t => { (byDs[t.dataset] = byDs[t.dataset] || []).push(t); });
+  const named = s.datasets || [];
+  const others = Object.keys(byDs).filter(x => !named.includes(x));
+  const dsItem = (id, extra) => {
+    const info = d.datasets[id] || {};
+    const tables = (byDs[id] || []).map(t => `<li title="${(t.bytes / 1e6).toFixed(1)} MB">${esc(t.file)}</li>`).join("");
+    return `<div class="ds ${extra ? "extra" : ""}"><a class="ds-id" href="${esc(dsUrl(id))}" target="_blank" rel="noopener">${esc(id)}</a>
+      <span class="ds-title">${esc(info.title || id)}</span><span class="ds-years">${esc(info.years || "")}${extra ? " · loaded, not named in the answer" : ""}</span>
+      ${tables ? `<ul class="ds-tables">${tables}</ul>` : ""}</div>`;
+  };
+  const dsHtml = named.map(x => dsItem(x, false)).join("") + others.map(x => dsItem(x, true)).join("");
+  const cav = (s.caveats || []).map(c => `<li>${inline(c)}</li>`).join("");
+  if (s.answer || dsHtml || cav) h += `<div class="two">
+    <section class="card"><div class="eyebrow">${icon("table", "sm")}Data used</div>${dsHtml || `<p class="muted">No datasets named.</p>`}</section>
+    <section class="card"><div class="eyebrow">${icon("alert", "sm")}Caveats</div>${cav ? `<ol class="caveats">${cav}</ol>` : `<p class="muted">None listed.</p>`}</section>
+  </div>`;
+  // Code
+  if (d.scripts.length) {
+    const tabs = d.scripts.map((x, i) => `<button class="tab" role="tab" type="button" data-act="tab" data-i="${i}" aria-selected="${i === bestScript(d) ? "true" : "false"}"><span class="d ${x.ok === false ? "bad" : ""}"></span>Script ${x.step}</button>`).join("");
+    h += `<section class="card"><div class="eyebrow">${icon("code", "sm")}How it was worked out</div>
+      <div class="tabs" role="tablist">${tabs}</div><div id="codePanel"></div></section>`;
+  }
+  // Details
+  const t = s.tokens || {};
+  const failed = (s.scripts || []).filter(x => !x.ok).length;
+  const tokens = isLocal(s.model) ? `${(t.input || 0).toLocaleString()} input, ${(t.output || 0).toLocaleString()} output (as Ollama counts them)`
+    : `${(t.input || 0).toLocaleString()} input, ${(t.cache_read || 0).toLocaleString()} read from cache, ${(t.cache_write || 0).toLocaleString()} written to cache, ${(t.output || 0).toLocaleString()} output`;
+  const rows = [
+    ["Asked", when(s.asked)],
+    ["Model", `${d.item.name} (${s.model}), effort ${s.effort}`],
+    ["Search", s.search_engine],
+    ["Model turns", `${s.model_turns}, with ${plural(s.tool_calls, "tool call")}`],
+    ["Scripts", (s.scripts || []).length ? `${(s.scripts || []).length} run${failed ? `, ${failed} with an error` : ""}` : "none"],
+    ["Time", duration(s.seconds)],
+    ["Tokens", tokens],
+    ["Cost", isLocal(s.model) ? "None (a free model on this computer)" : `${money(s.est_cost_usd)} (estimate from the list prices in answer/config.py)`],
+  ];
+  if (s.reminders) rows.push(["Reminders", `${s.reminders} (to finish with final_answer)`]);
+  rows.push(["Ended", s.stop]);
+  h += `<section class="card"><div class="eyebrow">${icon("info", "sm")}Run details</div>
+    <dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}
+    <dt>Folder</dt><dd><span class="mono" style="font-size:.82rem">${esc(d.path)}</span> <button class="btn small ghost" data-act="copy" data-text="${esc(d.path)}" type="button">${icon("copy", "sm")}Copy</button></dd></dl>
+    <div class="links">
+      <a class="btn small" href="${fileUrl(run, "answer.md")}" target="_blank">${icon("ext", "sm")}answer.md</a>
+      <a class="btn small" href="${fileUrl(run, "run.json")}" target="_blank">${icon("ext", "sm")}run.json</a>
+      <a class="btn small" href="${fileUrl(run, "transcript.jsonl")}" target="_blank">${icon("ext", "sm")}transcript.jsonl</a>
+    </div></section>`;
+  $("#result").innerHTML = h;
+  if (d.scripts.length) showScript(d, bestScript(d));
+  $("#result").querySelectorAll("img[data-act=zoom]").forEach(img => img.addEventListener("error", () => {
+    img.closest("figure").innerHTML = `<div class="missing">The figure file ${esc(img.alt)} is missing from the run folder.</div>`;
+  }, { once: true }));
+}
+function bestScript(d) {
+  // The script that made the first figure, else the last one that ran.
+  const fig = (d.summary && d.summary.figures || [])[0];
+  const made = fig && d.steps.find(e => e.type === "script" && (e.files || []).includes(fig));
+  if (made) { const i = d.scripts.findIndex(x => x.step === made.step); if (i >= 0) return i; }
+  for (let i = d.scripts.length - 1; i >= 0; i--) if (d.scripts[i].ok !== false) return i;
+  return d.scripts.length - 1;
+}
+function showScript(d, i) {
+  const x = d.scripts[i];
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.i == i ? "true" : "false"));
+  $("#codePanel").innerHTML = `<div class="code-head"><b>${esc(x.file)}</b><span>${x.ok === false ? "stopped with an error" : "ran"}${x.seconds != null ? ` in ${x.seconds.toFixed(1)} s` : ""}</span>
+    <span class="grow"></span><button class="btn small ghost" data-act="copy-code" data-i="${i}" type="button">${icon("copy", "sm")}Copy code</button></div>
+    ${codeBlock(x.code, x.output, x.errors)}`;
+}
+
+/* ================================================================ replay */
+function replay() {
+  const d = S.details;
+  if (S.replayTimer) { stopReplay(true); return; }
+  if (!d || !d.steps.length) return;
+  S.mode = "replay";
+  $("#timeline").innerHTML = "";
+  setCollapsed(false);
+  S.turns = 0; S.scripts = 0; S.cost = null; S.pending = [];
+  S.local = isLocal(d.item.model);
+  setStats({ time: 0, turns: 0, scripts: 0, cost: S.local ? 0 : null });
+  $("#replayLabel").textContent = "Skip to end";
+  $("#stepsCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  const steps = d.steps;
+  let i = 0;
+  const next = () => {
+    if (i >= steps.length) { stopReplay(false); return; }
+    const ev = steps[i++];
+    applyEvent(ev, { animate: true });
+    if (ev.t != null) $("#stTime").textContent = clock(ev.t);
+    const nt = i < steps.length ? steps[i].t : null;
+    const gap = nt == null || ev.t == null ? 0 : Math.max(0, nt - ev.t);
+    S.replayTimer = setTimeout(next, Math.min(2200, Math.max(280, gap * 250)));
+  };
+  next();
+}
+function stopReplay(skip) {
+  if (!S.replayTimer && S.mode !== "replay") return;
+  clearTimeout(S.replayTimer); S.replayTimer = null;
+  S.mode = "past";
+  $("#replayLabel").textContent = "Replay";
+  setNow("");
+  if (skip && S.details) { renderStaticSteps(S.details); setCollapsed(false); }
+}
+
+/* ================================================================ clicks and keys */
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === "zoom") { $("#lightImg").src = el.src; $("#lightbox").hidden = false; }
+  else if (act === "more") { const n = el.closest(".note"); n.textContent = n.dataset.full; }
+  else if (act === "toggle-next") { const ul = el.nextElementSibling; ul.hidden = !ul.hidden; el.textContent = ul.hidden ? "Show titles" : "Hide titles"; }
+  else if (act === "tab") showScript(S.details, +el.dataset.i);
+  else if (act === "copy") copy(el.dataset.text);
+  else if (act === "copy-code") copy(S.details.scripts[+el.dataset.i].code);
+  else if (act === "code") {
+    const box = el.nextElementSibling;
+    if (!box.hidden) { box.hidden = true; el.textContent = "Show code and output"; return; }
+    box.hidden = false; el.textContent = "Hide code and output";
+    if (box.dataset.loaded) return;
+    box.innerHTML = `<span class="muted">Loading…</span>`;
+    const n = pad2(el.dataset.step), run = S.runId;
+    try {
+      const [py, out] = await Promise.all([fetch(fileUrl(run, `step-${n}.py`)).then(r => r.ok ? r.text() : ""),
+                                           fetch(fileUrl(run, `step-${n}.out.txt`)).then(r => r.ok ? r.text() : "")]);
+      const [printed, errors] = out.split("\n--- errors ---\n");
+      box.innerHTML = codeBlock(modelCode(py), (printed || "").trimEnd(), errors || "");
+      box.dataset.loaded = "1";
+    } catch { box.innerHTML = `<span class="muted">Could not load the script.</span>`; }
+  }
+});
+$("#lightbox").addEventListener("click", () => { $("#lightbox").hidden = true; });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") $("#lightbox").hidden = true;
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !$("#askView").hidden) { e.preventDefault(); ask(); }
+});
+$("#askBtn").addEventListener("click", ask);
+$("#stopBtn").addEventListener("click", stopJob);
+$("#replayBtn").addEventListener("click", replay);
+$("#toggleSteps").addEventListener("click", () => setCollapsed(!$("#stepsCard").classList.contains("collapsed")));
+$("#refreshBtn").addEventListener("click", async () => { $("#refreshBtn").disabled = true; await loadStatus(); $("#refreshBtn").disabled = false; toast("Models checked"); });
+$("#filter").addEventListener("input", renderRuns);
+$("#claudeSel").addEventListener("change", () => { $('input[name="kind"][value="claude"]').checked = true; renderModels(); });
+$("#localSel").addEventListener("change", () => { $('input[name="kind"][value="local"]').checked = true; renderModels(); });
+$("#q").addEventListener("input", () => { const n = $("#q").value.length; $("#qcount").textContent = n > 800 ? `${n} / 1000` : ""; });
+window.addEventListener("hashchange", route);
+
+/* Theme: follow the system, or light, or dark. */
+const THEMES = ["auto", "light", "dark"];
+function applyTheme(t) {
+  if (t === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+  $("#themeBtn").innerHTML = icon(t === "light" ? "sun" : t === "dark" ? "moon" : "auto");
+  $("#themeBtn").title = `Theme: ${t === "auto" ? "same as the system" : t} (click to change)`;
+}
+$("#themeBtn").addEventListener("click", () => {
+  const t = THEMES[(THEMES.indexOf(store.get("theme") || "auto") + 1) % THEMES.length];
+  store.set("theme", t); applyTheme(t);
+});
+
+/* The clock on a live run. */
+setInterval(() => {
+  if (S.mode !== "live") return;
+  $("#stTime").textContent = clock((Date.now() - S.startedAt) / 1000);
+  if (!$("#now").hidden && S.nowSince) $("#nowT").textContent = clock((Date.now() - S.nowSince) / 1000);
+}, 500);
+
+/* Start */
+paintIcons();
+applyTheme(store.get("theme") || "auto");
+(async () => {
+  await loadStatus();
+  await loadRuns();
+  if (!location.hash && S.status && S.status.active) location.hash = "#job=" + S.status.active.id;
+  else route();
+})();
+</script>
+</body>
+</html>

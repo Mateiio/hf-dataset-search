@@ -8,6 +8,8 @@
     python -m answer --model ollama:gpt-oss:20b "..."               a free local model
     python -m answer --model claude-opus-5-5,ollama:gpt-oss:20b "..."   both, in turn
 
+    python -m answer.web                     the same agent on a page in your browser
+
 Claude models need an Anthropic API key in ANTHROPIC_API_KEY (or an
 `ant auth login` profile). Models named ollama:<name> run on this computer
 through Ollama and need no key. Searching by meaning also needs Ollama running
@@ -28,24 +30,13 @@ from answer import config
 
 
 def _client_or_exit(model: str):
-    import anthropic
+    """A checked Anthropic client (key and model name; no tokens), or exit
+    saying what to fix."""
+    from answer.agent import SetupError, claude_client
     try:
-        client = anthropic.Anthropic()
-        client.models.retrieve(model)          # checks the key and the model name; no tokens
-        return client
-    except anthropic.AuthenticationError:
-        sys.exit("The Anthropic API rejected the key. Set ANTHROPIC_API_KEY to a key "
-                 "from https://console.anthropic.com and try again.")
-    except anthropic.NotFoundError:
-        sys.exit(f"The API does not know the model {model!r}. Pass --model with a "
-                 "current model id, such as claude-opus-5-5.")
-    except anthropic.APIConnectionError:
-        sys.exit("Could not reach the Anthropic API. Check the internet connection.")
-    except anthropic.APIStatusError as e:
-        sys.exit(f"The Anthropic API answered with an error: {e.status_code} {e.message}")
-    except Exception as e:                       # noqa: BLE001 - no key configured at all
-        sys.exit(f"Could not set up the Anthropic client ({e}). Set ANTHROPIC_API_KEY "
-                 "to a key from https://console.anthropic.com.")
+        return claude_client(model)
+    except SetupError as e:
+        sys.exit(str(e))
 
 
 def _models(text: str) -> list[str]:

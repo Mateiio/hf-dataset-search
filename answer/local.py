@@ -28,6 +28,7 @@ import urllib.request
 
 from anthropic.lib.tools import ToolError
 
+from answer import config
 from hf_search.paths import OLLAMA_HOST
 
 PREFIX = "ollama:"
@@ -80,6 +81,21 @@ def capabilities(name: str) -> list | None:
         return _post("/api/show", {"model": name}, timeout=30).get("capabilities")
     except Exception:                                   # noqa: BLE001
         return None
+
+
+def tool_models() -> list[str] | None:
+    """The models this Ollama has that can call tools, by name, or None if
+    Ollama isn't running. Embedding models such as bge-m3 are left out."""
+    try:
+        names = sorted(m["name"] for m in _get("/api/tags").get("models", []))
+    except Exception:                                   # noqa: BLE001
+        return None
+    out = []
+    for name in names:
+        caps = capabilities(name)
+        if caps is None or "tools" in caps:
+            out.append(name.removesuffix(":latest"))
+    return out
 
 
 def problem(model: str) -> str | None:
@@ -192,6 +208,9 @@ def run_loop(run, tools, system: str, question: str, max_steps: int) -> str:
                 {"role": "user", "content": question}]
     last_text, warned = "", False
     for _ in range(max_steps):
+        if run.stop_requested:
+            run.stop = config.STOPPED
+            return last_text
         try:
             resp = chat(name, messages, defs, think=think)
         except urllib.error.HTTPError as e:
@@ -221,6 +240,9 @@ def run_loop(run, tools, system: str, question: str, max_steps: int) -> str:
         messages.append({**{k: v for k, v in msg.items() if k in
                             ("role", "thinking", "tool_calls")},
                          "role": "assistant", "content": content})
+        if run.stop_requested:                          # before this turn's tools run
+            run.stop = config.STOPPED
+            return last_text
         if not calls:
             if run.reminders < REMINDERS:
                 run.reminders += 1
@@ -242,6 +264,7 @@ def run_loop(run, tools, system: str, question: str, max_steps: int) -> str:
             if tool is None:
                 text = (f"Error: there is no tool named {tool_name!r}. The tools are: "
                         + ", ".join(by_name))
+                run.log("tool", name=tool_name, input=args, error=text)
             else:
                 try:
                     text = as_text(tool.call(args))

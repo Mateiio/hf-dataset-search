@@ -6,8 +6,8 @@
     run_python        run an analysis script (see sandbox.py)
     final_answer      the answer, the datasets it rests on, figures, caveats
 
-Each tool logs what it was asked and what it returned to the run's
-transcript.jsonl, so a run can be read back step by step.
+Each tool logs what it was asked and what it returned (or why it refused)
+to the run's transcript.jsonl, so a run can be read back step by step.
 """
 
 from __future__ import annotations
@@ -219,6 +219,16 @@ def make_tools(run, search: Search) -> list:
             raise ToolError(f"No dataset {ds}. Use search_datasets to find ids.")
         return records[ds]
 
+    def refused(name: str, inp: dict, e: ToolError) -> ToolError:
+        """Log a refused tool call; returns the error to raise."""
+        run.log("tool", name=name, input=inp, error=str(e))
+        return e
+
+    def not_if_stopped(name: str, inp: dict) -> None:
+        if run.stop_requested:
+            raise refused(name, inp, ToolError("The person running this tool "
+                                               "stopped the run."))
+
     @beta_tool
     def search_datasets(query: str, max_results: int = 8) -> str:
         """Search the Harvard Forest data archive by meaning and keywords.
@@ -260,11 +270,15 @@ def make_tools(run, search: Search) -> list:
             dataset_id: The dataset id, for example "hf001".
             table: Optional. One table's file name, to list only that table's columns.
         """
-        rec = lookup(dataset_id)
-        run.echo(f"describe: {rec.id}" + (f" / {table}" if table else ""))
-        result = describe(rec, table)
-        run.log("tool", name="describe_dataset",
-                input={"dataset_id": rec.id, "table": table}, result=result)
+        inp = {"dataset_id": dataset_id, "table": table}
+        try:
+            rec = lookup(dataset_id)
+            inp["dataset_id"] = rec.id
+            run.echo(f"describe: {rec.id}" + (f" / {table}" if table else ""))
+            result = describe(rec, table)
+        except ToolError as e:
+            raise refused("describe_dataset", inp, e) from None
+        run.log("tool", name="describe_dataset", input=inp, result=result)
         return result
 
     @beta_tool
@@ -277,14 +291,18 @@ def make_tools(run, search: Search) -> list:
             dataset_id: The dataset id, for example "hf001".
             filename: The table's file name exactly as describe_dataset lists it.
         """
-        rec = lookup(dataset_id)
+        inp = {"dataset_id": dataset_id, "filename": filename}
+        not_if_stopped("load_table", inp)
+        try:
+            rec = lookup(dataset_id)
+        except ToolError as e:
+            raise refused("load_table", inp, e) from None
+        inp["dataset_id"] = rec.id
         try:
             _, table = fetch.find_table(rec.id, filename)
             path = fetch.fetch(rec.id, filename)
         except fetch.FetchError as e:
-            run.log("tool", name="load_table", input={"dataset_id": rec.id,
-                    "filename": filename}, error=str(e))
-            raise ToolError(str(e)) from e
+            raise refused("load_table", inp, ToolError(str(e))) from e
         run.echo(f"load: {rec.id} / {table.filename} "
                  f"({path.stat().st_size / 1e6:.1f} MB)")
         try:
@@ -313,6 +331,7 @@ def make_tools(run, search: Search) -> list:
         Args:
             code: The Python code. Print every number you will report, with a label.
         """
+        not_if_stopped("run_python", {"code": code})
         problems = sandbox.check(code)
         if problems:
             run.log("tool", name="run_python", input={"code": code}, refused=problems)
@@ -365,14 +384,16 @@ def make_tools(run, search: Search) -> list:
             figures: File names of the figures in OUT that show the answer, best first.
             caveats: Short statements of the answer's limits: gaps, short records, one site only, and so on.
         """
+        inp = {"answer": answer, "can_answer": can_answer, "datasets": datasets,
+               "figures": figures, "caveats": caveats}
         problems = check_final(run, answer, datasets, figures or [])
         if problems:
-            raise ToolError("Not recorded: " + "; ".join(problems) + ". Fix and call "
-                            "final_answer again.")
+            raise refused("final_answer", inp, ToolError(
+                "Not recorded: " + "; ".join(problems) + ". Fix and call "
+                "final_answer again."))
         from answer.agent import final_record
-        run.final = final_record(run, {"answer": answer, "can_answer": can_answer,
-                                  "datasets": datasets, "figures": figures,
-                                  "caveats": caveats})
+        run.final = final_record(run, inp)
+        run.log("tool", name="final_answer", input=inp, result="recorded")
         return "Recorded. The run is over; no reply is needed."
 
     return [search_datasets, describe_dataset, load_table, run_python, final_answer]

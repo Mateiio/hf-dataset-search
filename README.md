@@ -80,7 +80,9 @@ answer/             the answer agent: a question in, an answer from the data out
   fetch.py          downloads Harvard Forest tables into a local cache
   sandbox.py        runs and keeps each analysis script
   report.py         answer.md and run.json for each run, and the number check
-web/                index.html (Harvard Forest), edi.html (EDI)
+  local.py          the same loop for a free model through Ollama
+  web.py            the answer agent's page: python -m answer.web
+web/                index.html (Harvard Forest), edi.html (EDI), answer.html (answer agent)
 data/               shipped corpus, vectors and evaluation files
 reports/            findings and generated reports
 tests/              offline tests: python -m unittest discover -s tests
@@ -145,7 +147,10 @@ python -m answer "How has soil temperature at Harvard Forest changed since 2002?
 python -m answer --confirm "..."        # read and approve each script before it runs
 python -m answer --batch questions.txt  # one question per line -> runs/batch-*.csv
 python -m answer --rerun runs/<folder>  # re-run a saved run's scripts, no model, no cost
+python -m answer.web                    # the same agent on a page in your browser
 ```
+
+**The page.** `python -m answer.web` opens http://127.0.0.1:8765 in your browser. Type a question, pick Claude or a free model, and watch each step as it happens: the searches, the tables it downloads, each script and how long it took, and the chart as soon as it is drawn. When the run ends, the page shows the answer, the chart, the datasets and tables used, the caveats, the number check and every script with its output. Every run in `runs/` is listed on the left, including runs from the command line, and opens instantly with no model and no cost. Its steps can be replayed. **Stop** ends a run after the current step. The server listens on this computer only, accepts questions only from the page it serves (each launch makes a new token), and runs one question at a time. `--port` picks another port and `--no-browser` skips opening the page.
 
 Claude (`claude-opus-5-5` by default; `--model` changes it) works through five tools:
 

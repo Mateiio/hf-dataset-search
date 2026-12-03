@@ -8,6 +8,10 @@ checks, when Claude stops calling tools, or after `max_steps` model turns.
 A model named "ollama:<name>" runs on this computer instead, through the loop
 in answer/local.py, with the same tools, run folder and report.
 
+`ask(listener=...)` hands every transcript entry to a function as it is
+written, which is how the web page (answer/web.py) shows a run live. Setting
+`run.stop_requested` ends a run after the current step.
+
 Settings used on every Claude request:
 
 - adaptive thinking (Claude decides how much to think), with summaries of its
@@ -26,6 +30,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from typing import Callable
 
 import anthropic
 
@@ -68,6 +73,9 @@ class Run:
     reminders: int = 0                              # local models only, see local.py
     usage: dict = field(default_factory=lambda: {
         "input": 0, "output": 0, "cache_write": 0, "cache_read": 0, "requests": 0})
+    # Called as listener(run, entry) after each transcript entry is written.
+    listener: Callable | None = field(default=None, repr=False)
+    stop_requested: bool = False                    # set from another thread to stop
 
     @classmethod
     def create(cls, question: str, runs_dir: Path = config.RUNS, **kw) -> "Run":
@@ -85,6 +93,11 @@ class Run:
         entry = {"t": round(time.time() - self.started, 2), "kind": kind, **data}
         with open(self.dir / "transcript.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")
+        if self.listener is not None:
+            try:
+                self.listener(self, entry)
+            except Exception as e:                  # noqa: BLE001 - never stop a run
+                self.echo(f"(the listener failed: {type(e).__name__}: {e})")
 
     def echo(self, text: str) -> None:
         if not self.quiet:
@@ -124,6 +137,38 @@ def final_record(run: "Run", inp: dict) -> dict:
             "caveats": list(inp.get("caveats") or [])}
 
 
+class SetupError(RuntimeError):
+    """A model can't be used yet; the message says what to do."""
+
+
+def claude_client(model: str) -> anthropic.Anthropic:
+    """An Anthropic client, checked against the API: the key and the model
+    name (no tokens are used). Raises SetupError saying what to fix."""
+    try:
+        client = anthropic.Anthropic()
+        client.models.retrieve(model)
+        return client
+    except anthropic.AuthenticationError:
+        raise SetupError("The Anthropic API rejected the key. Set ANTHROPIC_API_KEY "
+                         "to a key from https://console.anthropic.com and try again.")
+    except anthropic.NotFoundError:
+        raise SetupError(f"The API does not know the model {model!r}. Use a current "
+                         "model id, such as claude-opus-5-5.")
+    except anthropic.APIConnectionError:
+        raise SetupError("Could not reach the Anthropic API. Check the internet "
+                         "connection.")
+    except anthropic.APIStatusError as e:
+        raise SetupError(f"The Anthropic API answered with an error: {e.status_code} "
+                         f"{e.message}")
+    except TypeError:                                # the SDK found no key at all
+        raise SetupError("No Anthropic API key found. Set ANTHROPIC_API_KEY to a key from "
+                         "https://console.anthropic.com in the window that starts this, "
+                         "or use a free model.")
+    except Exception as e:                           # noqa: BLE001
+        raise SetupError(f"Could not set up the Anthropic client ({e}). Set "
+                         "ANTHROPIC_API_KEY to a key from https://console.anthropic.com.")
+
+
 def _blocks_for_log(message) -> list:
     out = []
     for b in message.content:
@@ -141,13 +186,15 @@ def _blocks_for_log(message) -> list:
 def ask(question: str, *, model: str = config.MODEL, effort: str = config.EFFORT,
         max_steps: int = config.MAX_STEPS, confirm: bool = False, quiet: bool = False,
         runs_dir: Path = config.RUNS, client: anthropic.Anthropic | None = None,
-        search: Search | None = None) -> Run:
+        search: Search | None = None, listener: Callable | None = None) -> Run:
     """Answer one question. Returns the Run; its folder holds answer.md.
 
     `model` is a Claude model id, or "ollama:<name>" for a free model that
-    runs on this computer (then `client` is not used)."""
+    runs on this computer (then `client` is not used). `listener(run, entry)`
+    is called with each transcript entry as it is written."""
     run = Run.create(question, runs_dir, model=model, effort=effort,
-                     max_steps=max_steps, confirm=confirm, quiet=quiet)
+                     max_steps=max_steps, confirm=confirm, quiet=quiet,
+                     listener=listener)
     search = search or Search()
     run.search_engine = search.engine
     tools = make_tools(run, search)
@@ -156,7 +203,7 @@ def ask(question: str, *, model: str = config.MODEL, effort: str = config.EFFORT
                            max_steps=max_steps,
                            image_note=NO_IMAGES if on_this_computer else SEES_IMAGES)
     run.log("start", question=question, model=model, effort=effort,
-            max_steps=max_steps, search_engine=search.engine)
+            max_steps=max_steps, search_engine=search.engine, run_dir=run.dir.name)
     run.echo(f"run folder: {run.dir}")
 
     if on_this_computer:
@@ -213,10 +260,15 @@ def _claude_loop(run: Run, tools: list, system: str, question: str,
                 if not check_final(run, inp.get("answer", ""), inp.get("datasets", []),
                                    inp.get("figures") or []):
                     run.final = final_record(run, inp)
+                    run.log("tool", name="final_answer", input=inp, result="recorded")
                     run.stop = "answered"
                     break
                 # Otherwise the runner calls final_answer, whose error tells the
                 # model what to fix, and the loop goes on.
+            if run.stop_requested:
+                # Leaving the loop here means this turn's tool calls never run.
+                run.stop = config.STOPPED
+                break
             if message.stop_reason == "max_tokens":
                 run.echo("a model turn hit the output limit; continuing")
             if not calls:
