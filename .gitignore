@@ -25,3 +25,6 @@ data/edi_embeddings.npy
 
 # Answer agent: downloaded data tables are refetched on demand
 data/answer-cache/
+
+# Answer agent run folders (answer, scripts, figures, transcript), one per question
+runs/
