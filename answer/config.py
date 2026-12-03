@@ -19,8 +19,12 @@ EFFORT = os.environ.get("ANSWER_EFFORT", "high")        # low | medium | high | 
 MAX_STEPS = int(os.environ.get("ANSWER_MAX_STEPS", "25"))  # model turns per question
 MAX_TOKENS = 16000                                      # per model turn
 
-# How a run ends when the person running it stops it (python -m answer.web).
-STOPPED = "stopped by the user"
+# How a run can end. run.stop holds one of these (the step limit one is
+# filled in with the number of turns); the page and the tests compare to them.
+ANSWERED = "answered"
+NO_FINAL_ANSWER = "the model stopped without calling final_answer"
+STEP_LIMIT = "step limit reached ({} model turns)"
+STOPPED = "stopped by the user"             # the Stop button on python -m answer.web
 
 # A model-written script is stopped after this long.
 SCRIPT_TIMEOUT_S = int(os.environ.get("ANSWER_SCRIPT_TIMEOUT", "300"))

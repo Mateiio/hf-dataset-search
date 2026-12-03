@@ -250,7 +250,7 @@ def run_loop(run, tools, system: str, question: str, max_steps: int) -> str:
                 run.echo("the model stopped without final_answer; reminding it")
                 messages.append({"role": "user", "content": REMINDER})
                 continue
-            run.stop = "the model stopped without calling final_answer"
+            run.stop = config.NO_FINAL_ANSWER
             return last_text
         for c in calls:
             fn = c.get("function") or {}
@@ -272,7 +272,7 @@ def run_loop(run, tools, system: str, question: str, max_steps: int) -> str:
                     text = _error_text(e)
             messages.append({"role": "tool", "content": text, "tool_name": tool_name})
         if run.final is not None:
-            run.stop = "answered"
+            run.stop = config.ANSWERED
             return last_text
         if not warned and _approx_tokens(messages) > 0.8 * CONTEXT:
             warned = True
@@ -281,5 +281,5 @@ def run_loop(run, tools, system: str, question: str, max_steps: int) -> str:
                     "ANSWER_OLLAMA_CTX higher if the GPU has room.")
             run.log("warning", text=note)
             run.echo(note)
-    run.stop = f"step limit reached ({max_steps} model turns)"
+    run.stop = config.STEP_LIMIT.format(max_steps)
     return last_text

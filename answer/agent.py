@@ -35,9 +35,8 @@ from typing import Callable
 import anthropic
 
 from answer import config, local, report
-from answer.fetch import normalize_id
 from answer.prompt import NO_IMAGES, SEES_IMAGES, SYSTEM
-from answer.tools import Search, check_final, figure_path, make_tools
+from answer.tools import Search, check_final, final_record, make_tools
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
@@ -127,16 +126,6 @@ class Run:
                       + u["cache_read"] * p[3]) / 1e6, 4)
 
 
-def final_record(run: "Run", inp: dict) -> dict:
-    """A final_answer call's input, cleaned, as kept in run.final. Figures are
-    given by their path in the run folder."""
-    return {"answer": (inp.get("answer") or "").strip(),
-            "can_answer": inp.get("can_answer", ""),
-            "datasets": [normalize_id(d) for d in inp.get("datasets") or []],
-            "figures": [figure_path(run.dir, f) or f for f in inp.get("figures") or []],
-            "caveats": list(inp.get("caveats") or [])}
-
-
 class SetupError(RuntimeError):
     """A model can't be used yet; the message says what to do."""
 
@@ -210,9 +199,9 @@ def ask(question: str, *, model: str = config.MODEL, effort: str = config.EFFORT
         last_text = local.run_loop(run, tools, system, question, max_steps)
     else:
         last_text = _claude_loop(run, tools, system, question, client or anthropic.Anthropic())
-    if run.final is None and last_text and "without calling final_answer" in run.stop:
-        run.final = {"answer": last_text.strip(), "can_answer": "", "datasets": [],
-                     "figures": [], "caveats": []}
+    if run.final is None and last_text and run.stop == config.NO_FINAL_ANSWER:
+        # Keep what the model last wrote, so the report shows something.
+        run.final = final_record(run, {"answer": last_text})
     run.log("end", stop=run.stop, usage=run.usage, est_cost_usd=run.cost())
     report.write(run)
     return run
@@ -243,7 +232,7 @@ def _claude_loop(run: Run, tools: list, system: str, question: str,
             if run.final is not None:
                 # final_answer was called alongside other tools in the previous
                 # turn and recorded the answer when the runner ran it.
-                run.stop = "answered"
+                run.stop = config.ANSWERED
                 break
             calls = [b for b in message.content if b.type == "tool_use"]
             run.tool_calls += len(calls)
@@ -261,7 +250,7 @@ def _claude_loop(run: Run, tools: list, system: str, question: str,
                                    inp.get("figures") or []):
                     run.final = final_record(run, inp)
                     run.log("tool", name="final_answer", input=inp, result="recorded")
-                    run.stop = "answered"
+                    run.stop = config.ANSWERED
                     break
                 # Otherwise the runner calls final_answer, whose error tells the
                 # model what to fix, and the loop goes on.
@@ -272,13 +261,13 @@ def _claude_loop(run: Run, tools: list, system: str, question: str,
             if message.stop_reason == "max_tokens":
                 run.echo("a model turn hit the output limit; continuing")
             if not calls:
-                run.stop = "the model stopped without calling final_answer"
+                run.stop = config.NO_FINAL_ANSWER
                 break
         else:
             if run.final is not None:
-                run.stop = "answered"
+                run.stop = config.ANSWERED
             else:
-                run.stop = run.stop or f"step limit reached ({run.max_steps} model turns)"
+                run.stop = run.stop or config.STEP_LIMIT.format(run.max_steps)
     except anthropic.APIError as e:
         run.stop = f"API error: {type(e).__name__}: {getattr(e, 'message', e)}"
         run.log("error", error=run.stop)

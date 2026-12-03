@@ -204,7 +204,7 @@ def main(argv=None) -> int:
                   max_steps=args.max_steps, confirm=args.confirm, quiet=args.quiet,
                   runs_dir=Path(args.runs_dir), client=clients[m])
         _show(run)
-        answered += run.stop == "answered"
+        answered += run.stop == config.ANSWERED
     return 0 if answered == len(models) else 1
 
 

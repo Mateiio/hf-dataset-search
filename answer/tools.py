@@ -62,7 +62,8 @@ def _years(rec) -> str:
     return f"{b} to {e}" if b and e and b != e else (b or e or "years not stated")
 
 
-def _clip(text: str, n: int) -> str:
+def clip(text: str, n: int) -> str:
+    """Text on one line, cut at a word boundary to at most n characters."""
     text = " ".join((text or "").split())
     return text if len(text) <= n else text[: n - 3].rsplit(" ", 1)[0] + "..."
 
@@ -70,20 +71,20 @@ def _clip(text: str, n: int) -> str:
 def _column_line(a) -> str:
     unit = f" [{a.unit}]" if a.unit else ""
     d = a.definition if a.definition and a.definition.lower() != a.name.lower() else ""
-    return f"  - {a.name}{unit}" + (f": {_clip(d, 160)}" if d else "")
+    return f"  - {a.name}{unit}" + (f": {clip(d, 160)}" if d else "")
 
 
 def describe(rec, table: str | None = None) -> str:
-    place = "; ".join(_clip(g.get("description", ""), 120)
+    place = "; ".join(clip(g.get("description", ""), 120)
                       for g in rec.geographic if g.get("description"))
     methods = " ".join(m.get("text", "") for m in rec.methods)
     lines = [f"{rec.id}: {rec.title}",
              f"Years: {_years(rec)}" + (f". Place: {place}" if place else ""),
              f"People: {', '.join(rec.people[:6]) or 'not stated'}",
              f"Page: {fetch.page_url(rec.id)}",
-             f"Abstract: {_clip(rec.abstract, 1500)}"]
+             f"Abstract: {clip(rec.abstract, 1500)}"]
     if methods.strip():
-        lines.append(f"Methods: {_clip(methods, 2000)}")
+        lines.append(f"Methods: {clip(methods, 2000)}")
     n_cols = sum(len(t.attributes) for t in rec.tables)
     tables = rec.tables
     if table:
@@ -206,6 +207,16 @@ def check_final(run, answer: str, datasets: list[str], figures: list[str]) -> li
     return problems
 
 
+def final_record(run, inp: dict) -> dict:
+    """A final_answer call's input, cleaned, as kept in run.final. Figures are
+    given by their path in the run folder."""
+    return {"answer": (inp.get("answer") or "").strip(),
+            "can_answer": inp.get("can_answer", ""),
+            "datasets": [fetch.normalize_id(d) for d in inp.get("datasets") or []],
+            "figures": [figure_path(run.dir, f) or f for f in inp.get("figures") or []],
+            "caveats": list(inp.get("caveats") or [])}
+
+
 def make_tools(run, search: Search) -> list:
     """The tools, bound to one run."""
     records = {r.id: r for r in search.records}
@@ -250,7 +261,7 @@ def make_tools(run, search: Search) -> list:
             if rec is None:
                 continue
             n_cols = sum(len(t.attributes) for t in rec.tables)
-            why = f" Matched: {_clip(h.why, 140)}." if h.why else ""
+            why = f" Matched: {clip(h.why, 140)}." if h.why else ""
             lines.append(f"{i}. {rec.id}: {rec.title} ({_years(rec)}; "
                          f"{len(rec.tables)} tables, {n_cols} columns).{why}")
         result = "\n".join(lines)
@@ -310,7 +321,7 @@ def make_tools(run, search: Search) -> list:
         except Exception as e:                     # noqa: BLE001
             result = (f"Downloaded {table.filename} to DATA / {rec.id!r} / "
                       f"{table.filename!r}, but could not summarize it with "
-                      f"pandas ({type(e).__name__}: {_clip(str(e), 300)}). Open it in "
+                      f"pandas ({type(e).__name__}: {clip(str(e), 300)}). Open it in "
                       "a script and look at the raw lines first.")
         if (rec.id, table.filename) not in [(d, f) for d, f, _ in run.loaded]:
             run.loaded.append((rec.id, table.filename, path.stat().st_size))
@@ -391,7 +402,6 @@ def make_tools(run, search: Search) -> list:
             raise refused("final_answer", inp, ToolError(
                 "Not recorded: " + "; ".join(problems) + ". Fix and call "
                 "final_answer again."))
-        from answer.agent import final_record
         run.final = final_record(run, inp)
         run.log("tool", name="final_answer", input=inp, result="recorded")
         return "Recorded. The run is over; no reply is needed."
