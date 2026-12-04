@@ -239,6 +239,10 @@ def read_steps(run_dir: Path) -> list[dict]:
         except ValueError:
             continue
         if isinstance(entry, dict):
+            if entry.get("kind") == "start":
+                # The folder may have been renamed or moved since the run
+                # (examples/ holds copies); its files are under its name now.
+                entry = {**entry, "run_dir": Path(run_dir).name}
             out += steps.add(entry)
     return out
 

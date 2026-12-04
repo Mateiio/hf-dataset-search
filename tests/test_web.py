@@ -117,6 +117,11 @@ class StepsTests(CacheCase):
         self.assertEqual(steps[0]["name"], "gpt-oss:20b")
         self.assertEqual(steps[-1]["stop"], "answered")
 
+        # A copied or renamed run folder still points the page at its own files.
+        moved = run.dir.with_name("renamed-run")
+        run.dir.rename(moved)
+        self.assertEqual(web.read_steps(moved)[0]["run_dir"], "renamed-run")
+
     def test_runs_list_and_details(self):
         run = agent.ask(QUESTION, client=FakeClient(TURNS), runs_dir=self.runs, quiet=True,
                         search=keyword_search())
