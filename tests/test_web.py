@@ -56,12 +56,15 @@ class GatedClient(FakeClient):
     def _runner(self, **kw):
         runner, gate = super()._runner(**kw), self.gate
 
-        def turns():
-            for i, message in enumerate(runner):
-                if i:
-                    gate.wait(20)
-                yield message
-        return turns()
+        class Gated:
+            generate_tool_call_response = runner.generate_tool_call_response
+
+            def __iter__(self):
+                for i, message in enumerate(runner):
+                    if i:
+                        gate.wait(20)
+                    yield message
+        return Gated()
 
 
 class StepsTests(CacheCase):

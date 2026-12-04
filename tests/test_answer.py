@@ -93,6 +93,20 @@ class FetchTests(CacheCase):
         self.assertEqual(path.read_bytes(), body)
         self.assertFalse(list(path.parent.glob("*.part")))
 
+    def test_windows_1252_tables_are_saved_as_utf8(self):
+        # hf453's tree census has a 0x96 dash, which a plain pd.read_csv refuses.
+        body = "stem,note\r\n1,dead \u2013 beetles\r\n".encode("cp1252")
+        with mock.patch("urllib.request.urlopen", return_value=self._fake_response(body)), \
+                mock.patch.object(fetch, "THROTTLE_S", 0):
+            path = fetch.fetch("hf001", "hf001-03-annual-e.csv")
+        self.assertEqual(path.read_bytes().decode("utf-8"), body.decode("cp1252"))
+        # A table cached before this check is fixed the next time it is used.
+        old = self.cache / "hf001" / "hf001-04-monthly-m.csv"
+        old.write_bytes(body)
+        self.assertEqual(fetch.fetch("hf001", "hf001-04-monthly-m.csv"), old)
+        self.assertEqual(old.read_bytes().decode("utf-8"), body.decode("cp1252"))
+        self.assertFalse(fetch.to_utf8(old))                 # already UTF-8: left alone
+
     def test_web_page_and_oversize_are_refused(self):
         with mock.patch("urllib.request.urlopen",
                         return_value=self._fake_response(b"<!DOCTYPE html><html>")), \
@@ -248,15 +262,33 @@ TURNS = [
 
 
 class FakeRunner:
-    """Yields scripted model turns and runs their tool calls, like the SDK runner."""
+    """Yields scripted model turns and runs their tool calls, like the SDK runner:
+    it ends after a turn with no tool call, and a new runner goes on with the
+    turns that are left."""
 
-    def __init__(self, turns, tools):
-        self.turns, self.tools = turns, {t.name: t for t in tools}
-        self.results = []
+    def __init__(self, turns, tools, results):
+        self.turns, self.tools, self.results = turns, {t.name: t for t in tools}, results
+        self._response = None
+
+    def generate_tool_call_response(self):
+        if self._response is None:
+            content = []
+            for b in self._last:
+                if b["type"] == "tool_use":
+                    try:
+                        r = self.tools[b["name"]].call(b["input"])
+                    except Exception as e:                  # noqa: BLE001
+                        r = e
+                    self.results.append((b["name"], r))
+                    content.append({"type": "tool_result", "tool_use_id": b["id"],
+                                    "content": str(r)})
+            self._response = {"role": "user", "content": content} if content else None
+        return self._response
 
     def __iter__(self):
         for content in self.turns:
             has_tool = any(b["type"] == "tool_use" for b in content)
+            self._last, self._response = content, None
             yield BetaMessage.model_validate({
                 "id": "msg", "type": "message", "role": "assistant",
                 "model": "claude-opus-5-5", "content": content,
@@ -265,23 +297,22 @@ class FakeRunner:
                 "usage": {"input_tokens": 1000, "output_tokens": 100,
                           "cache_creation_input_tokens": 200,
                           "cache_read_input_tokens": 3000}})
-            for b in content:
-                if b["type"] == "tool_use":
-                    try:
-                        self.results.append((b["name"], self.tools[b["name"]].call(b["input"])))
-                    except Exception as e:                  # noqa: BLE001
-                        self.results.append((b["name"], e))
+            if not has_tool:
+                return
+            self.generate_tool_call_response()
 
 
 class FakeClient:
     def __init__(self, turns):
-        self.turns, self.kwargs, self.runner = turns, None, None
+        self.turns, self.kwargs, self.runner = iter(turns), None, None
+        self.calls, self.results = [], []
         self.beta = mock.MagicMock()
         self.beta.messages.tool_runner.side_effect = self._runner
 
     def _runner(self, **kw):
         self.kwargs = kw
-        self.runner = FakeRunner(self.turns, kw["tools"])
+        self.calls.append(kw)
+        self.runner = FakeRunner(self.turns, kw["tools"], self.results)
         return self.runner
 
 
@@ -298,11 +329,11 @@ class WholeRunTests(CacheCase):
         self.assertEqual([t.name for t in kw["tools"]], ["search_datasets", "describe_dataset",
                                                           "load_table", "run_python",
                                                           "final_answer"])
-        results = dict((n, r) for n, r in client.runner.results if n != "run_python")
+        results = dict((n, r) for n, r in client.results if n != "run_python")
         self.assertIn("hf001", results["describe_dataset"])
-        refused = [r for n, r in client.runner.results if n == "run_python"][0]
+        refused = [r for n, r in client.results if n == "run_python"][0]
         self.assertIn("not run", str(refused))
-        rejected = [r for n, r in client.runner.results if n == "final_answer"][0]
+        rejected = [r for n, r in client.results if n == "final_answer"][0]
         self.assertIn("missing.png", str(rejected))
 
         self.assertEqual(run.stop, "answered")
@@ -344,7 +375,29 @@ class WholeRunTests(CacheCase):
         run = agent.ask("q", client=FakeClient(turns), runs_dir=self.runs, quiet=True)
         self.assertEqual(run.stop, "the model stopped without calling final_answer")
         self.assertEqual(run.final["answer"], "I could not find soil data.")
+        self.assertEqual(run.reminders, 1)
         self.assertTrue((run.dir / "answer.md").exists())
+
+    def test_claude_is_reminded_to_call_final_answer(self):
+        # Claude writes its answer as plain text; it is reminded once, with the
+        # whole conversation so far, and then calls final_answer.
+        turns = TURNS[:5] + [
+            [{"type": "text", "text": "Soil temperature rose 0.5 per decade."}],
+            TURNS[6],
+        ]
+        client = FakeClient(turns)
+        run = agent.ask("q", client=client, runs_dir=self.runs, quiet=True)
+        self.assertEqual((run.stop, run.reminders, len(client.calls)), ("answered", 1, 2))
+        self.assertEqual(run.final["datasets"], ["hf001"])
+        sent = client.calls[1]["messages"]
+        self.assertEqual(sent[0], {"role": "user", "content": "q"})
+        self.assertEqual(sent[-1], {"role": "user", "content": local.REMINDER})
+        self.assertEqual(sent[-2]["role"], "assistant")
+        self.assertEqual(len(sent), 1 + 2 * 5 + 2)    # question, 5 turns with results, text, reminder
+        self.assertEqual(client.calls[1]["max_iterations"], run.max_steps - 6)
+        kinds = [json.loads(line)["kind"]
+                 for line in (run.dir / "transcript.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertIn("reminder", kinds)
 
 
 # ---------------------------------------------------------------- free local model
@@ -498,6 +551,22 @@ class LocalModelTests(CacheCase):
                           ("ollama:gpt-oss:20b", "answered", "1")])
         self.assertEqual(rows[1]["est_cost_usd"], "0.0")
         self.assertTrue(rows[0]["run_dir"].endswith("-opus-5-5"))
+
+    def test_repeats_share_a_batch_id(self):
+        argv = ["--repeat", "2", "--runs-dir", str(self.runs), "--quiet",
+                "How has soil temperature changed at Harvard Forest?"]
+        with mock.patch.object(cli, "_client_or_exit", return_value=FakeClient(TURNS + TURNS)), \
+                mock.patch("answer.config.code_version", return_value="abc1234"), \
+                mock.patch("sys.stdout", new=io.StringIO()):
+            self.assertEqual(cli.main(argv), 0)
+        table = next(self.runs.glob("batch-*.csv"))
+        with open(table, newline="", encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual([(r["repeat"], r["stop"], r["code_version"]) for r in rows],
+                         [("1", "answered", "abc1234"), ("2", "answered", "abc1234")])
+        self.assertEqual({r["batch_id"] for r in rows}, {table.stem})
+        saved = json.loads((self.runs / rows[1]["run_dir"] / "run.json").read_text(encoding="utf-8"))
+        self.assertEqual((saved["batch_id"], saved["repeat"]), (table.stem, 2))
 
     def test_a_model_that_cannot_run_stops_before_any_question(self):
         with mock.patch("answer.local.problem", return_value="Ollama isn't running."), \

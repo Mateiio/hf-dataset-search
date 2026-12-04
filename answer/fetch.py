@@ -87,11 +87,34 @@ def _throttle() -> None:
     _last_request = time.monotonic()
 
 
+def to_utf8(path: Path) -> bool:
+    """Re-save a table that is not UTF-8 as UTF-8, so that a plain
+    pd.read_csv() in a model's script can read it. Some Harvard Forest tables
+    are Windows-1252 (hf453 has a 0x96 dash). The text stays the same; only
+    the bytes that encode it change. Returns True if the file was re-saved.
+    Only .csv and .txt tables are touched."""
+    if Path(path.name.removesuffix(".part")).suffix.lower() not in (".csv", ".txt"):
+        return False
+    raw = path.read_bytes()
+    try:
+        raw.decode("utf-8")
+        return False
+    except UnicodeDecodeError:
+        pass
+    try:
+        text = raw.decode("cp1252")
+    except UnicodeDecodeError:           # 5 bytes cp1252 leaves undefined
+        text = raw.decode("latin-1")
+    path.write_bytes(text.encode("utf-8"))
+    return True
+
+
 def fetch(dataset_id: str, filename: str, max_mb: float = MAX_DOWNLOAD_MB) -> Path:
     """Path to the cached table, downloading it first if needed."""
     rec, table = find_table(dataset_id, filename)
     dest = local_path(rec.id, table.filename)
     if dest.exists() and dest.stat().st_size > 0:
+        to_utf8(dest)                    # also fixes tables cached before this check
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(dest.name + ".part")
@@ -117,6 +140,7 @@ def fetch(dataset_id: str, filename: str, max_mb: float = MAX_DOWNLOAD_MB) -> Pa
                     f.write(chunk)
             if total == 0:
                 raise FetchError(f"{url} returned an empty file")
+            to_utf8(part)
             part.replace(dest)
             return dest
         except urllib.error.HTTPError as e:

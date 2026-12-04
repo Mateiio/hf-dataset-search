@@ -4,6 +4,8 @@ variable, and the model, effort and step limit also by command-line flags."""
 from __future__ import annotations
 
 import os
+import subprocess
+from functools import lru_cache
 from pathlib import Path
 
 from hf_search.paths import DATA, ROOT
@@ -40,3 +42,18 @@ PRICES = {
     "claude-sonnet-5-5": (2.00, 10.00, 2.50, 0.10),
     "claude-haiku-5-5": (0.10, 0.50, 0.125, 0.01),
 }
+
+
+@lru_cache(maxsize=1)
+def code_version() -> str:
+    """The git commit the agent runs from, with "+changes" if files were edited
+    since, so every run records which code made it. Empty if git is missing."""
+    try:
+        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
+                              capture_output=True, text=True, timeout=10).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
+                               cwd=ROOT, capture_output=True, text=True,
+                               timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return head + ("+changes" if head and dirty else "")

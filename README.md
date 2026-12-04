@@ -156,6 +156,7 @@ export ANTHROPIC_API_KEY=...            # for Claude. Windows: set ANTHROPIC_API
 python -m answer "How has soil temperature at Harvard Forest changed since 2002?"
 python -m answer --confirm "..."        # read and approve each script before it runs
 python -m answer --batch questions.txt  # one question per line -> runs/batch-*.csv
+python -m answer --batch questions.txt --repeat 5   # each question 5 times, for stability
 python -m answer --rerun runs/<folder>  # re-run a saved run's scripts, no model, no cost
 python -m answer.web                    # the same agent on a page in your browser
 ```
@@ -168,7 +169,7 @@ Claude (`claude-opus-5-5` by default; `--model` changes it) works through five t
 2. **describe_dataset** shows a dataset's years, place, methods, and every table's columns with units and definitions.
 3. **load_table** downloads one table from the archive into `data/answer-cache/` (not committed) and shows its first rows and a summary of each column.
 4. **run_python** runs an analysis script that Claude writes, with pandas, numpy, scipy, statsmodels and matplotlib. Figures it saves are shown back to Claude.
-5. **final_answer** ends the run with the answer, whether the data can answer the question (yes, partly, no), the datasets used, figures and caveats.
+5. **final_answer** ends the run with the answer, whether the data can answer the question (yes, partly, no), the datasets used, figures and caveats. If the model stops without calling it, it is reminded once (Claude and local models alike), and `run.json` counts the reminders.
 
 Each question gets its own folder under `runs/`:
 
@@ -178,7 +179,9 @@ Each question gets its own folder under `runs/`:
 | `step-NN.py`, `step-NN.out.txt` | Every script, exactly as run, and what it printed. Each re-runs on its own |
 | `fig*.png` | The figures |
 | `transcript.jsonl` | Every model turn (with a summary of its reasoning) and every tool call and result |
-| `run.json` | The same facts as data: tokens, estimated cost, time, numbers found |
+| `run.json` | The same facts as data: tokens, estimated cost, time, numbers found, the code version (git commit), and for batch runs the batch id and repeat number |
+
+**Repeat runs.** A model gives a somewhat different answer each time. `--repeat N` asks each question N times, round by round, and every run records the same `batch_id`, its `repeat` number and the `code_version`, so you can check which datasets and numbers come back every time. Tables that are not UTF-8 (some Harvard Forest files are Windows-1252) are re-saved as UTF-8 when downloaded, so a plain `pd.read_csv` reads them.
 
 **The number check.** The system prompt requires every number in the answer to come from a script's printed output. `report.py` then checks it: it lists each number in the answer and whether it appears, after rounding, in the output of a script that ran. Numbers it cannot find are listed in `answer.md` to check by hand.
 
@@ -195,7 +198,7 @@ python -m answer --model claude-opus-5-5,ollama:gpt-oss:20b "..."    # the same 
 python -m answer --batch questions.txt --model claude-opus-5-5,ollama:gpt-oss:20b
 ```
 
-The tools, run folder and report are the same. The differences are in `answer/local.py`: the model doesn't see its figures (the prompt asks it to print the numbers a figure shows instead), it is reminded once to call final_answer if it stops without it, and there is no prompt caching. `--effort` sets gpt-oss's reasoning level, and `ANSWER_OLLAMA_CTX` its context window (default 32,768 tokens). Batch tables have a `model` column, so two models' answers to the same questions sit side by side.
+The tools, run folder and report are the same. The differences are in `answer/local.py`: the model doesn't see its figures (the prompt asks it to print the numbers a figure shows instead), and there is no prompt caching. `--effort` sets gpt-oss's reasoning level, and `ANSWER_OLLAMA_CTX` its context window (default 32,768 tokens). Batch tables have a `model` column, so two models' answers to the same questions sit side by side.
 
 ## Data and licence
 

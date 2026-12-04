@@ -14,7 +14,7 @@ import re
 import time
 from pathlib import Path
 
-from answer import fetch, local
+from answer import config, fetch, local
 
 _NUM = r"[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?"
 STRICT = re.compile(r"(?<![\w.])" + _NUM + r"(?![\w])")   # skips hf001, 10cm
@@ -63,6 +63,9 @@ def summary(run) -> dict:
         "model": run.model,
         "effort": run.effort,
         "search_engine": run.search_engine,
+        "code_version": config.code_version(),
+        "batch_id": run.batch_id,
+        "repeat": run.repeat,
         "stop": run.stop,
         "can_answer": final.get("can_answer", ""),
         "answer": final.get("answer", ""),

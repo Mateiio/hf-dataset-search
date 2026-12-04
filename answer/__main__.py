@@ -3,6 +3,7 @@
     python -m answer "How has soil temperature changed at Harvard Forest?"
     python -m answer --confirm "..."         approve each script before it runs
     python -m answer --batch questions.txt   one question per line; writes a CSV
+    python -m answer --batch questions.txt --repeat 5   each question 5 times
     python -m answer --rerun runs/<folder>   re-run a saved run's scripts, no model
 
     python -m answer --model ollama:gpt-oss:20b "..."               a free local model
@@ -81,7 +82,7 @@ def _show(run) -> None:
           f"{time.time() - run.started:.0f} s{money}")
 
 
-BATCH_COLUMNS = ["question", "model", "run_dir", "stop", "can_answer", "datasets",
+BATCH_COLUMNS = ["question", "model", "batch_id", "repeat", "code_version", "run_dir", "stop", "can_answer", "datasets",
                  "tables", "scripts", "scripts_failed", "model_turns", "tool_calls",
                  "reminders", "seconds", "input_tokens", "cache_read_tokens",
                  "output_tokens", "est_cost_usd", "numbers_found", "numbers_not_found",
@@ -90,7 +91,8 @@ BATCH_COLUMNS = ["question", "model", "run_dir", "stop", "can_answer", "datasets
 
 def _batch_row(s: dict) -> dict:
     return {
-        "question": s["question"], "model": s["model"], "run_dir": s["run_dir"],
+        "question": s["question"], "model": s["model"], "batch_id": s["batch_id"],
+        "repeat": s["repeat"], "code_version": s["code_version"], "run_dir": s["run_dir"],
         "stop": s["stop"],
         "can_answer": s["can_answer"], "datasets": " ".join(s["datasets"]),
         "tables": " ".join(t["file"] for t in s["tables"]),
@@ -107,32 +109,46 @@ def _batch_row(s: dict) -> dict:
     }
 
 
-def batch(path: Path, args) -> Path:
+def batch(questions: list[str], args) -> Path:
+    """Ask every question with every model, `args.repeat` times, and write one
+    CSV row per run. Rounds go question by question, so repeats of one
+    question are spread over the whole batch rather than back to back. All
+    runs share a batch_id, and each records its repeat number (1..N)."""
     from answer.agent import ask
     from answer.report import summary
     from answer.tools import Search
-    questions = [q.strip() for q in path.read_text(encoding="utf-8").splitlines()
-                 if q.strip() and not q.lstrip().startswith("#")]
     models = _models(args.model)
     clients = _prepare(models)
     search = Search()
-    out = Path(args.runs_dir) / f"batch-{time.strftime('%Y%m%d-%H%M%S')}.csv"
+    repeats = max(1, args.repeat)
+    batch_id = f"batch-{time.strftime('%Y%m%d-%H%M%S')}"
+    out = Path(args.runs_dir) / f"{batch_id}.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
+    total, n = len(questions) * len(models) * repeats, 0
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=BATCH_COLUMNS)
         w.writeheader()
-        for i, q in enumerate(questions, 1):
-            for m in models:
-                print(f"\n[{i}/{len(questions)}] {q}"
-                      + (f"  ({m})" if len(models) > 1 else ""), flush=True)
-                run = ask(q, model=m, effort=args.effort, max_steps=args.max_steps,
-                          confirm=args.confirm, quiet=args.quiet,
-                          runs_dir=Path(args.runs_dir), client=clients[m], search=search)
-                _show(run)
-                w.writerow(_batch_row(summary(run)))
-                f.flush()
+        for r in range(1, repeats + 1):
+            for q in questions:
+                for m in models:
+                    n += 1
+                    print(f"\n[{n}/{total}] {q}"
+                          + (f"  ({m})" if len(models) > 1 else "")
+                          + (f"  repeat {r} of {repeats}" if repeats > 1 else ""), flush=True)
+                    run = ask(q, model=m, effort=args.effort, max_steps=args.max_steps,
+                              confirm=args.confirm, quiet=args.quiet,
+                              runs_dir=Path(args.runs_dir), client=clients[m], search=search,
+                              batch_id=batch_id, repeat=r if repeats > 1 else 0)
+                    _show(run)
+                    w.writerow(_batch_row(summary(run)))
+                    f.flush()
     print(f"\nBatch table: {out}")
     return out
+
+
+def read_questions(path: Path) -> list[str]:
+    return [q.strip() for q in path.read_text(encoding="utf-8").splitlines()
+            if q.strip() and not q.lstrip().startswith("#")]
 
 
 def rerun(run_dir: Path) -> int:
@@ -181,6 +197,9 @@ def main(argv=None) -> int:
                     help="show each script and ask before running it")
     ap.add_argument("--runs-dir", default=str(config.RUNS))
     ap.add_argument("--quiet", action="store_true", help="don't print each step")
+    ap.add_argument("--repeat", type=int, default=1,
+                    help="ask each question this many times (with --batch, or one "
+                         "question); the runs share a batch_id and number their repeats")
     args = ap.parse_args(argv)
     if not _models(args.model):
         ap.error("--model needs at least one model name")
@@ -188,7 +207,10 @@ def main(argv=None) -> int:
     if args.rerun:
         return rerun(args.rerun)
     if args.batch:
-        batch(args.batch, args)
+        batch(read_questions(args.batch), args)
+        return 0
+    if args.question and args.repeat > 1:
+        batch([args.question], args)
         return 0
     if not args.question:
         ap.print_help()

@@ -3,7 +3,9 @@
 With Claude, the loop is the Anthropic SDK's tool runner. Claude decides which
 tool to call next; the runner calls it here and sends the result back. The
 loop stops when Claude calls final_answer with an answer that passes its
-checks, when Claude stops calling tools, or after `max_steps` model turns.
+checks, or after `max_steps` model turns. If Claude stops calling tools before
+final_answer, it is reminded once to finish with final_answer (the same
+reminder local models get), and the run ends if it stops again.
 
 A model named "ollama:<name>" runs on this computer instead, through the loop
 in answer/local.py, with the same tools, run folder and report.
@@ -69,12 +71,14 @@ class Run:
     final: dict | None = None
     stop: str = ""
     tool_calls: int = 0
-    reminders: int = 0                              # local models only, see local.py
+    reminders: int = 0                              # times told to call final_answer
     usage: dict = field(default_factory=lambda: {
         "input": 0, "output": 0, "cache_write": 0, "cache_read": 0, "requests": 0})
     # Called as listener(run, entry) after each transcript entry is written.
     listener: Callable | None = field(default=None, repr=False)
     stop_requested: bool = False                    # set from another thread to stop
+    batch_id: str = ""                              # runs started by one --batch command
+    repeat: int = 0                                 # 1..N with --repeat N, else 0
 
     @classmethod
     def create(cls, question: str, runs_dir: Path = config.RUNS, **kw) -> "Run":
@@ -175,7 +179,8 @@ def _blocks_for_log(message) -> list:
 def ask(question: str, *, model: str = config.MODEL, effort: str = config.EFFORT,
         max_steps: int = config.MAX_STEPS, confirm: bool = False, quiet: bool = False,
         runs_dir: Path = config.RUNS, client: anthropic.Anthropic | None = None,
-        search: Search | None = None, listener: Callable | None = None) -> Run:
+        search: Search | None = None, listener: Callable | None = None,
+        batch_id: str = "", repeat: int = 0) -> Run:
     """Answer one question. Returns the Run; its folder holds answer.md.
 
     `model` is a Claude model id, or "ollama:<name>" for a free model that
@@ -183,7 +188,7 @@ def ask(question: str, *, model: str = config.MODEL, effort: str = config.EFFORT
     is called with each transcript entry as it is written."""
     run = Run.create(question, runs_dir, model=model, effort=effort,
                      max_steps=max_steps, confirm=confirm, quiet=quiet,
-                     listener=listener)
+                     listener=listener, batch_id=batch_id, repeat=repeat)
     search = search or Search()
     run.search_engine = search.engine
     tools = make_tools(run, search)
@@ -209,65 +214,90 @@ def ask(question: str, *, model: str = config.MODEL, effort: str = config.EFFORT
 
 def _claude_loop(run: Run, tools: list, system: str, question: str,
                  client: anthropic.Anthropic) -> str:
-    """Drive one run with Claude. Returns the last text Claude wrote."""
-    runner = client.beta.messages.tool_runner(
-        model=run.model,
-        max_tokens=config.MAX_TOKENS,
-        system=system,
-        tools=tools,
-        messages=[{"role": "user", "content": question}],
-        thinking={"type": "adaptive", "display": "summarized"},
-        output_config={"effort": run.effort},
-        cache_control={"type": "ephemeral"},
-        betas=[FALLBACK_BETA],
-        fallbacks="default",
-        max_iterations=run.max_steps,
-    )
+    """Drive one run with Claude. Returns the last text Claude wrote.
+
+    The SDK runner ends as soon as Claude replies without a tool call. If that
+    happens before final_answer, the conversation so far plus one reminder
+    goes to a new runner, with the model turns that are left."""
+    messages: list = [{"role": "user", "content": question}]
     last_text = ""
+    turns = 0
     try:
-        for message in runner:
-            run.count(message)
-            run.log("model", stop_reason=message.stop_reason, model=message.model,
-                    content=_blocks_for_log(message))
-            if run.final is not None:
-                # final_answer was called alongside other tools in the previous
-                # turn and recorded the answer when the runner ran it.
-                run.stop = config.ANSWERED
-                break
-            calls = [b for b in message.content if b.type == "tool_use"]
-            run.tool_calls += len(calls)
-            texts = [b.text for b in message.content if b.type == "text" and b.text.strip()]
-            if texts:
-                last_text = texts[-1]
-            if message.stop_reason == "refusal":
-                details = getattr(message, "stop_details", None)
-                run.stop = "the model declined to continue" + (
-                    f" ({details.category})" if details and details.category else "")
-                break
-            if [b.name for b in calls] == ["final_answer"]:
-                inp = dict(calls[0].input)
-                if not check_final(run, inp.get("answer", ""), inp.get("datasets", []),
-                                   inp.get("figures") or []):
-                    run.final = final_record(run, inp)
-                    run.log("tool", name="final_answer", input=inp, result="recorded")
+        while True:
+            runner = client.beta.messages.tool_runner(
+                model=run.model,
+                max_tokens=config.MAX_TOKENS,
+                system=system,
+                tools=tools,
+                messages=list(messages),
+                thinking={"type": "adaptive", "display": "summarized"},
+                output_config={"effort": run.effort},
+                cache_control={"type": "ephemeral"},
+                betas=[FALLBACK_BETA],
+                fallbacks="default",
+                max_iterations=run.max_steps - turns,
+            )
+            run.stop = ""
+            for message in runner:
+                turns += 1
+                run.count(message)
+                run.log("model", stop_reason=message.stop_reason, model=message.model,
+                        content=_blocks_for_log(message))
+                if run.final is not None:
+                    # final_answer was called alongside other tools in the previous
+                    # turn and recorded the answer when the runner ran it.
                     run.stop = config.ANSWERED
                     break
-                # Otherwise the runner calls final_answer, whose error tells the
-                # model what to fix, and the loop goes on.
-            if run.stop_requested:
-                # Leaving the loop here means this turn's tool calls never run.
-                run.stop = config.STOPPED
-                break
-            if message.stop_reason == "max_tokens":
-                run.echo("a model turn hit the output limit; continuing")
-            if not calls:
-                run.stop = config.NO_FINAL_ANSWER
-                break
-        else:
-            if run.final is not None:
-                run.stop = config.ANSWERED
+                calls = [b for b in message.content if b.type == "tool_use"]
+                run.tool_calls += len(calls)
+                texts = [b.text for b in message.content if b.type == "text" and b.text.strip()]
+                if texts:
+                    last_text = texts[-1]
+                if message.stop_reason == "refusal":
+                    details = getattr(message, "stop_details", None)
+                    run.stop = "the model declined to continue" + (
+                        f" ({details.category})" if details and details.category else "")
+                    break
+                if [b.name for b in calls] == ["final_answer"]:
+                    inp = dict(calls[0].input)
+                    if not check_final(run, inp.get("answer", ""), inp.get("datasets", []),
+                                       inp.get("figures") or []):
+                        run.final = final_record(run, inp)
+                        run.log("tool", name="final_answer", input=inp, result="recorded")
+                        run.stop = config.ANSWERED
+                        break
+                    # Otherwise the runner calls final_answer, whose error tells the
+                    # model what to fix, and the loop goes on.
+                if run.stop_requested:
+                    # Leaving the loop here means this turn's tool calls never run.
+                    run.stop = config.STOPPED
+                    break
+                if message.stop_reason == "max_tokens":
+                    run.echo("a model turn hit the output limit; continuing")
+                messages.append(message.to_param())
+                if not calls:
+                    run.stop = config.NO_FINAL_ANSWER
+                    break
+                # The runner runs the tools once and caches the result, so asking
+                # for it here does not run them twice. Kept for a reminder.
+                results = runner.generate_tool_call_response()
+                if results is not None:
+                    messages.append(results)
             else:
-                run.stop = run.stop or config.STEP_LIMIT.format(run.max_steps)
+                if run.final is not None:
+                    run.stop = config.ANSWERED
+                elif turns >= run.max_steps:
+                    run.stop = config.STEP_LIMIT.format(run.max_steps)
+                else:                        # the runner ended without a reply
+                    run.stop = config.NO_FINAL_ANSWER
+            if (run.stop == config.NO_FINAL_ANSWER and run.reminders < local.REMINDERS
+                    and turns < run.max_steps):
+                run.reminders += 1
+                run.log("reminder", text=local.REMINDER)
+                run.echo("the model stopped without final_answer; reminding it")
+                messages.append({"role": "user", "content": local.REMINDER})
+                continue
+            break
     except anthropic.APIError as e:
         run.stop = f"API error: {type(e).__name__}: {getattr(e, 'message', e)}"
         run.log("error", error=run.stop)
