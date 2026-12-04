@@ -1,0 +1,87 @@
+{
+  "question": "What are trends in canopy nitrogen over time at the Harvard Forest?",
+  "run_dir": "20261203-185156-what-are-trends-in-canopy-nitrogen-opus-5-5",
+  "asked": "2026-12-03 18:51",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "stop": "answered",
+  "can_answer": "partly",
+  "answer": "The longest record of canopy nitrogen at Harvard Forest is the August foliar %N series (measured by near-infrared spectroscopy) from the Chronic Nitrogen Amendment plots on Prospect Hill (hf008), which covers 1988 to 2011. I fitted linear trends to each plot's annual means. On the control plots there was no clear trend: red pine slope 0.027 %N per decade (p=0.46, 1988-2010), red maple -0.028 %N per decade (p=0.31, 1988-2011), and black/red oak 0.095 \u00b1 0.047 %N per decade (p=0.06, 1988-2011), with the oak rise mostly in the first few years. Where nitrogen was added, foliar N rose clearly. Oak increased by 0.27 %N per decade in high N (p=0.007) and 0.21 %N per decade in low N (p=0.004), and red pine in low N rose 0.19 %N per decade (p=0.0002), from 1.19% in 1988 to 1.57% in 2009. High-N red pine rose until 1996, peaking 0.97 %N above the control, then fell back to the control level (1.13% versus 1.14%) by 2010, so it showed no net linear trend (p=0.54).",
+  "datasets": [
+    "hf008"
+  ],
+  "figures": [
+    "foliar_n.png"
+  ],
+  "caveats": [
+    "This is leaf %N in two stands (red pine and mixed hardwood) at one site, not a forest-wide or remote-sensing canopy N estimate. The 1992 AVIRIS canopy chemistry study (hf062) covers a single year and cannot show a trend.",
+    "Each treatment is one 30 x 30 m plot with no replication, so treatment trends could partly reflect differences between plots.",
+    "Sampling became sparse after 1999, black birch mostly stops after 1998, and the record ends in 2011, so recent decades are not covered.",
+    "With only 10 to 20 annual values per series, the trend tests have limited power. The values are NIRS estimates, given as % of dry mass."
+  ],
+  "tables": [
+    {
+      "dataset": "hf008",
+      "file": "hf008-01-foliage.csv",
+      "bytes": 11632
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 1.16
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 1.24
+    }
+  ],
+  "tool_calls": 10,
+  "reminders": 0,
+  "model_turns": 7,
+  "seconds": 35.8,
+  "tokens": {
+    "input": 16,
+    "output": 3131,
+    "cache_write": 20186,
+    "cache_read": 57295
+  },
+  "est_cost_usd": 0.1751,
+  "numbers_found": [
+    "1988",
+    "2011",
+    "0.027",
+    "0.46",
+    "1988",
+    "2010",
+    "-0.028",
+    "0.31",
+    "1988",
+    "2011",
+    "0.095",
+    "0.047",
+    "0.06",
+    "1988",
+    "2011",
+    "0.27",
+    "0.007",
+    "0.21",
+    "0.004",
+    "0.19",
+    "0.0002",
+    "1.19",
+    "1988",
+    "1.57",
+    "2009",
+    "1996",
+    "0.97",
+    "1.13",
+    "1.14",
+    "2010",
+    "0.54"
+  ],
+  "numbers_not_found": []
+}

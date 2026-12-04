@@ -1,0 +1,45 @@
+    plot                  name    treat   harv_date  acres  harvest_acres comp  tree_ht_17  tree_ht_22        lat       long
+0      1                PH-44B  Harvest     2008Feb    0.8            1.0  PH3         9.0        11.8  42.534839 -72.190555
+1      2           PH22B23A25F  Harvest     2008Feb    3.2            3.5  PH3         5.0        33.7  42.536531 -72.191692
+2      3              PH19A20A  Control         NaN    1.0            NaN  PH5        30.0        23.0  42.547433 -72.175399
+3      4  PH20B19C28H29G34C35H  Harvest     2008Aug   13.5           15.0  PH5         6.9        12.4  42.546773 -72.173794
+4      5  PH20B19C28H29G34C35H  Harvest     2008Aug   13.5           15.0  PH5         7.4        10.0  42.545029 -72.173544
+5      6                 PH16H  Harvest     2008Aug    0.5           15.0  PH5         7.4        13.7  42.546040 -72.172127
+6      7                 PH26S  Control         NaN    2.8            NaN  PH8        27.9        32.2  42.535018 -72.181167
+7      8                 PH25I  Control         NaN    2.7            NaN  PH8        25.4        29.5  42.533601 -72.181420
+8      9                 PH25H  Control         NaN    2.7            NaN  PH1        28.6        29.7  42.533613 -72.182086
+9     10                 PH19B  Control         NaN    1.8            NaN  PH2        28.5        28.6  42.535020 -72.182369
+10    11                 TS27E  Harvest     2009Sep    1.5            4.0  TS9        13.4         9.6  42.526905 -72.218478
+11    12                 TS27G  Harvest     2009Sep    1.5            4.0  TS9         8.6        13.8  42.525736 -72.218330
+12    13                 TS30A  Harvest  2009JunAug   38.0           38.0  TS7         5.4        10.9  42.501853 -72.213927
+13    14                 TS30A  Harvest  2009JunAug   38.0           38.0  TS7         7.7         9.7  42.503350 -72.212922
+14    15                 TS30A  Harvest  2009JunAug   38.0           38.0  TS7         8.8        13.1  42.505118 -72.212383
+15    16                 TS30A  Harvest  2009JunAug   38.0           38.0  TS7         5.0        12.8  42.504255 -72.214905
+16    17                 TS30A  Harvest  2009JunAug   38.0           38.0  TS7         8.1        13.4  42.503947 -72.217082
+17    18                 PH26K  Control         NaN    4.0            NaN  PH4        27.1        23.0  42.543970 -72.181050
+18    19              PH37E31A  Control         NaN   13.5            NaN  PH3        30.6        27.9  42.538240 -72.187891
+19    20              PH37E31A  Control         NaN   13.5            NaN  PH3        25.0        37.6  42.539539 -72.186909
+20    21                 PH31A  Control         NaN    5.7            NaN  PH3        24.6        31.6  42.536832 -72.189349
+21    22              PH25H22A  Harvest  2008MarMay    7.7            7.7  PH1         5.8        10.5  42.533720 -72.183524
+<pandas.plotting.PlotAccessor object at 0x000002287DFB1550> Harvest | 17 large burrow in plot center; pin cherry fruiting 22 windthrown pin cherry
+<pandas.plotting.PlotAccessor object at 0x000002287DFF2D50> Harvest | 22 fairly open plenty of poison ivy
+<pandas.plotting.PlotAccessor object at 0x000002287DFF2D50> Control | 22 lots of understory ACPE
+<pandas.plotting.PlotAccessor object at 0x000002287E0F4510> Harvest | 17 22 SE corner post missing
+<pandas.plotting.PlotAccessor object at 0x000002287E0F4510> Harvest | 22 low veg being shaded out
+<pandas.plotting.PlotAccessor object at 0x000002287E0320F0> Harvest | 17 ovenbird bluejay; 22 debris on ground limits understory
+<pandas.plotting.PlotAccessor object at 0x000002287E0F07C0> Control | nan
+<pandas.plotting.PlotAccessor object at 0x000002287E0F07C0> Control | nan
+<pandas.plotting.PlotAccessor object at 0x000002287E0B8250> Control | 22 dying PIRE
+<pandas.plotting.PlotAccessor object at 0x000002287E0B8250> Control | nan
+<pandas.plotting.PlotAccessor object at 0x0000022848E514F0> Harvest | 17 open; height is for residual overstory tree; new cohort tree height 2.9m; 22 nearly closed canopy
+<pandas.plotting.PlotAccessor object at 0x0000022848E514F0> Harvest | 17 lots of small slash (<7.5cm)
+<pandas.plotting.PlotAccessor object at 0x000002287E0C27B0> Harvest | 17 ovenbird; veery; redwinged blackbird; rufus-sided towee
+<pandas.plotting.PlotAccessor object at 0x000002287E0C2F90> Harvest | nan
+<pandas.plotting.PlotAccessor object at 0x000002287E0625B0> Harvest | 17 rufus-sided towee; veery; catbird; 22 dense and shady
+<pandas.plotting.PlotAccessor object at 0x000002287E0C4710> Harvest | 22 some ACRU stumps unmeasurable bc of all the sprouts
+<pandas.plotting.PlotAccessor object at 0x000002287E0C4710> Harvest | 22 shady; PIST saps thinning
+<pandas.plotting.PlotAccessor object at 0x0000022848E9C1B0> Control | 17 no center stake marked center with pink flagging; 22 relocated entire plot bc all posts missing
+<pandas.plotting.PlotAccessor object at 0x0000022848E9C1B0> Control | nan
+<pandas.plotting.PlotAccessor object at 0x000002287E0E0730> Control | 17 many PIRE have skimpy crowns
+<pandas.plotting.PlotAccessor object at 0x000002287E0E0730> Control | nan
+<pandas.plotting.PlotAccessor object at 0x000002287E07DF40> Harvest | 17 forwarder trail goes through plot

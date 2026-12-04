@@ -1,0 +1,12 @@
+n clusters 40 size distribution m2: [3500. 2100. 1500.  800.  400.  300.  200.  200.]
+Gap 1: 1500 m2 (0.15 ha); centre gx 107 m, gy 18 m; lat 42.53875, lon -72.17854; canopy BA lost 5.3/8.0 m2 (66%), 57 of 119 canopy trees; red pine share of lost BA 1.00
+   FAD codes: {'DF': 52, 'U': 45, 'LF': 32, 'BB': 28, 'I': 25}
+   notes: ['Beetles', 'Main stem covered in many tiny holes', 'Main stem covered in many tiny holes', 'Stem covered in many tiny holes', 'Covered in many tiny holes', 'Main stem covered in many tiny holes']
+Gap 2: 3500 m2 (0.35 ha); centre gx 190 m, gy 52 m; lat 42.53903, lon -72.17751; canopy BA lost 15.3/19.0 m2 (80%), 171 of 291 canopy trees; red pine share of lost BA 0.98
+   FAD codes: {'DF': 212, 'U': 137, 'LF': 122, 'BB': 65, 'I': 62}
+   notes: ['Tag being swallowed', 'Galls']
+Gap 3: 2100 m2 (0.21 ha); centre gx 579 m, gy 172 m; lat 42.53999, lon -72.17273; canopy BA lost 7.9/10.0 m2 (78%), 79 of 152 canopy trees; red pine share of lost BA 1.00
+   FAD codes: {'U': 74, 'DF': 48, 'BB': 45, 'F': 4, 'I': 2}
+   notes: ['99%certain tree is dead', "99% sure it's dead", 'Top broken off leaning on other dead tree crown']
+hemlock canopy deaths 311 red pine canopy deaths 426
+red pine canopy BA lost frac 0.78 n red pine canopy trees 520

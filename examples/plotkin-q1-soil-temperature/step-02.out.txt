@@ -1,0 +1,22 @@
+years dropped (incomplete): [np.int32(1991), np.int32(1994), np.int32(1999)]
+control monthly climatology (C): {1: 3.63, 2: 3.65, 3: 4.34, 4: 8.29, 5: 11.98, 6: 14.63, 7: 16.97, 8: 17.01, 9: 14.62, 10: 11.32, 11: 7.73, 12: 5.15}
+Prospect Hill control plots avg, 5 cm: years 1992-2023 n=30; OLS slope 1.236 C/decade (95% CI 0.251 to 2.221), p=0.0158; Sen 0.919 C/decade; Kendall tau=0.278 p=0.0314
+  restricted 1992-2023: years 1992-2023 n=30; OLS slope 1.236 C/decade (95% CI 0.251 to 2.221), p=0.0158; Sen 0.919 C/decade; Kendall tau=0.278 p=0.0314
+  last 30 yrs 1994-2023: years 1995-2023 n=28; OLS slope 1.299 C/decade (95% CI 0.141 to 2.456), p=0.0293; Sen 0.894 C/decade; Kendall tau=0.233 p=0.0857
+  plot2c: years 1992-2023 n=28; OLS slope 1.386 C/decade (95% CI 0.237 to 2.535), p=0.0200; Sen 1.285 C/decade; Kendall tau=0.307 p=0.0221
+  plot4c: years 1992-2023 n=30; OLS slope 0.884 C/decade (95% CI -0.214 to 1.983), p=0.1103; Sen 0.615 C/decade; Kendall tau=0.205 p=0.1170
+  plot7c: years 1992-2023 n=29; OLS slope 0.749 C/decade (95% CI -0.311 to 1.809), p=0.1585; Sen 0.544 C/decade; Kendall tau=0.232 p=0.0810
+  plot11c: years 1992-2023 n=30; OLS slope 1.054 C/decade (95% CI 0.113 to 1.995), p=0.0295; Sen 0.851 C/decade; Kendall tau=0.347 p=0.0067
+  plot14c: years 1992-2023 n=30; OLS slope 1.450 C/decade (95% CI 0.380 to 2.519), p=0.0097; Sen 0.989 C/decade; Kendall tau=0.283 p=0.0286
+  plot18c: years 1992-2023 n=28; OLS slope 2.117 C/decade (95% CI 1.177 to 3.057), p=0.0001; Sen 1.866 C/decade; Kendall tau=0.407 p=0.0020
+  avg.dcon: years 1992-2023 n=30; OLS slope 1.144 C/decade (95% CI 0.156 to 2.133), p=0.0249; Sen 0.836 C/decade; Kendall tau=0.292 p=0.0236
+  season DJF: years 1992-2023 n=30; OLS slope 1.096 C/decade (95% CI -0.263 to 2.454), p=0.1097; Sen 0.956 C/decade; Kendall tau=0.315 p=0.0143
+  season MAM: years 1992-2023 n=31; OLS slope 1.274 C/decade (95% CI 0.315 to 2.233), p=0.0110; Sen 1.103 C/decade; Kendall tau=0.295 p=0.0199
+  season JJA: years 1992-2023 n=32; OLS slope 1.140 C/decade (95% CI -0.150 to 2.430), p=0.0813; Sen 0.628 C/decade; Kendall tau=0.323 p=0.0091
+  season SON: years 1991-2023 n=30; OLS slope 1.112 C/decade (95% CI 0.092 to 2.131), p=0.0337; Sen 0.815 C/decade; Kendall tau=0.260 p=0.0450
+Fisher annual means: {2002: 10.67, 2003: 10.26, 2004: 10.63, 2005: 10.77, 2006: 10.92, 2007: 10.69, 2008: 10.83, 2009: 11.18, 2010: 11.36, 2011: 11.3, 2012: 11.48, 2013: 10.85, 2014: 10.47, 2015: 10.78, 2016: 11.14, 2017: 11.05, 2018: 10.98, 2019: 10.64, 2020: 11.47, 2021: 11.51, 2022: 11.58, 2023: 11.72, 2024: 11.99, 2025: 11.3}
+Fisher met station 10 cm: years 2002-2025 n=24; OLS slope 0.413 C/decade (95% CI 0.214 to 0.611), p=0.0003; Sen 0.453 C/decade; Kendall tau=0.514 p=0.0003
+hf300 available: False
+overlap years 22 corr of annual anomalies: 0.273
+Control annual anomalies: {1992: -1.81, 1993: -1.3, 1995: -1.04, 1996: -1.33, 1997: -2.12, 1998: -0.53, 2000: -1.47, 2001: -4.89, 2002: -4.92, 2003: -4.97, 2004: -3.61, 2005: 0.25, 2006: 2.81, 2007: 4.34, 2008: 5.38, 2009: 4.18, 2010: 2.65, 2011: 0.6, 2012: -1.2, 2013: 1.04, 2014: 0.94, 2015: 2.16, 2016: 2.19, 2017: 0.75, 2018: 0.34, 2019: -0.2, 2020: 0.64, 2021: 0.96, 2022: 0.35, 2023: 0.7}
+mean annual anomaly 1992-1996: -1.37  2019-2023: 0.49

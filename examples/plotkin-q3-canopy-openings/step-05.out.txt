@@ -1,0 +1,16 @@
+--- 10 m cells: median baseline canopy BA 35.6 m2/ha
+ thr 0.5: gap cells 128, clusters 40, largest 3500 m2, clusters>=0.1ha 3
+   cluster area 1500 m2, gx 70-140 m, gy 0-40 m; canopy BA lost 5.29 of 8.04 m2 (57 trees); species {'pinure': 5.27, 'piceab': 0.01, 'tsugca': 0.01}; deaths by yr {2021.0: 31, 2022.0: 8, 2023.0: 13, 2024.0: 5}
+   cluster area 3500 m2, gx 150-230 m, gy 0-110 m; canopy BA lost 15.33 of 19.05 m2 (171 trees); species {'pinure': 15.05, 'piceab': 0.17, 'betupa': 0.05}; deaths by yr {2021.0: 93, 2022.0: 38, 2023.0: 29, 2024.0: 11}
+   cluster area 2100 m2, gx 550-610 m, gy 140-200 m; canopy BA lost 7.86 of 10.03 m2 (79 trees); species {'pinure': 7.86}; deaths by yr {2021.0: 78, 2022.0: 1}
+ thr 0.75: gap cells 54, clusters 22, largest 1800 m2, clusters>=0.1ha 2
+   cluster area 1800 m2, gx 170-210 m, gy 0-110 m; canopy BA lost 9.94 of 11.18 m2 (110 trees); species {'pinure': 9.93, 'acerru': 0.01}; deaths by yr {2021.0: 71, 2022.0: 24, 2023.0: 10, 2024.0: 5}
+   cluster area 1200 m2, gx 550-600 m, gy 150-200 m; canopy BA lost 5.30 of 6.14 m2 (53 trees); species {'pinure': 5.3}; deaths by yr {2021.0: 53}
+--- 20 m cells: median baseline canopy BA 36.4 m2/ha
+ thr 0.5: gap cells 18, clusters 4, largest 3200 m2, clusters>=0.1ha 3
+   cluster area 1200 m2, gx 80-140 m, gy 0-40 m; canopy BA lost 4.38 of 6.96 m2 (48 trees); species {'pinure': 4.36, 'piceab': 0.01, 'tsugca': 0.01}; deaths by yr {2021.0: 27, 2022.0: 8, 2023.0: 8, 2024.0: 5}
+   cluster area 3200 m2, gx 160-220 m, gy 0-100 m; canopy BA lost 12.65 of 17.91 m2 (142 trees); species {'pinure': 12.57, 'pinust': 0.03, 'piceab': 0.03}; deaths by yr {2021.0: 79, 2022.0: 33, 2023.0: 21, 2024.0: 9}
+   cluster area 2400 m2, gx 540-600 m, gy 140-200 m; canopy BA lost 7.38 of 10.76 m2 (75 trees); species {'pinure': 7.38}; deaths by yr {2021.0: 74, 2022.0: 1}
+ thr 0.75: gap cells 6, clusters 3, largest 1600 m2, clusters>=0.1ha 1
+   cluster area 1600 m2, gx 180-200 m, gy 0-80 m; canopy BA lost 7.60 of 9.47 m2 (88 trees); species {'pinure': 7.55, 'piceab': 0.03, 'acerpe': 0.01}; deaths by yr {2021.0: 50, 2022.0: 21, 2023.0: 10, 2024.0: 7}
+canopy BA lost frac overall 0.072

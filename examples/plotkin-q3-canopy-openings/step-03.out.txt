@@ -1,0 +1,53 @@
+status      A     AU    DC   DN    DS
+year                                 
+2021    12845   9001  3119  273  5569
+2022    10251  11135  3471  214  5737
+2023     9412  11433  3928  210  5825
+2024     8991  11335  4476  206  5800
+CP
+1.0    38522
+2.0    20254
+3.0    42522
+4.0     6660
+5.0      779
+dtype: int64
+df.status
+alive           61217
+stem_gone       37577
+stem dead       24370
+missing            31
+broken below       23
+Name: count, dtype: int64
+hf453 tags 30808 in s14 30804 in s19 with xy 30808 in either 30808
+      count       mean        std   min    25%   50%     75%    max
+CP                                                                 
+1.0  6392.0  16.576142   6.214450   2.4  12.00  14.8  19.400   62.0
+2.0  4947.0  19.216272   7.414928   6.6  13.50  17.5  23.300   66.4
+3.0  8544.0  28.844897  11.756683   3.2  20.30  27.5  35.625  308.0
+4.0  2953.0  37.977345  12.435334  10.0  29.40  36.9  44.800   93.2
+5.0   323.0  47.369969  13.368873  10.6  38.25  45.6  55.700   94.7
+FAD
+I     29298
+LF    28647
+DF    21110
+W      9146
+R      5045
+K      5036
+B      2824
+U      1924
+F      1819
+OT      663
+CR      314
+BB      308
+UP      290
+R1      218
+AN      204
+HS      153
+H       128
+L        18
+S         4
+R2        3
+FI        1
+ W        1
+Name: count, dtype: int64
+['Tree is alive', 'BBD', 'Cracked and wounded; but no true cankers', 'Dbh wrong too small; remove', 'Tag missing', 'Almost dead', 'Looks healthy to me; see photo of what might be some small cankers', 'Fine', 'Some beech leaf disease but not enough to code', 'Looks ok', 'Epicormic branches', 'BBD', 'Acer rubrum', 'Weird bark', 'Bbd']

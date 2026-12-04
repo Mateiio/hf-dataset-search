@@ -1,0 +1,19 @@
+d2021         False  True 
+st19                      
+alive         21784   1420
+broken below      0      4
+missing          28      0
+stem dead        35   7537
+baseline alive >=10cm stems 23231 died 2019-2024 2930
+canopy (CP>=3) baseline 15323 died 1208 BA m2 base 1213.8 BA died 87.2
+canopy deaths by species:
+        size        sum
+sp                     
+pinure   426  40.962561
+tsugca   311  25.916559
+querru   101   5.264892
+acerru   130   4.608429
+pinust    43   2.383419
+betupa    56   2.207719
+piceab    32   1.604998
+fagugr    25   1.490297

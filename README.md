@@ -15,6 +15,16 @@ The clip runs one paraphrase, *"how much sunlight reaches the forest floor"*, th
 
 It then shows a hybrid query, the same query filtered to one site, and the evaluation view.
 
+## Answering questions from the data
+
+The newest part, `answer/`, is an agent that takes a research question such as *"What are trends over the past 30 years in soil temperatures at the Harvard Forest?"*, finds Harvard Forest datasets with the search engine below, downloads the tables, writes and runs Python to analyze them, and answers with a chart, the datasets it used, its caveats and every script. Every number in an answer has to come from a script's printed output.
+
+![the answer page: a past run replayed, then its answer and chart](reports/answer-agent-demo.gif)
+
+How to run it is under [The answer agent](#the-answer-agent) below.
+
+**Start here:** four [walkthrough notebooks](notebooks/README.md) cover the whole project piece by piece, from the search engine to the agent's runs on three test questions ([examples/](examples/README.md)).
+
 ## Quick start
 
 Needs Python 3.10+ and [Ollama](https://ollama.com), which turns your query into a vector. Everything else is in the clone.

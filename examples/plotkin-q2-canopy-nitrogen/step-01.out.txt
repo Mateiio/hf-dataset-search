@@ -1,0 +1,56 @@
+treat   HC   HH   HL  HNS   PC   PH   PL  PNS
+year                                         
+1988   3.0  3.0  3.0  3.0  1.0  1.0  1.0  1.0
+1989   3.0  3.0  3.0  3.0  1.0  1.0  1.0  1.0
+1990   3.0  3.0  3.0  3.0  1.0  1.0  1.0  1.0
+1991   3.0  3.0  3.0  3.0  1.0  1.0  1.0  1.0
+1992   3.0  3.0  3.0  3.0  1.0  1.0  1.0  1.0
+1993   3.0  3.0  3.0  3.0  1.0  1.0  1.0  1.0
+1994   3.0  3.0  3.0  3.0  1.0  1.0  1.0  1.0
+1995   3.0  3.0  3.0  3.0  1.0  1.0  1.0  1.0
+1996   3.0  3.0  3.0  3.0  1.0  1.0  1.0  1.0
+1997   3.0  3.0  3.0  3.0  1.0  1.0  1.0  1.0
+1998   3.0  2.0  3.0  3.0  1.0  1.0  1.0  1.0
+1999   2.0  2.0  2.0  2.0  1.0  1.0  1.0  1.0
+2002   2.0  2.0  2.0  2.0  1.0  1.0  1.0  1.0
+2005   1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0
+2006   3.0  NaN  NaN  NaN  1.0  NaN  NaN  NaN
+2007   3.0  NaN  NaN  NaN  1.0  NaN  NaN  NaN
+2008   1.0  1.0  2.0  1.0  1.0  1.0  1.0  1.0
+2009   2.0  2.0  2.0  NaN  1.0  NaN  1.0  NaN
+2010   1.0  1.0  1.0  1.0  1.0  1.0  NaN  1.0
+2011   2.0  NaN  NaN  NaN  NaN  NaN  NaN  NaN
+                min   max  count
+treat species                   
+HC    ACRU     1988  2011     17
+      BELE     1988  2007     13
+      QUVE     1988  2011     20
+HH    ACRU     1988  2009     14
+      BELE     1988  1997     10
+      QUVE     1988  2010     17
+HL    ACRU     1988  2009     15
+      BELE     1988  1998     11
+      QUVE     1988  2010     17
+HNS   ACRU     1988  2002     13
+      BELE     1988  1998     11
+      QUVE     1988  2010     16
+PC    PIRE     1988  2010     19
+PH    PIRE     1988  2010     16
+PL    PIRE     1988  2009     16
+PNS   PIRE     1988  2010     16
+HC ACRU: n=17 1988-2011 slope=-0.028 %N/decade se=0.027 p=0.3064 first=1.63 last=1.61
+HC BELE: n=13 1988-2007 slope=0.120 %N/decade se=0.095 p=0.2327 first=1.69 last=2.22
+HC QUVE: n=20 1988-2011 slope=0.095 %N/decade se=0.047 p=0.0603 first=1.94 last=2.12
+HH ACRU: n=14 1988-2009 slope=0.140 %N/decade se=0.094 p=0.1626 first=1.64 last=2.00
+HH BELE: n=10 1988-1997 slope=0.565 %N/decade se=0.267 p=0.0674 first=2.08 last=2.82
+HH QUVE: n=17 1988-2010 slope=0.270 %N/decade se=0.087 p=0.0072 first=1.95 last=2.57
+HL ACRU: n=15 1988-2009 slope=0.073 %N/decade se=0.047 p=0.1439 first=1.60 last=1.68
+HL BELE: n=11 1988-1998 slope=0.472 %N/decade se=0.150 p=0.0118 first=1.93 last=2.71
+HL QUVE: n=17 1988-2010 slope=0.208 %N/decade se=0.061 p=0.0038 first=2.00 last=2.46
+HNS ACRU: n=13 1988-2002 slope=0.077 %N/decade se=0.068 p=0.2808 first=1.75 last=2.02
+HNS BELE: n=11 1988-1998 slope=0.316 %N/decade se=0.153 p=0.0685 first=1.98 last=2.59
+HNS QUVE: n=16 1988-2010 slope=0.147 %N/decade se=0.075 p=0.0714 first=1.82 last=2.37
+PC PIRE: n=19 1988-2010 slope=0.027 %N/decade se=0.036 p=0.4646 first=1.01 last=1.14
+PH PIRE: n=16 1988-2010 slope=-0.071 %N/decade se=0.114 p=0.5429 first=1.21 last=1.13
+PL PIRE: n=16 1988-2009 slope=0.193 %N/decade se=0.040 p=0.0002 first=1.19 last=1.57
+PNS PIRE: n=16 1988-2010 slope=0.084 %N/decade se=0.050 p=0.1151 first=1.15 last=1.29
