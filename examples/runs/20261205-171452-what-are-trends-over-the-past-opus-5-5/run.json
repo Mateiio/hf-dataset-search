@@ -1,0 +1,130 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261205-171452-what-are-trends-over-the-past-opus-5-5",
+  "asked": "2026-12-05 17:14",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "keywords only (meaning search needs Ollama running with bge-m3)",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-170202",
+  "repeat": 5,
+  "stop": "answered",
+  "can_answer": "yes",
+  "answer": "Harvard Forest soils have warmed over the past three decades, most likely by about 0.4 \u00b0C per decade. The best record is the Fisher Met Station (hf001), which measures at 10 cm depth in an open field. A linear trend fitted to its annual means, 2002 to 2025 (24 complete years), gives +0.41 \u00b1 0.10 \u00b0C/decade (SE, p = 0.0003; Sen slope 0.46 \u00b0C/decade). Its annual mean rose from 10.68 \u00b0C in 2002 to a high of 11.99 \u00b0C in 2024, matching the air-temperature trend of +0.43 \u00b1 0.11 \u00b0C/decade for 1992 to 2023 (hf300). The only record covering the full 30 years is the average of the six unheated control plots in the Prospect Hill Soil Warming Experiment (hf005, 5 cm depth). It shows a steeper +0.89 \u00b1 0.16 \u00b0C/decade for 1992 to 2023 (22 complete years, p < 0.001), with the five earliest complete years averaging 8.43 \u00b0C and the five latest 10.43 \u00b0C. Warming was fastest in winter (+1.24 \u00b0C/decade) and autumn (+1.20 \u00b0C/decade) and slowest in summer (+0.51 \u00b0C/decade). However, that steeper rate is probably inflated. Compared with the Fisher station, the control plots gained an extra 0.62 \u00b0C/decade (p = 0.003) over the years both ran, and their year-to-year swings barely line up with Fisher's (r = 0.15). So I'd treat about 0.4 \u00b0C/decade as the more reliable figure and the hf005 rate as an upper bound.",
+  "datasets": [
+    "hf001",
+    "hf005",
+    "hf300"
+  ],
+  "figures": [
+    "soil_temp_trends.png"
+  ],
+  "caveats": [
+    "The Date column in hf005's soil-temperature table is scrambled after 2001 (day and month appear swapped and dates repeat), so I rebuilt dates from the Year and day-of-year columns.",
+    "hf005 control-plot data are missing for most of 1999 to 2005, plus 1994, 2010 and 2012. Only years with all 12 monthly means are used (each month needs at least 20 days). Counting years with at least 10 months gives a similar +0.93 \u00b0C/decade.",
+    "hf005 has a probable instrument problem: it drifts relative to the Fisher station and runs warm in 2011 to 2016. Its full-period trend is probably too high, and for 2006 to 2023 alone it is not significant (+0.32 \u00b0C/decade, p = 0.39).",
+    "The two records come from different settings (forest floor at 5 cm vs open field at 10 cm), so their absolute temperatures differ. No single homogeneous soil-temperature record covers the full 30 years.",
+    "Fisher station days flagged missing (M) were dropped; days flagged estimated (E) were kept."
+  ],
+  "tables": [
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262
+    },
+    {
+      "dataset": "hf001",
+      "file": "hf001-06-daily-m.csv",
+      "bytes": 1209795
+    },
+    {
+      "dataset": "hf300",
+      "file": "hf300-01-annual-m.csv",
+      "bytes": 2149
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 1.3
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 1.31
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 1.27
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 0.64
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 0.68
+    },
+    {
+      "file": "step-06.py",
+      "ok": true,
+      "seconds": 1.63
+    },
+    {
+      "file": "step-07.py",
+      "ok": true,
+      "seconds": 1.76
+    }
+  ],
+  "tool_calls": 17,
+  "reminders": 0,
+  "model_turns": 13,
+  "seconds": 101.9,
+  "tokens": {
+    "input": 28,
+    "output": 9437,
+    "cache_write": 33217,
+    "cache_read": 235018
+  },
+  "est_cost_usd": 0.4019,
+  "numbers_found": [
+    "0.4",
+    "10",
+    "2002",
+    "2025",
+    "24",
+    "+0.41",
+    "0.10",
+    "0.0003",
+    "0.46",
+    "10.68",
+    "2002",
+    "11.99",
+    "2024",
+    "+0.43",
+    "0.11",
+    "1992",
+    "2023",
+    "30",
+    "5",
+    "+0.89",
+    "0.16",
+    "1992",
+    "2023",
+    "22",
+    "8.43",
+    "10.43",
+    "+1.24",
+    "+1.20",
+    "+0.51",
+    "0.62",
+    "0.003",
+    "0.15",
+    "0.4"
+  ],
+  "numbers_not_found": []
+}

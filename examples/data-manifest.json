@@ -1,0 +1,95 @@
+{
+ "about": "SHA-256 checksums of every data table the saved runs in examples/ used, taken on 2026-12-06 from the cache on the laptop that made the runs (after UTF-8 re-saving). python -m answer --rerun checks downloaded tables against these and says if the archive has changed one.",
+ "tables": {
+  "hf001/hf001-04-monthly-m.csv": {
+   "sha256": "418df0160dae5a76a7ed9b8465e3c8fd3781c4633c1aa71fafc4186c8c4a3474",
+   "bytes": 27762,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p00/hf001/hf001-04-monthly-m.csv"
+  },
+  "hf001/hf001-06-daily-m.csv": {
+   "sha256": "48108052cc451d882ccd4479eabf5b9fd39e0c1046354e12d4aa0efa6ec47004",
+   "bytes": 1209795,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p00/hf001/hf001-06-daily-m.csv"
+  },
+  "hf004/hf004-01-final.csv": {
+   "sha256": "3aadde014eb2649c8e96bca066e19ba81a742cd2a2f9cb0c4376457140d9d12a",
+   "bytes": 69028915,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p00/hf004/hf004-01-final.csv"
+  },
+  "hf005/hf005-04-soil-temp.csv": {
+   "sha256": "446e1abbfdb717725b92325553d610b3ffd0aca7ebe3f6371486115f80729ca4",
+   "bytes": 2822262,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p00/hf005/hf005-04-soil-temp.csv"
+  },
+  "hf006/hf006-01-soil-respiration.csv": {
+   "sha256": "56983742f8a7498afc4691e3508a25fb70450d7774bd5ae9ef69081b4a043da4",
+   "bytes": 291202,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p00/hf006/hf006-01-soil-respiration.csv"
+  },
+  "hf008/hf008-01-foliage.csv": {
+   "sha256": "2cc408ad5ea19b3418db7df60e5b19b0dc076f9227c2bc493b848d0229aa7ea8",
+   "bytes": 11632,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p00/hf008/hf008-01-foliage.csv"
+  },
+  "hf008/hf008-02-litter.csv": {
+   "sha256": "881578760305b9ee582e711859e53c7658700606b56a86a9378c8ad06b56671a",
+   "bytes": 11833,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p00/hf008/hf008-02-litter.csv"
+  },
+  "hf108/hf108-01-air-soil-temp-2004-2011.csv": {
+   "sha256": "a7ece7a3de080b4d8aa120a788e1ed44ec773704092bc7863193471cab7158b8",
+   "bytes": 28410155,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p10/hf108/hf108-01-air-soil-temp-2004-2011.csv"
+  },
+  "hf162/hf162-01-plots.csv": {
+   "sha256": "83de1e0f26f90c1f40c07ebd4234c1ffd5a05768ffa729cd16a945b770ff44ef",
+   "bytes": 4033,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p16/hf162/hf162-01-plots.csv"
+  },
+  "hf253/hf253-03-coordinates.csv": {
+   "sha256": "de7ddf5f3a7179435c9bcdbd8dc7fdf5a96b9aecf070e2540b881919a814a51f",
+   "bytes": 233,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p25/hf253/hf253-03-coordinates.csv"
+  },
+  "hf253/hf253-05-stems-2014.csv": {
+   "sha256": "1f788262ff77ba5bb24394d6674914962cd393438680c16e9d6eecba3be864cb",
+   "bytes": 13407924,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p25/hf253/hf253-05-stems-2014.csv"
+  },
+  "hf253/hf253-06-stems-2019.csv": {
+   "sha256": "bb48448b8a2cd920fcac7df21a352a0c70174652f11d76423b03770a565ce2e7",
+   "bytes": 12687409,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p25/hf253/hf253-06-stems-2019.csv"
+  },
+  "hf267/hf267-01-bird-survey.csv": {
+   "sha256": "d5384c3a5b39974d42a9e3f7399f752503cbf36d8c18af4028ee23aa93adac6f",
+   "bytes": 46800,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p26/hf267/hf267-01-bird-survey.csv"
+  },
+  "hf267/hf267-02-vegetation.csv": {
+   "sha256": "694fa4c5ae0473348d9954483acf75c018902acbe17fd0c383d87db5dce85d08",
+   "bytes": 4272,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p26/hf267/hf267-02-vegetation.csv"
+  },
+  "hf297/hf297-01-pine-site-data.csv": {
+   "sha256": "188f4438c0bef18b60ace41f9bbe88e65962a9b9c0a10512827428371140b803",
+   "bytes": 146649,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p29/hf297/hf297-01-pine-site-data.csv"
+  },
+  "hf297/hf297-02-hw-site-oak.csv": {
+   "sha256": "00ef3f090d231a0c0c0c3c5e25ff62057f701f05dd32de66b0d1c1b97c2b0006",
+   "bytes": 128909,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p29/hf297/hf297-02-hw-site-oak.csv"
+  },
+  "hf300/hf300-01-annual-m.csv": {
+   "sha256": "b6f3268d7184fac875e123c80411ac974d3a0694399e8ca6a70816cee9faa9fa",
+   "bytes": 2149,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p30/hf300/hf300-01-annual-m.csv"
+  },
+  "hf453/hf453-01-tree-census-2021-2024.csv": {
+   "sha256": "969a0cd4aca5cab7c02172624cf3ab65bbc4bcf70f9b120d0ef663a734bc446a",
+   "bytes": 5524493,
+   "url": "https://harvardforest1.fas.harvard.edu/data/p45/hf453/hf453-01-tree-census-2021-2024.csv"
+  }
+ }
+}

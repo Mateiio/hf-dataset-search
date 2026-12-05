@@ -1,0 +1,8 @@
+Data dir exists: False
+
+--- errors ---
+Traceback (most recent call last):
+  File "C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-235022-what-are-trends-in-canopy-nitrogen-gpt-oss-20b\step-02.py", line 12, in <module>
+    print('Files in DATA:', os.listdir('DATA'))
+                            ~~~~~~~~~~^^^^^^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'DATA'

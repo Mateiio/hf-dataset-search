@@ -567,6 +567,10 @@ class LocalModelTests(CacheCase):
         self.assertEqual({r["batch_id"] for r in rows}, {table.stem})
         saved = json.loads((self.runs / rows[1]["run_dir"] / "run.json").read_text(encoding="utf-8"))
         self.assertEqual((saved["batch_id"], saved["repeat"]), (table.stem, 2))
+        # each run carries its own metrics, and the batch writes its scorecard
+        self.assertEqual(saved["metrics"]["finished"], True)
+        self.assertIn("## Metrics", (self.runs / rows[1]["run_dir"] / "answer.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.runs / f"scorecard-{table.stem}.csv").exists())
 
     def test_a_model_that_cannot_run_stops_before_any_question(self):
         with mock.patch("answer.local.problem", return_value="Ollama isn't running."), \

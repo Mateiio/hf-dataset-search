@@ -1,0 +1,87 @@
+{
+  "question": "What are trends in canopy nitrogen over time at the Harvard Forest?",
+  "run_dir": "20261205-235831-what-are-trends-in-canopy-nitrogen-gpt-oss-20b",
+  "asked": "2026-12-05 23:58",
+  "model": "ollama:gpt-oss:20b",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-234658",
+  "repeat": 3,
+  "stop": "answered",
+  "can_answer": "yes",
+  "answer": "The weighted mean foliar nitrogen (av_n) measured in August samples from 1988 to 2011 shows a slight upward trend of 0.0084\u202f% N per year (slope\u00a0=\u00a00.0084\u202f%\u202fN\u202fyr\u207b\u00b9, p\u00a0=\u00a00.07, R\u00b2\u00a0=\u00a00.17).  The trend is not statistically significant at the 0.05 level, and the overall change over the 24\u2011year record is only about 0.17\u202f% N.  The record ends in 2011 and contains gaps in several years (e.g., 2000\u20132001, 2003\u20132004, 2006\u20132007, 2010\u20132011) that limit the precision of the estimate.",
+  "datasets": [
+    "hf008"
+  ],
+  "figures": [
+    "fig1.png"
+  ],
+  "caveats": [
+    "Record ends in 2011; no canopy nitrogen data after that",
+    "Data gaps in 2000\u20112001, 2003\u20112004, 2006\u20112007, 2010\u20112011 reduce confidence",
+    "Measurements taken only in the first week of August, reflecting a single season per year"
+  ],
+  "tables": [
+    {
+      "dataset": "hf008",
+      "file": "hf008-01-foliage.csv",
+      "bytes": 11632
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": false,
+      "seconds": 2.83
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 2.44
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 1.97
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 0.65
+    }
+  ],
+  "tool_calls": 9,
+  "reminders": 0,
+  "model_turns": 9,
+  "seconds": 56.6,
+  "tokens": {
+    "input": 67325,
+    "output": 5114,
+    "cache_write": 0,
+    "cache_read": 0
+  },
+  "est_cost_usd": 0.0,
+  "numbers_found": [
+    "1988",
+    "2011",
+    "0.0084",
+    "0.0084",
+    "0.07",
+    "0.17",
+    "0.05",
+    "24",
+    "0.17",
+    "2011",
+    "2000",
+    "2006",
+    "2007",
+    "2010",
+    "2011"
+  ],
+  "numbers_not_found": [
+    "2001",
+    "2003",
+    "2004"
+  ]
+}

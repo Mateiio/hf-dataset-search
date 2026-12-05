@@ -109,6 +109,16 @@ def to_utf8(path: Path) -> bool:
     return True
 
 
+def sha256(path: Path) -> str:
+    """The table's SHA-256 checksum, so a later run can tell if the archive changed it."""
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while chunk := f.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def fetch(dataset_id: str, filename: str, max_mb: float = MAX_DOWNLOAD_MB) -> Path:
     """Path to the cached table, downloading it first if needed."""
     rec, table = find_table(dataset_id, filename)

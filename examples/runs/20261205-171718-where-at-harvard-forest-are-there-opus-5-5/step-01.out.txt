@@ -1,0 +1,28 @@
+['survey.id', 'year', 'site.id', 'rep', 'date', 'time', 'datetime', 'obs', 'sky', 'wind', 'species', 'sex', 'detect', 'distance', 'u.5N', 'location', 'inout']
+                years  surveys  detections  species  frac_inside
+site.id                                                         
+HP1            [2015]        3          68       18     0.867647
+LH1      [2014, 2015]        6         123       30     0.536585
+LH2      [2014, 2015]        6          86       18     0.232558
+LH3      [2014, 2015]        6          96       30     0.416667
+UH1            [2015]        3          55       20     0.709091
+UH2            [2015]        3          81       23     0.728395
+UH3            [2015]        3          64       19     0.859375
+site.id
+HP1    15
+LH1    23
+LH2    11
+LH3    16
+UH1    14
+UH2    18
+UH3    16
+Name: species_inside, dtype: int64
+         points  cover_0_05  cover_05_14  cover_14_3  cover_gt3  mean_h4_cm
+site.id                                                                    
+HP1          20        0.85         0.90        0.90       0.55      381.82
+LH1          20        0.90         0.75        0.55       0.10     1185.00
+LH2          20        0.85         0.30        0.15       0.10     1350.00
+LH3          20        0.75         0.50        0.10       0.05      170.00
+UH1          20        1.00         0.65        0.80       0.55      447.27
+UH2          20        0.95         0.80        0.45       0.20      437.50
+UH3          20        1.00         0.85        0.85       0.65      376.92

@@ -1,0 +1,39 @@
+stems alive 2019 in survey 23190 BA m2 1407.5
+dead by 2021 1418 dead by 2024 2910
+BA lost by 2024 m2 131.9 frac 0.094
+dead24 by species (BA m2):
+        count    sum
+sp                  
+tsugca   1109  47.48
+pinure    453  43.59
+acerru    512  12.52
+querru    204   8.22
+pinust    129   5.52
+piceab    103   3.11
+betupa     85   3.03
+fagugr     94   2.89
+canopy stems 13480 dead by 2024 1164
+10 m cells with data 3189
+count    3189.000
+mean        0.092
+std         0.168
+min         0.000
+50%         0.021
+90%         0.270
+95%         0.457
+99%         0.849
+max         1.000
+Name: frac, dtype: float64
+cells frac>=0.5 136  >=0.75 50
+20 m cells with data 799
+count    799.000
+mean       0.089
+std        0.121
+min        0.000
+50%        0.053
+90%        0.191
+95%        0.331
+99%        0.684
+max        0.816
+Name: frac, dtype: float64
+cells frac>=0.5 20  >=0.75 5

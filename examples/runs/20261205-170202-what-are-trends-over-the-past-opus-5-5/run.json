@@ -1,0 +1,100 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261205-170202-what-are-trends-over-the-past-opus-5-5",
+  "asked": "2026-12-05 17:02",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "keywords only (meaning search needs Ollama running with bge-m3)",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-170202",
+  "repeat": 1,
+  "stop": "answered",
+  "can_answer": "yes",
+  "answer": "Soil at Harvard Forest has warmed over the last three decades, but the size of the warming depends on which record you use. I fitted linear trends (OLS, checked with Theil-Sen and Mann-Kendall tests) to annual means, counting only years where all 12 months had at least 20 days of data. In the six unheated control plots of the Prospect Hill Soil Warming Experiment (forest, 5 cm depth, hf005), soil warmed by 0.89 \u00b1 0.17 \u00b0C per decade from 1992 to 2023 (p < 0.001, 21 complete years, mean 10.05 \u00b0C). The warming was largest in winter (1.22 \u00b0C/decade) and fall (1.14 \u00b0C/decade) and smallest in summer (0.52 \u00b0C/decade). At the Fisher Meteorological Station (open field, 10 cm depth, hf001), soil warmed more slowly, by 0.41 \u00b1 0.10 \u00b0C per decade from 2002 to 2025 (p < 0.001, 24 years). That matches the station's air-temperature trend of 0.41 \u00b1 0.17 \u00b0C per decade (p = 0.025). So the most defensible figure is about 0.4 \u00b0C per decade since 2002; the larger forest-plot trend is real in direction but probably inflated by sensor problems (see caveats).",
+  "datasets": [
+    "hf005",
+    "hf001"
+  ],
+  "figures": [
+    "soil_temp_trends.png"
+  ],
+  "caveats": [
+    "The forest-plot record is uneven. 1999 to 2006, 2010 and 2012 are left out because months are missing, so the 1992-2023 trend rests largely on the 1990s compared with 2007-2023.",
+    "The six control plots disagree with each other, ranging from 0.37 to 1.78 \u00b0C per decade. Plot 18 is the steepest.",
+    "The forest plots match Fisher poorly year to year (correlation of annual means r = 0.14). They also drift warmer than Fisher by 0.59 \u00b0C per decade, with odd warm years in 2011 to 2016. This points to sensor or calibration problems, so the forest-plot trend may be too high.",
+    "Over the years both records cover (2007-2023), the forest-plot trend alone is not significant: 0.36 \u00b0C/decade, p = 0.41.",
+    "The date column in hf005 is garbled, so I rebuilt the dates from the year and day-of-year columns.",
+    "Both records come from one area (the Prospect Hill tract) and shallow depths (5 and 10 cm). No 30-year record of deeper soil temperature was found in the archive."
+  ],
+  "tables": [
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262
+    },
+    {
+      "dataset": "hf001",
+      "file": "hf001-06-daily-m.csv",
+      "bytes": 1209795
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 1.29
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 0.63
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 4.36
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 1.35
+    }
+  ],
+  "tool_calls": 12,
+  "reminders": 0,
+  "model_turns": 9,
+  "seconds": 75.5,
+  "tokens": {
+    "input": 20,
+    "output": 6846,
+    "cache_write": 31388,
+    "cache_read": 122856
+  },
+  "est_cost_usd": 0.3185,
+  "numbers_found": [
+    "12",
+    "20",
+    "5",
+    "0.89",
+    "0.17",
+    "1992",
+    "2023",
+    "21",
+    "10.05",
+    "1.22",
+    "1.14",
+    "0.52",
+    "10",
+    "0.41",
+    "0.10",
+    "2002",
+    "2025",
+    "24",
+    "0.41",
+    "0.17",
+    "0.025",
+    "0.4",
+    "2002"
+  ],
+  "numbers_not_found": []
+}

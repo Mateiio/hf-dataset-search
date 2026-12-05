@@ -1,0 +1,56 @@
+n samples per row summary (control):
+         count      mean       std  min  25%  50%   75%   max
+species                                                      
+ACRU      17.0  4.882353  2.571049  3.0  4.0  4.0   4.0  13.0
+BELE      13.0  3.923077  0.277350  3.0  4.0  4.0   4.0   4.0
+PIRE      19.0  6.315789  5.954015  2.0  5.0  5.0   5.5  30.0
+QUVE      20.0  6.850000  4.208700  4.0  4.0  4.0  10.0  20.0
+   treat    sp  nyr    y0    y1  slope_per_decade      se       p  kendall_p    mean
+0     HC  ACRU   17  1988  2011           -0.0284  0.0269  0.3064     0.2469  1.6971
+1     HC  BELE   13  1988  2007            0.1195  0.0946  0.2327     0.3574  2.2831
+2     HC  QUVE   20  1988  2011            0.0950  0.0474  0.0603     0.0511  2.2660
+3     HH  ACRU   14  1988  2009            0.1399  0.0940  0.1626     0.0178  2.1014
+4     HH  BELE   10  1988  1997            0.5648  0.2671  0.0674     0.1557  2.7640
+5     HH  QUVE   17  1988  2010            0.2696  0.0868  0.0072     0.0006  2.7265
+6     HL  ACRU   15  1988  2009            0.0729  0.0469  0.1439     0.0100  1.8193
+7     HL  BELE   11  1988  1998            0.4718  0.1500  0.0118     0.0191  2.4982
+8     HL  QUVE   17  1988  2010            0.2077  0.0607  0.0038     0.0020  2.4259
+9    HNS  ACRU   13  1988  2002            0.0769  0.0678  0.2808     0.3272  1.9092
+10   HNS  BELE   11  1988  1998            0.3164  0.1529  0.0685     0.1210  2.4400
+11   HNS  QUVE   16  1988  2010            0.1471  0.0754  0.0714     0.0954  2.3412
+12    PC  PIRE   19  1988  2010            0.0269  0.0359  0.4646     0.4467  1.1117
+13    PH  PIRE   16  1988  2010           -0.0713  0.1144  0.5429     0.5277  1.6592
+14    PL  PIRE   16  1988  2009            0.1933  0.0396  0.0002     0.0001  1.4605
+15   PNS  PIRE   16  1988  2010            0.0841  0.0500  0.1151     0.0646  1.3979
+HC ACRU excl1988 slope/decade -0.041 p 0.159
+HC BELE excl1988 slope/decade 0.013 p 0.806
+HC QUVE excl1988 slope/decade 0.069 p 0.172
+PC PIRE excl1988 slope/decade 0.018 p 0.653
+
+Mean fertilized minus control %N, by period
+period          1988  1989-1995  1996-2011
+treat species                             
+HH    ACRU     0.010      0.380      0.473
+      BELE     0.390      0.509      0.530
+      QUVE     0.010      0.409      0.556
+HL    ACRU    -0.030      0.083      0.147
+      BELE     0.240      0.199      0.290
+      QUVE     0.060      0.090      0.230
+HNS   ACRU     0.120      0.211      0.182
+      BELE     0.290      0.140      0.197
+      QUVE    -0.120      0.084      0.116
+PH    PIRE     0.194      0.545      0.612
+PL    PIRE     0.179      0.241      0.492
+PNS   PIRE     0.139      0.219      0.381
+HH ACRU diff slope/decade 0.145 p 0.124 n 14
+HH BELE diff slope/decade 0.214 p 0.24 n 10
+HH QUVE diff slope/decade 0.135 p 0.048 n 17
+HL ACRU diff slope/decade 0.065 p 0.166 n 14
+HL BELE diff slope/decade 0.169 p 0.109 n 11
+HL QUVE diff slope/decade 0.073 p 0.049 n 17
+HNS ACRU diff slope/decade 0.011 p 0.905 n 13
+HNS BELE diff slope/decade 0.014 p 0.898 n 11
+HNS QUVE diff slope/decade 0.012 p 0.777 n 16
+PH PIRE diff slope/decade -0.088 p 0.45 n 16
+PL PIRE diff slope/decade 0.192 p 0.0 n 16
+PNS PIRE diff slope/decade 0.068 p 0.22 n 16

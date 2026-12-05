@@ -1,0 +1,68 @@
+status      A     AU    DC   DN    DS
+year                                 
+2021    12845   9001  3119  273  5569
+2022    10251  11135  3471  214  5737
+2023     9412  11433  3928  210  5825
+2024     8991  11335  4476  206  5800
+CP      1.0   2.0    3.0   4.0  5.0
+year                               
+2021  11130  5512   8781  3051  327
+2022   8953  5246  11710  1178   45
+2023   9728  4998  10510  1200  242
+2024   8711  4498  11521  1231  165
+df.status
+alive           61217
+stem_gone       37577
+stem dead       24370
+missing            31
+broken below       23
+Name: count, dtype: int64
+['Tree is alive', 'BBD', 'Cracked and wounded; but no true cankers', 'Dbh wrong too small; remove', 'Tag missing', 'Almost dead', 'Looks healthy to me; see photo of what might be some small cankers', 'Fine', 'Some beech leaf disease but not enough to code', 'Looks ok', 'Epicormic branches', 'BBD', 'Acer rubrum', 'Weird bark', 'Bbd', 'Wooly edelgid', 'Galls of some sort present on tree', 'MT', 'Crown = 5% intact', 'Seems okay', 'Defoliating', 'Main stem broken off', 'Looks healthy.', 'BBD', 'Missing top appears old; some HWA visible']
+FAD
+I     29298
+LF    28647
+DF    21110
+W      9146
+R      5045
+K      5036
+B      2824
+U      1924
+F      1819
+OT      663
+CR      314
+BB      308
+UP      290
+R1      218
+AN      204
+HS      153
+H       128
+L        18
+S         4
+R2        3
+FI        1
+ W        1
+Name: count, dtype: int64
+tags m 30808 overlap s19 30808 overlap s14 30804
+count    23203.000000
+mean        24.831927
+std         12.494117
+min          2.400000
+25%         15.000000
+50%         21.800000
+75%         32.000000
+max        308.000000
+Name: dbh, dtype: float64
+df.status
+alive           23204
+stem dead        7572
+missing            28
+broken below        4
+Name: count, dtype: int64
+0
+CP
+1.0    14.8
+2.0    17.5
+3.0    27.5
+4.0    36.9
+5.0    45.6
+Name: dbh, dtype: float64

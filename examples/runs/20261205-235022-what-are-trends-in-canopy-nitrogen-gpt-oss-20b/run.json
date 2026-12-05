@@ -1,0 +1,109 @@
+{
+  "question": "What are trends in canopy nitrogen over time at the Harvard Forest?",
+  "run_dir": "20261205-235022-what-are-trends-in-canopy-nitrogen-gpt-oss-20b",
+  "asked": "2026-12-05 23:50",
+  "model": "ollama:gpt-oss:20b",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-234658",
+  "repeat": 1,
+  "stop": "step limit reached (25 model turns)",
+  "can_answer": "",
+  "answer": "",
+  "datasets": [],
+  "figures": [],
+  "caveats": [],
+  "tables": [
+    {
+      "dataset": "hf297",
+      "file": "hf297-01-pine-site-data.csv",
+      "bytes": 146649
+    },
+    {
+      "dataset": "hf297",
+      "file": "hf297-02-hw-site-oak.csv",
+      "bytes": 128909
+    },
+    {
+      "dataset": "hf008",
+      "file": "hf008-01-foliage.csv",
+      "bytes": 11632
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": false,
+      "seconds": 1.03
+    },
+    {
+      "file": "step-02.py",
+      "ok": false,
+      "seconds": 0.1
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 0.08
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 0.07
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 0.08
+    },
+    {
+      "file": "step-06.py",
+      "ok": false,
+      "seconds": 0.11
+    },
+    {
+      "file": "step-07.py",
+      "ok": true,
+      "seconds": 0.08
+    },
+    {
+      "file": "step-08.py",
+      "ok": false,
+      "seconds": 0.08
+    },
+    {
+      "file": "step-09.py",
+      "ok": false,
+      "seconds": 5.03
+    },
+    {
+      "file": "step-10.py",
+      "ok": true,
+      "seconds": 0.08
+    },
+    {
+      "file": "step-11.py",
+      "ok": true,
+      "seconds": 0.08
+    },
+    {
+      "file": "step-12.py",
+      "ok": true,
+      "seconds": 0.07
+    }
+  ],
+  "tool_calls": 24,
+  "reminders": 1,
+  "model_turns": 25,
+  "seconds": 91.3,
+  "tokens": {
+    "input": 388027,
+    "output": 7952,
+    "cache_write": 0,
+    "cache_read": 0
+  },
+  "est_cost_usd": 0.0,
+  "numbers_found": [],
+  "numbers_not_found": []
+}

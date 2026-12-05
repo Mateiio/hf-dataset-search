@@ -1,0 +1,8 @@
+DATA path: C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-235022-what-are-trends-in-canopy-nitrogen-gpt-oss-20b\DATA
+
+--- errors ---
+Traceback (most recent call last):
+  File "C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-235022-what-are-trends-in-canopy-nitrogen-gpt-oss-20b\step-08.py", line 11, in <module>
+    print('Contents:', os.listdir(pathlib.Path('DATA')))
+                       ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'DATA'

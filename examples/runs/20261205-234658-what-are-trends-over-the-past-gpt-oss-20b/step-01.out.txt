@@ -1,0 +1,13 @@
+Annual mean summary:
+       ts.srfm  ts.a2.10cm  ts.a3.20cm  ts.a4.50cm
+year                                              
+1994  9.804364         NaN         NaN         NaN
+1995  8.787616         NaN         NaN         NaN
+1996  8.839223         NaN         NaN         NaN
+1997  6.895079         NaN         NaN         NaN
+1998  9.969307         NaN         NaN         NaN
+Surface (≈0 cm): slope=0.0025 °C/yr, intercept=3.2220, r=0.0112, p=0.9616, se=0.0522
+10 cm: slope=-0.0406 °C/yr, intercept=90.9711, r=-0.1001, p=0.8136, se=0.1647
+20 cm: slope=-0.1646 °C/yr, intercept=340.8058, r=-0.2854, p=0.4932, se=0.2256
+50 cm: slope=0.0408 °C/yr, intercept=-73.4260, r=0.0933, p=0.8261, se=0.1776
+Figure saved to C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-234658-what-are-trends-over-the-past-gpt-oss-20b\soil_temp_trends.png

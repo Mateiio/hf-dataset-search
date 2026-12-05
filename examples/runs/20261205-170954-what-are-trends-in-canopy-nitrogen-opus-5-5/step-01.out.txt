@@ -1,0 +1,44 @@
+treat  HC  HH  HL  HNS  PC  PH  PL  PNS
+year                                   
+1988    3   3   3    3   1   1   1    1
+1989    3   3   3    3   1   1   1    1
+1990    3   3   3    3   1   1   1    1
+1991    3   3   3    3   1   1   1    1
+1992    3   3   3    3   1   1   1    1
+1993    3   3   3    3   1   1   1    1
+1994    3   3   3    3   1   1   1    1
+1995    3   3   3    3   1   1   1    1
+1996    3   3   3    3   1   1   1    1
+1997    3   3   3    3   1   1   1    1
+1998    3   2   3    3   1   1   1    1
+1999    2   2   2    2   1   1   1    1
+2002    2   2   2    2   1   1   1    1
+2005    1   1   1    1   1   1   1    1
+2006    3   0   0    0   1   0   0    0
+2007    3   0   0    0   1   0   0    0
+2008    1   1   2    1   1   1   1    1
+2009    2   2   2    0   1   0   1    0
+2010    1   1   1    1   1   1   0    1
+2011    2   0   0    0   0   0   0    0
+          min   max  nunique
+species                     
+ACRU     1988  2011       18
+BELE     1988  2007       13
+PIRE     1988  2010       19
+QUVE     1988  2011       20
+HC   ACRU: years 1988-2011 n=17 first=1.63 last=1.61 mean=1.70 slope=-0.028 %N/decade se=0.027 p=0.306
+HC   BELE: years 1988-2007 n=13 first=1.69 last=2.22 mean=2.28 slope=0.120 %N/decade se=0.095 p=0.233
+HC   QUVE: years 1988-2011 n=20 first=1.94 last=2.12 mean=2.27 slope=0.095 %N/decade se=0.047 p=0.0603
+HH   ACRU: years 1988-2009 n=14 first=1.64 last=2.00 mean=2.10 slope=0.140 %N/decade se=0.094 p=0.163
+HH   BELE: years 1988-1997 n=10 first=2.08 last=2.82 mean=2.76 slope=0.565 %N/decade se=0.267 p=0.0674
+HH   QUVE: years 1988-2010 n=17 first=1.95 last=2.57 mean=2.73 slope=0.270 %N/decade se=0.087 p=0.00725
+HL   ACRU: years 1988-2009 n=15 first=1.60 last=1.68 mean=1.82 slope=0.073 %N/decade se=0.047 p=0.144
+HL   BELE: years 1988-1998 n=11 first=1.93 last=2.71 mean=2.50 slope=0.472 %N/decade se=0.150 p=0.0118
+HL   QUVE: years 1988-2010 n=17 first=2.00 last=2.46 mean=2.43 slope=0.208 %N/decade se=0.061 p=0.0038
+HNS  ACRU: years 1988-2002 n=13 first=1.75 last=2.02 mean=1.91 slope=0.077 %N/decade se=0.068 p=0.281
+HNS  BELE: years 1988-1998 n=11 first=1.98 last=2.59 mean=2.44 slope=0.316 %N/decade se=0.153 p=0.0685
+HNS  QUVE: years 1988-2010 n=16 first=1.82 last=2.37 mean=2.34 slope=0.147 %N/decade se=0.075 p=0.0714
+PC   PIRE: years 1988-2010 n=19 first=1.01 last=1.14 mean=1.11 slope=0.027 %N/decade se=0.036 p=0.465
+PH   PIRE: years 1988-2010 n=16 first=1.21 last=1.13 mean=1.66 slope=-0.071 %N/decade se=0.114 p=0.543
+PL   PIRE: years 1988-2009 n=16 first=1.19 last=1.57 mean=1.46 slope=0.193 %N/decade se=0.040 p=0.000245
+PNS  PIRE: years 1988-2010 n=16 first=1.15 last=1.29 mean=1.40 slope=0.084 %N/decade se=0.050 p=0.115

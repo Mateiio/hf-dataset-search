@@ -1,0 +1,1 @@
+cwd: C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-235510-what-are-trends-in-canopy-nitrogen-gpt-oss-20b

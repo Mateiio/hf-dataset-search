@@ -1,0 +1,81 @@
+{
+  "question": "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?",
+  "run_dir": "20261205-170351-where-at-harvard-forest-are-there-opus-5-5",
+  "asked": "2026-12-05 17:03",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "keywords only (meaning search needs Ollama running with bge-m3)",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-170202",
+  "repeat": 1,
+  "stop": "answered",
+  "can_answer": "partly",
+  "answer": "I could only partly answer this. The best match in the archive is hf267 (Bird Communities in Forest Openings, 2014-2015). It surveyed seven small canopy openings at Harvard Forest, coded HP1, LH1, LH2, LH3, UH1, UH2 and UH3, but its tables give no coordinates, no opening areas and no ages, so I could not confirm where each opening is, that each is at least 0.1 ha, or that each is less than 10 years old. The vegetation table (20 sample points per opening) suggests these were young regrowing openings in 2014-2015: across all 140 points the tallest plant had a median height of 191.5 cm, and only 31.4% of points had vegetation taller than 3 m. LH2 and LH3 were the most open (median tallest plant 55.5 cm and 76 cm) and UH3 was the most regrown (65% of points over 3 m). To map current openings of 0.1 ha or more, you would need recent canopy-height data (airborne LiDAR or orthoimagery) or Harvard Forest's harvest records, and I found neither as a table in this search.",
+  "datasets": [
+    "hf267"
+  ],
+  "figures": [
+    "hf267_openings.png"
+  ],
+  "caveats": [
+    "hf267 tables have no coordinates, opening areas or creation dates. The site-code prefixes (HP, LH, UH) are not defined in the tables, so I could not tie them to named tracts.",
+    "Openings that were recent in 2014-2015 are about 11 to 12 years older by 2026 and may no longer be open.",
+    "The data are a one-time vegetation survey plus point counts in 2014-2015 (only HP1, UH1 to UH3 in 2015), with no repeat canopy measurements.",
+    "I found no table of recent LiDAR canopy-change or harvest-gap maps. hf110 (historical GIS, to 2005) and hf220/hf222 (clearcut site, 2010-2013) are older or cover one site only."
+  ],
+  "tables": [
+    {
+      "dataset": "hf267",
+      "file": "hf267-01-bird-survey.csv",
+      "bytes": 46800
+    },
+    {
+      "dataset": "hf267",
+      "file": "hf267-02-vegetation.csv",
+      "bytes": 4272
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 0.64
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 1.09
+    }
+  ],
+  "tool_calls": 12,
+  "reminders": 0,
+  "model_turns": 8,
+  "seconds": 36.0,
+  "tokens": {
+    "input": 18,
+    "output": 3107,
+    "cache_write": 13995,
+    "cache_read": 54990
+  },
+  "est_cost_usd": 0.1432,
+  "numbers_found": [
+    "2014",
+    "2015",
+    "10",
+    "20",
+    "2014",
+    "2015",
+    "191.5",
+    "31.4",
+    "3",
+    "55.5",
+    "76",
+    "65",
+    "3"
+  ],
+  "numbers_not_found": [
+    "0.1",
+    "140",
+    "0.1"
+  ]
+}

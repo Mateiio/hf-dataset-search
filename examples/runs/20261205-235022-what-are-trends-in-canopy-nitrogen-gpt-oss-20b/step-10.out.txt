@@ -1,0 +1,2 @@
+Answer cache path exists: True
+Contents of data folder: ['answer-cache', 'edi_embeddings.f16.npy', 'edi_embeddings.npy', 'edi_embedding_ids.json', 'edi_vs_ours.json', 'embeddings.npy', 'embedding_ids.json', 'evalset', 'qrels.jsonl', 'queries.jsonl', 'raw', 'records.json', 'records.jsonl.gz', 'results.jsonl']

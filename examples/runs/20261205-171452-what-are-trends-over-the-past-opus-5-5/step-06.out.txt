@@ -1,0 +1,43 @@
+control years missing (<12 months): [1994, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2010, 2012]
+fisher years: 2002 2025 missing: []
+hf005 control plots 5cm: 1992-2023, n=22 yrs, OLS slope=0.886 +/- 0.164 C/decade (SE), p=0.0000; Sen=0.781 C/dec [0.451,1.192]; MK tau=0.45 p=0.0026
+hf005 control 1996-2023: 1996-2023, n=19 yrs, OLS slope=0.842 +/- 0.231 C/decade (SE), p=0.0020; Sen=0.688 C/dec [-0.039,1.239]; MK tau=0.32 p=0.0581
+hf005 disturbance-control 5cm: 1992-2023, n=22 yrs, OLS slope=0.830 +/- 0.189 C/decade (SE), p=0.0003; Sen=0.823 C/dec [0.380,1.084]; MK tau=0.51 p=0.0007
+hf001 Fisher 10cm: 2002-2025, n=24 yrs, OLS slope=0.410 +/- 0.096 C/decade (SE), p=0.0003; Sen=0.456 C/dec [0.234,0.693]; MK tau=0.51 p=0.0003
+hf005 control 2002-2023: 2006-2023, n=16 yrs, OLS slope=0.323 +/- 0.366 C/decade (SE), p=0.3921; Sen=0.160 C/dec [-0.807,1.059]; MK tau=0.07 p=0.7566
+hf001 Fisher 2002-2023: 2002-2023, n=22 yrs, OLS slope=0.381 +/- 0.107 C/decade (SE), p=0.0019; Sen=0.442 C/dec [0.192,0.696]; MK tau=0.49 p=0.0011
+hf005 control (>=10 months): 1992-2023, n=28 yrs, OLS slope=0.932 +/- 0.144 C/decade (SE), p=0.0000; Sen=0.880 C/dec [0.593,1.226]; MK tau=0.55 p=0.0000
+overlap r=0.15 n=16
+control mean annual abs temp (complete yrs) per yr:
+yr
+1992     8.14
+1993     8.65
+1995     8.90
+1996     8.61
+1997     7.82
+1998     9.41
+2006    10.57
+2007     9.28
+2008     9.86
+2009     9.73
+2011    11.37
+2013    11.17
+2014    10.84
+2015    11.96
+2016    12.08
+2017    10.57
+2018    10.46
+2019     9.69
+2020    10.65
+2021    10.81
+2022    10.33
+2023    10.67
+first5 mean 8.43 last5 mean 10.43
+control DJF: 1992-2023, n=28 yrs, OLS slope=1.235 +/- 0.179 C/decade (SE), p=0.0000; Sen=1.145 C/dec [0.829,1.531]; MK tau=0.56 p=0.0000
+control MAM: 1992-2023, n=28 yrs, OLS slope=0.831 +/- 0.169 C/decade (SE), p=0.0000; Sen=0.771 C/dec [0.386,1.107]; MK tau=0.48 p=0.0003
+control JJA: 1992-2023, n=29 yrs, OLS slope=0.507 +/- 0.196 C/decade (SE), p=0.0152; Sen=0.437 C/dec [0.082,0.812]; MK tau=0.32 p=0.0162
+control SON: 1992-2023, n=25 yrs, OLS slope=1.201 +/- 0.179 C/decade (SE), p=0.0000; Sen=1.123 C/dec [0.747,1.595]; MK tau=0.53 p=0.0001
+Fisher DJF: 2002-2025, n=24 yrs, OLS slope=0.257 +/- 0.169 C/decade (SE), p=0.1428; Sen=0.224 C/dec [-0.130,0.556]; MK tau=0.20 p=0.1908
+Fisher MAM: 2002-2025, n=24 yrs, OLS slope=0.588 +/- 0.293 C/decade (SE), p=0.0575; Sen=0.704 C/dec [0.053,1.349]; MK tau=0.30 p=0.0385
+Fisher JJA: 2002-2025, n=24 yrs, OLS slope=0.378 +/- 0.167 C/decade (SE), p=0.0338; Sen=0.401 C/dec [-0.003,0.715]; MK tau=0.29 p=0.0493
+Fisher SON: 2002-2025, n=24 yrs, OLS slope=0.416 +/- 0.126 C/decade (SE), p=0.0032; Sen=0.411 C/dec [0.122,0.658]; MK tau=0.43 p=0.0025

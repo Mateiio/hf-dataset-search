@@ -1,0 +1,9 @@
+cells with live BA in 2019: 3189 of 3500
+mean live BA (>=10cm) m2/ha: 44.1
+
+threshold 0.5: gap cells 136, clusters 60, clusters >=0.1 ha: 2
+ cl3: 0.31 ha, centre gx=195 gy=57 (lat 42.53907, lon -72.17745), gx 170-230, gy 0-110; BA2019 18.17 m2, died 14.26 m2 (78%), stems died 166/302; dead BA % by sp {'pinure': np.float64(97.0), 'piceab': np.float64(2.0), 'betupa': np.float64(0.0)}; first-dead yr {2021.0: 97, 2022.0: 36, 2023.0: 24, 2024.0: 9}
+ cl28: 0.21 ha, centre gx=579 gy=172 (lat 42.53999, lon -72.17273), gx 550-610, gy 140-200; BA2019 10.48 m2, died 7.87 m2 (75%), stems died 80/186; dead BA % by sp {'pinure': np.float64(100.0), 'tsugca': np.float64(0.0)}; first-dead yr {2021.0: 78, 2022.0: 1, 2024.0: 1}
+
+threshold 0.75: gap cells 50, clusters 28, clusters >=0.1 ha: 1
+ cl6: 0.13 ha, centre gx=193 gy=54 (lat 42.53905, lon -72.17747), gx 170-210, gy 20-90; BA2019 8.49 m2, died 7.56 m2 (89%), stems died 86/133; dead BA % by sp {'pinure': np.float64(99.0), 'acerru': np.float64(0.0), 'piceab': np.float64(0.0)}; first-dead yr {2021.0: 59, 2022.0: 19, 2023.0: 6, 2024.0: 2}

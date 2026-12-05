@@ -1,0 +1,7 @@
+
+--- errors ---
+Traceback (most recent call last):
+  File "C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-235022-what-are-trends-in-canopy-nitrogen-gpt-oss-20b\step-06.py", line 10, in <module>
+    res = load_table(dataset_id='hf008', filename='hf008-01-foliage.csv')
+          ^^^^^^^^^^
+NameError: name 'load_table' is not defined

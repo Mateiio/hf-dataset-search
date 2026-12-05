@@ -1,0 +1,75 @@
+{
+  "question": "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?",
+  "run_dir": "20261205-171028-where-at-harvard-forest-are-there-opus-5-5",
+  "asked": "2026-12-05 17:10",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "keywords only (meaning search needs Ollama running with bge-m3)",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-170202",
+  "repeat": 3,
+  "stop": "answered",
+  "can_answer": "partly",
+  "answer": "The closest match in the archive is hf267 (Bird Communities in Forest Openings, 2014-2015). It surveyed 7 harvest-created canopy openings at Harvard Forest, labeled HP1, LH1, LH2, LH3, UH1, UH2 and UH3. LH1 to LH3 had 6 point-count surveys each over 2014-2015; the other four had 3 surveys each in 2015 only. The data tables do not give coordinates, area or harvest year for any opening, so I could not check that each one is at least 0.1 ha or under 10 years old, or say where on the property they are. The vegetation plots (20 points per opening) do show they were still young, mostly low regrowth: vegetation taller than 3 m was found at only 5% to 65% of points, and as little as 5% to 10% in LH1, LH2 and LH3.",
+  "datasets": [
+    "hf267"
+  ],
+  "figures": [
+    "hf267_openings.png"
+  ],
+  "caveats": [
+    "hf267 tables hold only site codes; no coordinates, opening area, or harvest date, so the 0.1 ha and <10 year criteria cannot be verified from the data, and the site codes are not explained in the archive.",
+    "The surveys are from 2014-2015, so openings that were recent then are now older than 10 years; no newer gap inventory or lidar canopy-change product with tables was found in the archive.",
+    "Finding current gaps would need repeat airborne lidar or a recent harvest and disturbance map for the Harvard Forest tracts."
+  ],
+  "tables": [
+    {
+      "dataset": "hf267",
+      "file": "hf267-01-bird-survey.csv",
+      "bytes": 46800
+    },
+    {
+      "dataset": "hf267",
+      "file": "hf267-02-vegetation.csv",
+      "bytes": 4272
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 1.05
+    }
+  ],
+  "tool_calls": 9,
+  "reminders": 0,
+  "model_turns": 6,
+  "seconds": 24.2,
+  "tokens": {
+    "input": 14,
+    "output": 2153,
+    "cache_write": 8550,
+    "cache_read": 32702
+  },
+  "est_cost_usd": 0.0924,
+  "numbers_found": [
+    "2014",
+    "2015",
+    "6",
+    "2014",
+    "2015",
+    "3",
+    "2015",
+    "10",
+    "20",
+    "3",
+    "5",
+    "65",
+    "5",
+    "10"
+  ],
+  "numbers_not_found": [
+    "7",
+    "0.1"
+  ]
+}

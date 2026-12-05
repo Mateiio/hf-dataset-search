@@ -1,0 +1,127 @@
+{
+  "question": "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?",
+  "run_dir": "20261205-170631-where-at-harvard-forest-are-there-opus-5-5",
+  "asked": "2026-12-05 17:06",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "keywords only (meaning search needs Ollama running with bge-m3)",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-170202",
+  "repeat": 2,
+  "stop": "answered",
+  "can_answer": "partly",
+  "answer": "The archive has no map of canopy gaps for Harvard Forest, so I used tree death in the 35-ha ForestGEO megaplot on the Prospect Hill Tract as a stand-in for new openings. I took trees at least 10 cm in diameter that were alive in the 2018-19 census and checked which were dead in the 2021-24 mortality surveys. I then mapped the share of basal area lost in 10 m x 10 m cells and grouped touching cells that lost at least 50% into patches. Only two patches of at least 0.1 ha turned up, and both are red pine plantations that died off between 2019 and 2024. The larger one covers 0.31 ha, centred about 195 m east and 57 m north of the plot's southwest corner (lat 42.53907, lon -72.17745); 78% of its basal area died (166 of 302 stems), and red pine was 97% of the dead basal area. The second covers 0.21 ha, centred at about 579 m east and 172 m north (lat 42.53999, lon -72.17273); 75% of its basal area died (80 of 186 stems), and nearly all the dead trees were red pine that were first recorded dead in 2021. Across the whole plot, 9.4% of the 2019 live basal area had died by 2024, but the losses outside these two stands (mostly hemlock) are scattered single-tree or small gaps, not 0.1-ha openings.",
+  "datasets": [
+    "hf253",
+    "hf453"
+  ],
+  "figures": [
+    "canopy_openings_megaplot.png"
+  ],
+  "caveats": [
+    "This answer covers only the 35-ha ForestGEO plot (data from 2019 to 2024). Openings elsewhere on Harvard Forest, such as harvests, blowdowns or the clearcuts studied in the 2000s and 2010s, are not mapped in any table I found.",
+    "These openings are inferred from where trees died, not measured directly. Standing dead red pines may still shade the ground, and gaps made by cutting or by stems the census missed would not show up.",
+    "The results depend on the choices made. With a 40% loss threshold or diagonal cell connections, one to two more small patches near the southwest edge also reach 0.1 ha. With a 75% threshold, only the 0.13-ha core of the western red pine patch remains.",
+    "The central swamp was not covered by the 2018-19 census, so it could not be checked.",
+    "Patch locations come from plot coordinates. The latitude and longitude were interpolated from the plot's corner coordinates.",
+    "Lidar canopy-height change or aerial imagery would be needed to map openings directly across the whole forest."
+  ],
+  "tables": [
+    {
+      "dataset": "hf267",
+      "file": "hf267-01-bird-survey.csv",
+      "bytes": 46800
+    },
+    {
+      "dataset": "hf453",
+      "file": "hf453-01-tree-census-2021-2024.csv",
+      "bytes": 5524493
+    },
+    {
+      "dataset": "hf253",
+      "file": "hf253-06-stems-2019.csv",
+      "bytes": 12687409
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": false,
+      "seconds": 1.11
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 1.0
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 1.74
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 1.17
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 1.12
+    },
+    {
+      "file": "step-06.py",
+      "ok": true,
+      "seconds": 1.86
+    }
+  ],
+  "tool_calls": 27,
+  "reminders": 0,
+  "model_turns": 18,
+  "seconds": 124.3,
+  "tokens": {
+    "input": 38,
+    "output": 11403,
+    "cache_write": 34631,
+    "cache_read": 331029
+  },
+  "est_cost_usd": 0.4676,
+  "numbers_found": [
+    "35",
+    "10",
+    "19",
+    "2021",
+    "24",
+    "10",
+    "10",
+    "50",
+    "0.1",
+    "2019",
+    "2024",
+    "0.31",
+    "195",
+    "57",
+    "42.53907",
+    "-72.17745",
+    "78",
+    "166",
+    "302",
+    "97",
+    "0.21",
+    "579",
+    "172",
+    "42.53999",
+    "-72.17273",
+    "75",
+    "80",
+    "186",
+    "2021",
+    "9.4",
+    "2019",
+    "2024",
+    "0.1"
+  ],
+  "numbers_not_found": [
+    "2018"
+  ]
+}

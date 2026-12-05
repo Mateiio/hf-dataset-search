@@ -52,6 +52,12 @@ def _money(usd: float | None) -> str:
     return "not estimated" if usd is None else f"${usd:.2f}"
 
 
+def _table(dataset: str, file: str, size: int) -> dict:
+    path = fetch.local_path(dataset, file)
+    return {"dataset": dataset, "file": file, "bytes": size,
+            "sha256": fetch.sha256(path) if path.exists() else None}
+
+
 def summary(run) -> dict:
     """Everything a batch table or a later script needs, as plain data."""
     final = run.final or {}
@@ -64,6 +70,7 @@ def summary(run) -> dict:
         "effort": run.effort,
         "search_engine": run.search_engine,
         "code_version": config.code_version(),
+        "environment": config.environment(),
         "batch_id": run.batch_id,
         "repeat": run.repeat,
         "stop": run.stop,
@@ -72,7 +79,7 @@ def summary(run) -> dict:
         "datasets": final.get("datasets", []),
         "figures": final.get("figures", []),
         "caveats": final.get("caveats", []),
-        "tables": [{"dataset": d, "file": f, "bytes": b} for d, f, b in run.loaded],
+        "tables": [_table(d, f, b) for d, f, b in run.loaded],
         "scripts": [{"file": r.script.name, "ok": r.ok, "seconds": round(r.seconds, 2)}
                     for r in run.scripts],
         "tool_calls": run.tool_calls,
@@ -86,9 +93,15 @@ def summary(run) -> dict:
     }
 
 
+def with_metrics(s: dict) -> dict:
+    """The summary plus this run's own metrics, from answer/metrics.py."""
+    from answer import metrics
+    return s | {"metrics": metrics.run_metrics(s)}
+
+
 def write(run) -> Path:
     """Write answer.md and run.json into the run folder; return answer.md."""
-    s = summary(run)
+    s = with_metrics(summary(run))
     (run.dir / "run.json").write_text(json.dumps(s, indent=2), encoding="utf-8")
     recs = fetch.records()
     can = {"yes": "Yes", "partly": "Partly", "no": "No"}.get(s["can_answer"], "Unknown")
@@ -135,6 +148,16 @@ def write(run) -> Path:
     if s["numbers_not_found"]:
         md.append("- Not found, check by hand: " + ", ".join(s["numbers_not_found"]) + ".")
     md.append("")
+
+    m = s["metrics"]
+    md += ["## Metrics", "", "Worked out by answer/metrics.py when the run ended.", "",
+           "| # | Metric | Value |", "|---|---|---|",
+           f"| 1 | Finished | {'yes' if m['finished'] else 'no'} ({m['how_it_ended']}) |",
+           f"| 2 | Datasets analyzed | {', '.join(m['datasets_analyzed']) or 'none'} |",
+           f"| 3 | Numbers traced | {m['numbers_traced']} |",
+           f"| 4 | Scripts failed | {m['scripts_failed']} |",
+           f"| 5 | Time | {m['seconds']:.0f} s |",
+           f"| 6 | Estimated cost | {_money(m['cost_usd'])} |", ""]
 
     t = s["tokens"]
     md += ["## Run details", "",

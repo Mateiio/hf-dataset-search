@@ -1,0 +1,1 @@
+Current directory contents: ['question.txt', 'step-01.out.txt', 'step-01.py', 'step-02.out.txt', 'step-02.py', 'step-03.out.txt', 'step-03.py', 'step-04.out.txt', 'step-04.py', 'step-05.out.txt', 'step-05.py', 'step-06.py', 'transcript.jsonl']

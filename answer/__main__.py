@@ -4,6 +4,7 @@
     python -m answer --confirm "..."         approve each script before it runs
     python -m answer --batch questions.txt   one question per line; writes a CSV
     python -m answer --batch questions.txt --repeat 5   each question 5 times
+    python -m answer --batch examples/test-questions.json --repeat 5   every test question
     python -m answer --rerun runs/<folder>   re-run a saved run's scripts, no model
 
     python -m answer --model ollama:gpt-oss:20b "..."               a free local model
@@ -143,20 +144,55 @@ def batch(questions: list[str], args) -> Path:
                     w.writerow(_batch_row(summary(run)))
                     f.flush()
     print(f"\nBatch table: {out}")
+    _batch_scorecard(Path(args.runs_dir), batch_id)
     return out
 
 
+def _batch_scorecard(runs_dir: Path, batch_id: str) -> None:
+    """Print this batch's scorecard, from answer/metrics.py, and save it as CSV."""
+    from answer import metrics
+    runs = [r for r in metrics.load_runs(runs_dir) if r.get("batch_id") == batch_id]
+    if not runs:
+        return
+    card = metrics.scorecard(runs)
+    print("\nScorecard for this batch (answer/metrics.py):")
+    print(card.drop(columns=["when"]).to_string())
+    path = runs_dir / f"scorecard-{batch_id}.csv"
+    card.to_csv(path, index=False)
+    print(f"Scorecard table: {path}")
+
+
 def read_questions(path: Path) -> list[str]:
+    if path.suffix == ".json":   # examples/test-questions.json
+        return [q["question"] for q in json.loads(path.read_text(encoding="utf-8"))["questions"]]
     return [q.strip() for q in path.read_text(encoding="utf-8").splitlines()
             if q.strip() and not q.lstrip().startswith("#")]
+
+
+def _manifest() -> dict:
+    """Checksums of the tables the saved example runs used (examples/data-manifest.json)."""
+    p = config.ROOT / "examples" / "data-manifest.json"
+    return json.loads(p.read_text(encoding="utf-8"))["tables"] if p.exists() else {}
 
 
 def rerun(run_dir: Path) -> int:
     """Run a finished run's scripts again and compare what they print."""
     from answer import fetch, sandbox
     info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    manifest = _manifest()
+    changed = 0
     for t in info.get("tables", []):
-        fetch.fetch(t["dataset"], t["file"])
+        path = fetch.fetch(t["dataset"], t["file"])
+        want = t.get("sha256") or manifest.get(f"{t['dataset']}/{t['file']}", {}).get("sha256")
+        if want and fetch.sha256(path) != want:
+            changed += 1
+            print(f"DATA CHANGED: {t['dataset']}/{t['file']} is not the file this run used "
+                  "(the archive has updated it, or the cache holds another copy).")
+    if not changed and info.get("tables"):
+        print(f"Data: {len(info['tables'])} table(s), "
+              + ("same checksums as when the run was made." if any(
+                  t.get("sha256") or f"{t['dataset']}/{t['file']}" in manifest for t in info["tables"])
+                 else "no checksums saved for this run, so a change in the archive would not show."))
     scripts = sorted(run_dir.glob("step-*.py"))
     same = 0
     for s in scripts:
@@ -181,7 +217,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m answer", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("question", nargs="?", help="the question, in quotes")
-    ap.add_argument("--batch", type=Path, help="text file with one question per line")
+    ap.add_argument("--batch", type=Path, help="text file with one question per line, or examples/test-questions.json")
     ap.add_argument("--rerun", type=Path, help="a run folder to re-run without the model")
     ap.add_argument("--model", default=config.MODEL,
                     help="a Claude model id, or ollama:<name> for a free model on this "

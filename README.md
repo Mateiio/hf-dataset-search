@@ -23,7 +23,7 @@ The newest part, `answer/`, is an agent that takes a research question such as *
 
 How to run it is under [The answer agent](#the-answer-agent) below.
 
-**Start here:** four [walkthrough notebooks](notebooks/README.md) cover the whole project piece by piece, from the search engine to the agent's runs on three test questions ([examples/](examples/README.md)).
+**Start here:** the [notebooks](notebooks/README.md). To reproduce any result, see [REPRODUCE.md](REPRODUCE.md). Notebook 0 shows what the answer agent answered on its test questions and how well it did; the others explain each part. Saved runs are in [examples/](examples/README.md).
 
 ## Quick start
 

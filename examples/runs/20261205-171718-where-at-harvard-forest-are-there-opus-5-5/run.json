@@ -1,0 +1,77 @@
+{
+  "question": "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?",
+  "run_dir": "20261205-171718-where-at-harvard-forest-are-there-opus-5-5",
+  "asked": "2026-12-05 17:17",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "keywords only (meaning search needs Ollama running with bge-m3)",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-170202",
+  "repeat": 5,
+  "stop": "answered",
+  "can_answer": "partly",
+  "answer": "The archive can only partly answer this. The closest match is hf267 (King, \"Bird Communities in Forest Openings at Harvard Forest 2014-2015\"), which surveyed 7 forest canopy openings, coded HP1, LH1, LH2, LH3, UH1, UH2 and UH3. LH1 to LH3 were surveyed in both 2014 and 2015 (6 point counts each), and HP1 and UH1 to UH3 only in 2015 (3 counts each). The data tables do not give each opening's coordinates, area or age, so I could not check from the data that each one is at least 0.1 ha or less than 10 years old, or place it on a map of the Forest. In the vegetation table (20 random points per opening), HP1, UH1 and UH3 were the most grown in, with vegetation taller than 3 m at 55 to 65% of points, while LH2 and LH3 were the most open, with vegetation taller than 3 m at only 5 to 10% of points.",
+  "datasets": [
+    "hf267"
+  ],
+  "figures": [
+    "hf267_openings.png"
+  ],
+  "caveats": [
+    "hf267 tables have only site codes (HP1, LH1-3, UH1-3): no coordinates, opening size or year the opening was made. The site metadata or the investigator (David King) would be needed to place and size them.",
+    "The openings were described in 2014-2015, so openings that were recent then are older than 10 years by 2026. The archive holds no inventory of canopy openings made since about 2016.",
+    "Other known openings, such as the Prospect Hill clearcut (hf220-hf232, 2010-2013) and the hemlock removal plots (hf054, hf107), are older than 10 years. hf201 covers partial harvests at Quabbin and Ware River, not Harvard Forest.",
+    "To answer this fully you would need recent canopy height or LiDAR change maps, or a harvest log for Harvard Forest tracts. I found neither in the archive."
+  ],
+  "tables": [
+    {
+      "dataset": "hf267",
+      "file": "hf267-02-vegetation.csv",
+      "bytes": 4272
+    },
+    {
+      "dataset": "hf267",
+      "file": "hf267-01-bird-survey.csv",
+      "bytes": 46800
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 1.16
+    }
+  ],
+  "tool_calls": 14,
+  "reminders": 0,
+  "model_turns": 9,
+  "seconds": 39.8,
+  "tokens": {
+    "input": 20,
+    "output": 3365,
+    "cache_write": 15227,
+    "cache_read": 75267
+  },
+  "est_cost_usd": 0.1586,
+  "numbers_found": [
+    "2014",
+    "2015",
+    "2014",
+    "2015",
+    "6",
+    "2015",
+    "3",
+    "0.1",
+    "10",
+    "20",
+    "3",
+    "55",
+    "65",
+    "3",
+    "5",
+    "10"
+  ],
+  "numbers_not_found": [
+    "7"
+  ]
+}

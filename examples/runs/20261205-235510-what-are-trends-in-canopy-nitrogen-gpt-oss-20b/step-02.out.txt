@@ -1,0 +1,7 @@
+
+--- errors ---
+Traceback (most recent call last):
+  File "C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-235510-what-are-trends-in-canopy-nitrogen-gpt-oss-20b\step-02.py", line 10, in <module>
+    print(os.listdir('DATA/hf008'))
+          ~~~~~~~~~~^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'DATA/hf008'

@@ -1,0 +1,48 @@
+Reading path: C:\crtusers\matei\prj\repos\hf-dataset-search\data\answer-cache\hf008\hf008-01-foliage.csv
+Rows: 241
+   year treat species  n  av_n  sd_n  av_lig  sd_lig  av_cel  sd_cel
+0  1988    HC    ACRU  4  1.63  0.05   21.50    0.72   31.99    1.76
+1  1988    HC    BELE  4  1.69  0.27   24.10    1.08   38.09    2.30
+2  1988    HC    QUVE  4  1.94  0.03   26.52    1.84   43.17    0.68
+3  1988    HH    ACRU  4  1.64  0.17   19.81    0.66   34.02    0.79
+4  1988    HH    BELE  4  2.08  0.19   23.55    0.69   40.21    1.14
+Weighted mean per year:    year     wav_n  total_n
+0  1988  1.651400       65
+1  1989  1.917940       67
+2  1990  1.945939       66
+3  1991  1.936324       68
+4  1992  2.053235       68
+                            WLS Regression Results                            
+==============================================================================
+Dep. Variable:                  wav_n   R-squared:                       0.171
+Model:                            WLS   Adj. R-squared:                  0.125
+Method:                 Least Squares   F-statistic:                     3.711
+Date:                Sat, 05 Dec 2026   Prob (F-statistic):             0.0700
+Time:                        23:59:05   Log-Likelihood:                 11.402
+No. Observations:                  20   AIC:                            -18.80
+Df Residuals:                      18   BIC:                            -16.81
+Df Model:                           1                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const        -14.8365      8.740     -1.698      0.107     -33.198       3.525
+year           0.0084      0.004      1.926      0.070      -0.001       0.018
+==============================================================================
+Omnibus:                        7.188   Durbin-Watson:                   1.428
+Prob(Omnibus):                  0.027   Jarque-Bera (JB):                4.635
+Skew:                          -0.910   Prob(JB):                       0.0985
+Kurtosis:                       4.501   Cond. No.                     5.84e+05
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 5.84e+05. This might indicate that there are
+strong multicollinearity or other numerical problems.
+Slope (percent N per year): 0.00842528227793288
+p-value: 0.07000497523835505
+R^2: 0.17091672463952545
+Figure saved to C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-235831-what-are-trends-in-canopy-nitrogen-gpt-oss-20b\fig1.png
+slope_per_year 0.00842528227793288
+pvalue 0.07000497523835505
+rsq 0.17091672463952545

@@ -1,0 +1,55 @@
+{
+  "question": "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?",
+  "run_dir": "20261205-235927-where-at-harvard-forest-are-there-gpt-oss-20b",
+  "asked": "2026-12-05 23:59",
+  "model": "ollama:gpt-oss:20b",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-234658",
+  "repeat": 3,
+  "stop": "answered",
+  "can_answer": "no",
+  "answer": "No recent canopy gap openings of at least 0.1\u202fha (1000\u202fm\u00b2) are documented in the Harvard Forest data archive for the past decade. The only canopy gap dataset available (hf049) covers 1986\u20111989 and records gaps up to 300\u202fm\u00b2 (0.3\u202fha), which is older than 10\u202fyears. Therefore, within the last 10\u202fyears no such openings are reported.",
+  "datasets": [
+    "hf049"
+  ],
+  "figures": [
+    "fig1.png"
+  ],
+  "caveats": [
+    "No recent canopy gap data of size \u22650.1\u202fha is present in the archive; the only available gap dataset is from 1986\u20111989 and is older than 10\u202fyears.",
+    "The 1987 gap of 300\u202fm\u00b2 (0.3\u202fha) in hf049 is the largest recorded, but it does not meet the time criterion."
+  ],
+  "tables": [],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 1.25
+    }
+  ],
+  "tool_calls": 23,
+  "reminders": 0,
+  "model_turns": 23,
+  "seconds": 61.8,
+  "tokens": {
+    "input": 254484,
+    "output": 5144,
+    "cache_write": 0,
+    "cache_read": 0
+  },
+  "est_cost_usd": 0.0,
+  "numbers_found": [
+    "0.1",
+    "10",
+    "10"
+  ],
+  "numbers_not_found": [
+    "1000",
+    "1986",
+    "1989",
+    "300",
+    "0.3"
+  ]
+}

@@ -1,0 +1,2 @@
+hf008 folder exists: True
+Contents of hf008: ['hf008-01-foliage.csv', 'hf008-02-litter.csv']

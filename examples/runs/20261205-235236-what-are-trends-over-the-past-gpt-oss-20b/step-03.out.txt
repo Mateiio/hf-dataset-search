@@ -1,0 +1,9 @@
+start_year: 1991
+end_year: 2023
+n_years: 33
+slope_per_year: 0.0786 degC/year
+slope_per_decade: 0.7859 degC/decade
+intercept: -147.7565 degC
+p_value: 2.0293e-03
+r_squared: 0.2681
+figure_saved: C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-235236-what-are-trends-over-the-past-gpt-oss-20b\fig1.png

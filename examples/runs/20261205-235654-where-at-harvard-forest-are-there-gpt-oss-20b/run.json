@@ -1,0 +1,32 @@
+{
+  "question": "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?",
+  "run_dir": "20261205-235654-where-at-harvard-forest-are-there-gpt-oss-20b",
+  "asked": "2026-12-05 23:56",
+  "model": "ollama:gpt-oss:20b",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-234658",
+  "repeat": 2,
+  "stop": "step limit reached (25 model turns)",
+  "can_answer": "",
+  "answer": "",
+  "datasets": [],
+  "figures": [],
+  "caveats": [],
+  "tables": [],
+  "scripts": [],
+  "tool_calls": 25,
+  "reminders": 0,
+  "model_turns": 25,
+  "seconds": 62.7,
+  "tokens": {
+    "input": 418719,
+    "output": 4591,
+    "cache_write": 0,
+    "cache_read": 0
+  },
+  "est_cost_usd": 0.0,
+  "numbers_found": [],
+  "numbers_not_found": []
+}

@@ -1,0 +1,100 @@
+{
+  "question": "What are trends in canopy nitrogen over time at the Harvard Forest?",
+  "run_dir": "20261205-171634-what-are-trends-in-canopy-nitrogen-opus-5-5",
+  "asked": "2026-12-05 17:16",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "keywords only (meaning search needs Ollama running with bge-m3)",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-170202",
+  "repeat": 5,
+  "stop": "answered",
+  "can_answer": "partly",
+  "answer": "I took \"canopy nitrogen\" to mean the nitrogen concentration of canopy leaves (% of dry mass) sampled each August from 1988 to 2011 in the Chronic Nitrogen Amendment Experiment (hf008). I fitted linear trends to the plot-level annual means. In the untreated control plots there was no clear trend: oak rose by 0.095 \u00b1 0.047 %N per decade (p = 0.06, 20 years), red maple changed by -0.028 %N per decade (p = 0.31), black birch by +0.12 %N per decade (p = 0.23) and red pine by +0.027 %N per decade (p = 0.46). The oak gain shrinks to 0.055 %N per decade (p = 0.31) if 1988-89 are left out. The fertilized plots did rise: oak gained 0.27 %N per decade under high N (15 g N/m\u00b2/yr; p = 0.007) and 0.21 %N per decade under low N (5 g N/m\u00b2/yr; p = 0.004). Oak in the high-N plot averaged 2.94 %N in 1999-2011, against 2.34 %N in the control. Red pine under high N rose quickly to a peak of 2.20 %N in 1996, then fell by 0.63 %N per decade (p = 0.0001) to 1.13 %N in 2010, back to control levels, while low-N pine kept rising by 0.19 %N per decade (p = 0.0002).",
+  "datasets": [
+    "hf008"
+  ],
+  "figures": [
+    "foliar_n_trends.png"
+  ],
+  "caveats": [
+    "Data come only from the Chronic N plots on Prospect Hill: one hardwood stand and one red pine stand, one plot per treatment, so the treatments are not replicated.",
+    "The record ends in 2011 and has gaps (no 2000-2001, 2003-2004, and most treated plots were not sampled after 2010). Birch stops in 1997-2007 depending on the plot.",
+    "Foliar N was measured by near-infrared spectroscopy. The low 1988 values in all plots may partly be a first-year or calibration effect.",
+    "The tables give concentration (%N), not canopy N per unit ground area. Remote-sensing canopy N (hf062) exists only for 1992, so it can't show a trend.",
+    "This archive search found no long-term canopy N record for the broader forest, such as the EMS tower."
+  ],
+  "tables": [
+    {
+      "dataset": "hf008",
+      "file": "hf008-01-foliage.csv",
+      "bytes": 11632
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 1.23
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 1.55
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 1.81
+    }
+  ],
+  "tool_calls": 13,
+  "reminders": 0,
+  "model_turns": 10,
+  "seconds": 44.1,
+  "tokens": {
+    "input": 22,
+    "output": 4095,
+    "cache_write": 22250,
+    "cache_read": 113136
+  },
+  "est_cost_usd": 0.2159,
+  "numbers_found": [
+    "1988",
+    "2011",
+    "0.095",
+    "0.047",
+    "0.06",
+    "20",
+    "-0.028",
+    "0.31",
+    "+0.12",
+    "0.23",
+    "+0.027",
+    "0.46",
+    "0.055",
+    "0.31",
+    "1988",
+    "0.27",
+    "15",
+    "0.007",
+    "0.21",
+    "5",
+    "0.004",
+    "2.94",
+    "1999",
+    "2011",
+    "2.34",
+    "2.20",
+    "1996",
+    "0.63",
+    "0.0001",
+    "1.13",
+    "2010",
+    "0.19",
+    "0.0002"
+  ],
+  "numbers_not_found": [
+    "89"
+  ]
+}

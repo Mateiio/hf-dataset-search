@@ -1,0 +1,127 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261205-170427-what-are-trends-over-the-past-opus-5-5",
+  "asked": "2026-12-05 17:04",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "keywords only (meaning search needs Ollama running with bge-m3)",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-170202",
+  "repeat": 2,
+  "stop": "answered",
+  "can_answer": "partly",
+  "answer": "Soil at Harvard Forest has warmed, and the most reliable estimate is about 0.4 \u00b0C per decade. That comes from the Fisher Met Station's 10 cm soil probe in an open field (HF001): a linear trend fitted to annual means for 2002 to 2025 (24 complete years) gives 0.41 \u00b1 0.10 \u00b0C per decade (p = 0.0003), about the same as the station's air temperature trend of 0.41 \u00b0C per decade (HF300). The longer record, from the 6 unheated control plots at 5 cm in the forest of the Prospect Hill Soil Warming Experiment (HF005), gives a steeper 0.88 \u00b1 0.17 \u00b0C per decade (p < 0.001; Sen slope 0.80 \u00b0C per decade) for 1992 to 2023, warming most in winter (1.23 \u00b0C per decade) and fall (1.20) and least in summer (0.51). That steeper rate rests on only 22 complete years: the 1992 to 1998 mean was 8.59 \u00b0C and the 2013 to 2023 mean was 10.84 \u00b0C, with no complete years from 1999 to 2005 in between. For 2006 to 2023 alone, the control plots show no clear trend (0.31 \u00b1 0.37 \u00b0C per decade, p = 0.42). So the data support warming of roughly 0.4 \u00b0C per decade, and I would not trust the near 0.9 \u00b0C per decade figure from the experiment plots.",
+  "datasets": [
+    "hf001",
+    "hf005",
+    "hf300"
+  ],
+  "figures": [
+    "soil_temp_trends.png"
+  ],
+  "caveats": [
+    "No single continuous 30-year soil temperature record exists in the archive. The Fisher station covers 24 years (2002-2025); the warming-experiment control plots span 1992-2023 but have 10 incomplete years.",
+    "Annual means were averaged from monthly means. A year was used only if all 12 months had at least 20 days of data.",
+    "The control plots and the Fisher station barely agree from year to year (r = 0.14 over 16 shared years). This points to sensor or plot problems, such as the unusually warm 2015-2016 control-plot values, so the HF005 trend may partly reflect the instruments.",
+    "In HF005 the text Date column is garbled for many rows, so dates were rebuilt from the Year and day-of-year columns.",
+    "The two records differ in depth (5 cm vs 10 cm) and cover (closed forest vs open field). Each is one site."
+  ],
+  "tables": [
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262
+    },
+    {
+      "dataset": "hf001",
+      "file": "hf001-04-monthly-m.csv",
+      "bytes": 27762
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 0.67
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 0.61
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 0.71
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 1.9
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 1.75
+    },
+    {
+      "file": "step-06.py",
+      "ok": true,
+      "seconds": 2.24
+    },
+    {
+      "file": "step-07.py",
+      "ok": true,
+      "seconds": 1.84
+    }
+  ],
+  "tool_calls": 16,
+  "reminders": 0,
+  "model_turns": 13,
+  "seconds": 83.4,
+  "tokens": {
+    "input": 28,
+    "output": 7483,
+    "cache_write": 26559,
+    "cache_read": 206039
+  },
+  "est_cost_usd": 0.3238,
+  "numbers_found": [
+    "0.4",
+    "10",
+    "2002",
+    "2025",
+    "24",
+    "0.41",
+    "0.10",
+    "0.0003",
+    "0.41",
+    "6",
+    "5",
+    "0.88",
+    "0.17",
+    "0.80",
+    "1992",
+    "2023",
+    "1.23",
+    "1.20",
+    "0.51",
+    "22",
+    "1992",
+    "1998",
+    "8.59",
+    "2013",
+    "2023",
+    "10.84",
+    "1999",
+    "2005",
+    "2006",
+    "2023",
+    "0.31",
+    "0.37",
+    "0.42",
+    "0.4",
+    "0.9"
+  ],
+  "numbers_not_found": []
+}

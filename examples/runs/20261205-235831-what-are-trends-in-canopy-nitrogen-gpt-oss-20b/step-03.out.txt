@@ -1,0 +1,36 @@
+   year    mean_n
+0  1988  1.661125
+1  1989  1.951750
+2  1990  1.989313
+3  1991  1.968750
+4  1992  2.093125
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                 mean_n   R-squared:                       0.017
+Model:                            OLS   Adj. R-squared:                 -0.038
+Method:                 Least Squares   F-statistic:                    0.3093
+Date:                Sat, 05 Dec 2026   Prob (F-statistic):              0.585
+Time:                        23:59:11   Log-Likelihood:                 14.043
+No. Observations:                  20   AIC:                            -24.09
+Df Residuals:                      18   BIC:                            -22.10
+Df Model:                           1                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const          6.2142      7.583      0.819      0.423      -9.717      22.146
+year          -0.0021      0.004     -0.556      0.585      -0.010       0.006
+==============================================================================
+Omnibus:                        8.284   Durbin-Watson:                   0.820
+Prob(Omnibus):                  0.016   Jarque-Bera (JB):                6.658
+Skew:                          -0.783   Prob(JB):                       0.0358
+Kurtosis:                       5.353   Cond. No.                     5.36e+05
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 5.36e+05. This might indicate that there are
+strong multicollinearity or other numerical problems.
+Slope: -0.002109822501072181
+pval: 0.5849364839172896
+R2: 0.01689497350031466

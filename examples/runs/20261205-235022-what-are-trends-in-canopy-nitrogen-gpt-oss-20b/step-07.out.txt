@@ -1,0 +1,4 @@
+Has DATA variable: True
+DATA: C:\crtusers\matei\prj\repos\hf-dataset-search\data\answer-cache
+PWD: C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-235022-what-are-trends-in-canopy-nitrogen-gpt-oss-20b
+Env var DATA: None

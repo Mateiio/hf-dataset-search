@@ -1,0 +1,1 @@
+[np.float64(0.35000000000000003), np.float64(0.22), np.float64(0.13), np.float64(0.08), np.float64(0.08)]

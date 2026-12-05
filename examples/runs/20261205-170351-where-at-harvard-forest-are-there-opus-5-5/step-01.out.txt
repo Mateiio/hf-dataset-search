@@ -1,0 +1,22 @@
+              n_surveys  n_birds
+site.id year                    
+HP1     2015          3       68
+LH1     2014          3       61
+        2015          3       62
+LH2     2014          3       46
+        2015          3       40
+LH3     2014          3       40
+        2015          3       56
+UH1     2015          3       55
+UH2     2015          3       81
+UH3     2015          3       64
+site.id
+HP1    0.867647
+LH1    0.536585
+LH2    0.232558
+LH3    0.416667
+UH1    0.709091
+UH2    0.728395
+UH3    0.859375
+Name: inout, dtype: float64
+[Errno 2] No such file or directory: 'C:\\crtusers\\matei\\prj\\repos\\hf-dataset-search\\data\\answer-cache\\hf267\\hf267-02-vegetation.csv'

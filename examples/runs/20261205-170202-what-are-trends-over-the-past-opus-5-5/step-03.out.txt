@@ -1,0 +1,29 @@
+check Month vs D month mismatch: 12
+hf005 years excluded (incomplete): [1991, 1994, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2010, 2012]
+{1992: 8.14, 1993: 8.65, 1995: 8.91, 1996: 8.61, 1997: 7.82, 1998: 9.41, 2007: 9.28, 2008: 9.86, 2009: 9.73, 2011: 11.42, 2013: 11.17, 2014: 10.84, 2015: 11.96, 2016: 12.08, 2017: 10.59, 2018: 10.45, 2019: 9.67, 2020: 10.65, 2021: 10.78, 2022: 10.35, 2023: 10.66}
+hf005 control plots 5cm annual: 1992-2023, n=21 yrs, mean=10.05 C, OLS slope=0.892+/-0.165 C/decade (p=0.000), Theil-Sen=0.805 C/decade [95%CI 0.493,1.174], Kendall tau=0.47 p=0.003
+hf005 all 12 unheated plots 5cm annual: 1992-2023, n=22 yrs, mean=9.91 C, OLS slope=0.854+/-0.173 C/decade (p=0.000), Theil-Sen=0.804 C/decade [95%CI 0.465,1.128], Kendall tau=0.52 p=0.000
+  plot2c: 1992-2023, n=18 yrs, mean=9.93 C, OLS slope=0.997+/-0.319 C/decade (p=0.006), Theil-Sen=0.851 C/decade [95%CI 0.475,1.849], Kendall tau=0.50 p=0.003
+  plot4c: 1992-2023, n=22 yrs, mean=9.74 C, OLS slope=0.528+/-0.229 C/decade (p=0.032), Theil-Sen=0.438 C/decade [95%CI -0.351,1.175], Kendall tau=0.21 p=0.178
+  plot7c: 1992-2023, n=20 yrs, mean=9.29 C, OLS slope=0.367+/-0.173 C/decade (p=0.048), Theil-Sen=0.291 C/decade [95%CI 0.010,0.615], Kendall tau=0.33 p=0.047
+  plot11c: 1992-2023, n=20 yrs, mean=10.44 C, OLS slope=0.686+/-0.112 C/decade (p=0.000), Theil-Sen=0.776 C/decade [95%CI 0.519,1.047], Kendall tau=0.69 p=0.000
+  plot14c: 1992-2023, n=21 yrs, mean=10.00 C, OLS slope=1.059+/-0.289 C/decade (p=0.002), Theil-Sen=0.687 C/decade [95%CI 0.489,1.224], Kendall tau=0.45 p=0.004
+  plot18c: 1992-2023, n=20 yrs, mean=10.84 C, OLS slope=1.784+/-0.228 C/decade (p=0.000), Theil-Sen=1.815 C/decade [95%CI 1.251,2.388], Kendall tau=0.65 p=0.000
+hf005 control DJF: 1992-2023, n=27 yrs, mean=2.61 C, OLS slope=1.221+/-0.172 C/decade (p=0.000), Theil-Sen=1.158 C/decade [95%CI 0.792,1.543], Kendall tau=0.61 p=0.000
+hf005 control MAM: 1992-2023, n=28 yrs, mean=7.07 C, OLS slope=0.819+/-0.170 C/decade (p=0.000), Theil-Sen=0.744 C/decade [95%CI 0.386,1.093], Kendall tau=0.46 p=0.000
+hf005 control JJA: 1992-2023, n=28 yrs, mean=17.72 C, OLS slope=0.517+/-0.194 C/decade (p=0.013), Theil-Sen=0.428 C/decade [95%CI 0.082,0.818], Kendall tau=0.34 p=0.011
+hf005 control SON: 1991-2023, n=26 yrs, mean=12.16 C, OLS slope=1.140+/-0.169 C/decade (p=0.000), Theil-Sen=1.062 C/decade [95%CI 0.677,1.484], Kendall tau=0.52 p=0.000
+Fisher years: [2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+Fisher s10t 10cm annual: 2002-2025, n=24 yrs, mean=11.06 C, OLS slope=0.410+/-0.096 C/decade (p=0.000), Theil-Sen=0.456 C/decade [95%CI 0.234,0.693], Kendall tau=0.51 p=0.000
+Fisher air temp annual: 2002-2025, n=24 yrs, mean=8.37 C, OLS slope=0.407+/-0.170 C/decade (p=0.025), Theil-Sen=0.417 C/decade [95%CI 0.041,0.830], Kendall tau=0.33 p=0.026
+Fisher s10t DJF: 2002-2025, n=24 yrs, mean=1.76 C, OLS slope=0.258+/-0.156 C/decade (p=0.112), Theil-Sen=0.255 C/decade [95%CI -0.136,0.686], Kendall tau=0.21 p=0.159
+Fisher s10t MAM: 2002-2025, n=24 yrs, mean=8.06 C, OLS slope=0.588+/-0.293 C/decade (p=0.057), Theil-Sen=0.704 C/decade [95%CI 0.053,1.349], Kendall tau=0.30 p=0.039
+Fisher s10t JJA: 2001-2025, n=25 yrs, mean=21.16 C, OLS slope=0.256+/-0.169 C/decade (p=0.144), Theil-Sen=0.327 C/decade [95%CI -0.134,0.626], Kendall tau=0.19 p=0.185
+Fisher s10t SON: 2001-2025, n=25 yrs, mean=13.29 C, OLS slope=0.415+/-0.116 C/decade (p=0.002), Theil-Sen=0.411 C/decade [95%CI 0.157,0.619], Kendall tau=0.47 p=0.001
+overlap years [2007, 2008, 2009, 2011, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
+        ctrl  fisher   air
+ctrl    1.00    0.14  0.38
+fisher  0.14    1.00  0.84
+air     0.38    0.84  1.00
+Fisher air 2002-2023: 2002-2023, n=22 yrs, mean=8.35 C, OLS slope=0.468+/-0.194 C/decade (p=0.026), Theil-Sen=0.510 C/decade [95%CI 0.039,0.923], Kendall tau=0.33 p=0.031
+hf005 control 2002-2023: 2007-2023, n=15 yrs, mean=10.63 C, OLS slope=0.362+/-0.424 C/decade (p=0.409), Theil-Sen=0.329 C/decade [95%CI -0.921,1.075], Kendall tau=0.07 p=0.770

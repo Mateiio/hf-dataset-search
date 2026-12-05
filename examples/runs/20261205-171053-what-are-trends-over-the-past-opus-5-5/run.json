@@ -1,0 +1,117 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261205-171053-what-are-trends-over-the-past-opus-5-5",
+  "asked": "2026-12-05 17:10",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "keywords only (meaning search needs Ollama running with bge-m3)",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-170202",
+  "repeat": 4,
+  "stop": "answered",
+  "can_answer": "yes",
+  "answer": "Harvard Forest soils have warmed over roughly the past 30 years. The longest record, 5 cm soil temperature in the six unheated control plots of the Prospect Hill Soil Warming Experiment (1992 to 2023), warmed by 0.93 \u00b1 0.14 \u00b0C per decade (p < 0.001, 28 years). Removing the suspect 2011 to 2016 period (explained below) lowers this to 0.75 \u00b1 0.10 \u00b0C per decade (p < 0.001), and the five-plot control average rose from 8.49 \u00b0C (1992 to 2001) to 10.1 \u00b0C (2017 to 2023). Warming showed up in every season but was largest in winter (1.23 \u00b0C per decade) and autumn (1.14 \u00b0C per decade) and smallest in summer (0.51 \u00b0C per decade, p = 0.016). The Fisher Met Station probe at 10 cm, in an open field, warmed more slowly: 0.41 \u00b1 0.10 \u00b0C per decade from 2002 to 2025 (p < 0.001), about the same as local air temperature (0.43 \u00b0C per decade, 1992 to 2023, from the long-term climate record). Each trend is a straight-line fit to annual mean departures from the long-term monthly average, using only years with at least 10 good months, and Mann-Kendall tests agree.",
+  "datasets": [
+    "hf005",
+    "hf001",
+    "hf300"
+  ],
+  "figures": [
+    "soil_temp_trends.png"
+  ],
+  "caveats": [
+    "The control-plot temperatures were not meant as a climate record. Some dates in the file are wrong (day and month swapped, and repeated dates), so I rebuilt dates from the year and day-of-year columns.",
+    "From 2011 to 2016 the control and disturbance-control plots ran 1 to 3 \u00b0C warmer than the Fisher station, while Fisher showed no such jump. This looks like a sensor problem or heat spreading from the heated plots, so the trend is given with and without those years. One control plot (plot 18) also seems to read high after 2017.",
+    "Neither record comes with a sensor-drift correction, so part of the faster forest-soil warming could come from the instruments.",
+    "There are only two sites: one forest stand at 5 cm and one open field at 10 cm, which differ in depth, cover and length of record. Shaler station soil data from before 2001 are not in the archive tables I used.",
+    "I found no soil temperature data deeper than 10 cm, and the records cover 1992 to 2025 (about 32 years)."
+  ],
+  "tables": [
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262
+    },
+    {
+      "dataset": "hf001",
+      "file": "hf001-04-monthly-m.csv",
+      "bytes": 27762
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 1.86
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 1.02
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 0.95
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 2.36
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 1.22
+    },
+    {
+      "file": "step-06.py",
+      "ok": true,
+      "seconds": 1.28
+    }
+  ],
+  "tool_calls": 15,
+  "reminders": 0,
+  "model_turns": 11,
+  "seconds": 88.5,
+  "tokens": {
+    "input": 24,
+    "output": 8708,
+    "cache_write": 34156,
+    "cache_read": 191420
+  },
+  "est_cost_usd": 0.3833,
+  "numbers_found": [
+    "30",
+    "5",
+    "1992",
+    "2023",
+    "0.93",
+    "0.14",
+    "28",
+    "2011",
+    "2016",
+    "0.75",
+    "0.10",
+    "8.49",
+    "1992",
+    "2001",
+    "10.1",
+    "2017",
+    "2023",
+    "1.23",
+    "1.14",
+    "0.51",
+    "0.016",
+    "10",
+    "0.41",
+    "0.10",
+    "2002",
+    "2025",
+    "0.43",
+    "1992",
+    "2023",
+    "10"
+  ],
+  "numbers_not_found": []
+}

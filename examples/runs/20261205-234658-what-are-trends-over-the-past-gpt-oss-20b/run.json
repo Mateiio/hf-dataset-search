@@ -1,0 +1,94 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261205-234658-what-are-trends-over-the-past-gpt-oss-20b",
+  "asked": "2026-12-05 23:46",
+  "model": "ollama:gpt-oss:20b",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-234658",
+  "repeat": 1,
+  "stop": "the model stopped without calling final_answer",
+  "can_answer": "",
+  "answer": "",
+  "datasets": [],
+  "figures": [],
+  "caveats": [],
+  "tables": [
+    {
+      "dataset": "hf004",
+      "file": "hf004-01-final.csv",
+      "bytes": 69028915
+    },
+    {
+      "dataset": "hf108",
+      "file": "hf108-01-air-soil-temp-2004-2011.csv",
+      "bytes": 28410155
+    },
+    {
+      "dataset": "hf006",
+      "file": "hf006-01-soil-respiration.csv",
+      "bytes": 291202
+    },
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 3.48
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 0.91
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 0.86
+    },
+    {
+      "file": "step-04.py",
+      "ok": false,
+      "seconds": 1.47
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 1.31
+    },
+    {
+      "file": "step-06.py",
+      "ok": true,
+      "seconds": 0.87
+    },
+    {
+      "file": "step-07.py",
+      "ok": true,
+      "seconds": 1.38
+    },
+    {
+      "file": "step-08.py",
+      "ok": true,
+      "seconds": 1.41
+    }
+  ],
+  "tool_calls": 21,
+  "reminders": 1,
+  "model_turns": 23,
+  "seconds": 203.7,
+  "tokens": {
+    "input": 476671,
+    "output": 15428,
+    "cache_write": 0,
+    "cache_read": 0
+  },
+  "est_cost_usd": 0.0,
+  "numbers_found": [],
+  "numbers_not_found": []
+}

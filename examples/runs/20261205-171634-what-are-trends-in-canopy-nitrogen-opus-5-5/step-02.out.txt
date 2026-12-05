@@ -1,0 +1,51 @@
+n samples per row summary: {'count': 241.0, 'mean': 5.4, 'std': 3.8, 'min': 1.0, '25%': 4.0, '50%': 4.0, '75%': 5.0, 'max': 30.0}
+   treat    sp    y0    y1  nyrs  slope_per_decade     se       p   tau   tau_p
+0     HC  ACRU  1988  2011    17            -0.028  0.027  0.3064 -0.21  0.2469
+1     HC  BELE  1988  2007    13             0.120  0.095  0.2327  0.20  0.3574
+2     HC  QUVE  1988  2011    20             0.095  0.047  0.0603  0.32  0.0511
+3     HH  ACRU  1988  2009    14             0.140  0.094  0.1626  0.48  0.0178
+4     HH  BELE  1988  1997    10             0.565  0.267  0.0674  0.38  0.1557
+5     HH  QUVE  1988  2010    17             0.270  0.087  0.0072  0.61  0.0006
+6     HL  ACRU  1988  2009    15             0.073  0.047  0.1439  0.50  0.0100
+7     HL  BELE  1988  1998    11             0.472  0.150  0.0118  0.55  0.0191
+8     HL  QUVE  1988  2010    17             0.208  0.061  0.0038  0.55  0.0020
+9    HNS  ACRU  1988  2002    13             0.077  0.068  0.2808  0.21  0.3272
+10   HNS  BELE  1988  1998    11             0.316  0.153  0.0685  0.38  0.1210
+11   HNS  QUVE  1988  2010    16             0.147  0.075  0.0714  0.31  0.0954
+12    PC  PIRE  1988  2010    19             0.027  0.036  0.4646  0.13  0.4467
+13    PH  PIRE  1988  2010    16            -0.071  0.114  0.5429  0.12  0.5277
+14    PL  PIRE  1988  2009    16             0.193  0.040  0.0002  0.68  0.0001
+15   PNS  PIRE  1988  2010    16             0.084  0.050  0.1151  0.34  0.0646
+
+Control trends 1990 onward:
+HC ACRU 15 -0.04 0.031 0.219
+HC BELE 11 0.037 0.052 0.494
+HC QUVE 18 0.055 0.052 0.31
+PC PIRE 17 0.02 0.043 0.64
+period         1988  1989-1998  1999-2011
+species treat                            
+ACRU    HC     1.63       1.70       1.70
+        HH     1.64       2.12       2.18
+        HL     1.60       1.82       1.87
+        HNS    1.75       1.93       1.88
+BELE    HC     1.69       2.33       2.35
+        HH     2.08       2.84        NaN
+        HL     1.93       2.56        NaN
+        HNS    1.98       2.49        NaN
+PIRE    PC     1.01       1.12       1.12
+        PH     1.21       1.76       1.54
+        PL     1.19       1.41       1.61
+        PNS    1.15       1.40       1.44
+QUVE    HC     1.94       2.23       2.34
+        HH     1.95       2.68       2.94
+        HL     2.00       2.37       2.59
+        HNS    1.82       2.34       2.45
+QUVE HH-HC: mean diff 0.46 %N, years 17, slope 0.135/decade p=0.048
+QUVE HL-HC: mean diff 0.16 %N, years 17, slope 0.073/decade p=0.049
+QUVE HNS-HC: mean diff 0.09 %N, years 16, slope 0.012/decade p=0.777
+PIRE PH-PC: mean diff 0.56 %N, years 16, slope -0.088/decade p=0.450
+PIRE PL-PC: mean diff 0.36 %N, years 16, slope 0.192/decade p=0.000
+PIRE PNS-PC: mean diff 0.30 %N, years 16, slope 0.068/decade p=0.220
+ACRU HH-HC: mean diff 0.39 %N, years 14, slope 0.145/decade p=0.124
+ACRU HL-HC: mean diff 0.10 %N, years 14, slope 0.065/decade p=0.166
+ACRU HNS-HC: mean diff 0.19 %N, years 13, slope 0.011/decade p=0.905

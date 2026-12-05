@@ -1,0 +1,141 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261205-235236-what-are-trends-over-the-past-gpt-oss-20b",
+  "asked": "2026-12-05 23:52",
+  "model": "ollama:gpt-oss:20b",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-234658",
+  "repeat": 2,
+  "stop": "the model stopped without calling final_answer",
+  "can_answer": "",
+  "answer": "{\"answer\":\"Across 30\u202fyears (1994\u20112023), the annual mean 5\u2011cm soil temperature in Harvard Forest control plots increased at 0.096\u202f\u00b0C per year (\u22480.96\u202f\u00b0C per decade); the linear trend was statistically significant (slope\u202f=\u202f0.09595\u202f\u00b0C\u202f/\u202fyr, p\u202f=\u202f6.69\u202f\u00d7\u202f10\u207b\u2074, R\u00b2\u202f=\u202f0.34). The result is based on 30 yearly observations from the Prospect Hill Soil Warming Experiment (hf005).\\n\",\"can_answer\":\"yes\",\"caveats\":[\"Data come from a single experiment site (Prospect Hill tract) and only control plots; other plots or the whole forest may differ.\",\"The Date column has many mismatches with the Year column; analysis used the Year field.\\n\",\"The trend is linear and ignores potential seasonal or non\u2011linear patterns.\\n\",\"A few years (e.g., 2015, 2016) show unusually high values that can influence the slope.\\n\",\"Records for 1991\u20111993 are incomplete (starting July) and were excluded from the 30\u2011year estimate.\"],\"datasets\":[\"hf005\"],\"figures\":[\"fig1.png\"]}",
+  "datasets": [],
+  "figures": [],
+  "caveats": [],
+  "tables": [
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": false,
+      "seconds": 1.72
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 0.07
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 2.06
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 1.71
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 1.67
+    },
+    {
+      "file": "step-06.py",
+      "ok": true,
+      "seconds": 1.47
+    },
+    {
+      "file": "step-07.py",
+      "ok": true,
+      "seconds": 0.78
+    },
+    {
+      "file": "step-08.py",
+      "ok": true,
+      "seconds": 1.4
+    },
+    {
+      "file": "step-09.py",
+      "ok": true,
+      "seconds": 0.73
+    },
+    {
+      "file": "step-10.py",
+      "ok": true,
+      "seconds": 0.63
+    },
+    {
+      "file": "step-11.py",
+      "ok": true,
+      "seconds": 0.7
+    },
+    {
+      "file": "step-12.py",
+      "ok": true,
+      "seconds": 0.66
+    },
+    {
+      "file": "step-13.py",
+      "ok": true,
+      "seconds": 0.66
+    },
+    {
+      "file": "step-14.py",
+      "ok": true,
+      "seconds": 0.65
+    },
+    {
+      "file": "step-15.py",
+      "ok": true,
+      "seconds": 0.69
+    },
+    {
+      "file": "step-16.py",
+      "ok": true,
+      "seconds": 0.63
+    },
+    {
+      "file": "step-17.py",
+      "ok": true,
+      "seconds": 0.71
+    }
+  ],
+  "tool_calls": 22,
+  "reminders": 1,
+  "model_turns": 24,
+  "seconds": 153.4,
+  "tokens": {
+    "input": 387776,
+    "output": 14411,
+    "cache_write": 0,
+    "cache_read": 0
+  },
+  "est_cost_usd": 0.0,
+  "numbers_found": [
+    "30",
+    "1994",
+    "2023",
+    "5",
+    "0.096",
+    "0.96",
+    "0.09595",
+    "6.69",
+    "10",
+    "0.34",
+    "30",
+    "2015",
+    "2016",
+    "1991",
+    "1993",
+    "30"
+  ],
+  "numbers_not_found": []
+}

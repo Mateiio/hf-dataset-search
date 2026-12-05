@@ -1,0 +1,46 @@
+Control annual means:
+ Y
+1992     8.14
+1993     8.65
+1995     8.91
+1996     8.61
+1997     7.82
+1998     9.41
+2006    10.58
+2007     9.28
+2008     9.86
+2009     9.73
+2011    11.42
+2013    11.17
+2014    10.84
+2015    11.96
+2016    12.08
+2017    10.59
+2018    10.45
+2019     9.70
+2020    10.65
+2021    10.78
+2022    10.35
+2023    10.66
+missing years control: [1994, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2010, 2012]
+Control 6 plots 5cm 1992-2023: n=22 OLS slope=0.879 C/decade, SE=0.165, p=0.0000; Sen=0.803 C/dec (95% 0.451 to 1.192); MK tau=0.46 p=0.0021
+Control+DistCtrl 12 plots 1992-2023: n=22 OLS slope=0.854 C/decade, SE=0.173, p=0.0001; Sen=0.804 C/dec (95% 0.465 to 1.128); MK tau=0.52 p=0.0004
+Control 6 plots 5cm 1994-2023: n=20 OLS slope=0.833 C/decade, SE=0.205, p=0.0007; Sen=0.703 C/dec (95% 0.133 to 1.174); MK tau=0.38 p=0.0198
+Control+DistCtrl 12 plots 1994-2023: n=20 OLS slope=0.816 C/decade, SE=0.216, p=0.0014; Sen=0.730 C/dec (95% 0.275 to 1.165); MK tau=0.45 p=0.0047
+Per-plot Sen slopes 1992-2023 (C/dec):
+plot2c 18 0.851
+plot4c 22 0.438
+plot7c 20 0.291
+plot11c 20 0.776
+plot14c 21 0.687
+plot18c 20 1.815
+plot3d 17 1.211
+plot5d 21 0.956
+plot9d 19 0.68
+plot10d 20 0.602
+plot13d 18 0.87
+plot17d 22 0.588
+Control DJF 1992-2023: n=28 OLS slope=1.226 C/decade, SE=0.180, p=0.0000; Sen=1.152 C/dec (95% 0.829 to 1.524); MK tau=0.57 p=0.0000
+Control MAM 1992-2023: n=28 OLS slope=0.819 C/decade, SE=0.170, p=0.0001; Sen=0.744 C/dec (95% 0.386 to 1.093); MK tau=0.46 p=0.0005
+Control JJA 1992-2023: n=29 OLS slope=0.507 C/decade, SE=0.196, p=0.0156; Sen=0.418 C/dec (95% 0.065 to 0.818); MK tau=0.33 p=0.0131
+Control SON 1992-2023: n=25 OLS slope=1.199 C/decade, SE=0.179, p=0.0000; Sen=1.106 C/dec (95% 0.747 to 1.605); MK tau=0.52 p=0.0002

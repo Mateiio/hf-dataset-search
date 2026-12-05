@@ -1,0 +1,38 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261205-235757-what-are-trends-over-the-past-gpt-oss-20b",
+  "asked": "2026-12-05 23:57",
+  "model": "ollama:gpt-oss:20b",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "034e573",
+  "batch_id": "batch-20261205-234658",
+  "repeat": 3,
+  "stop": "Ollama error: HTTP 500 {\"error\":\"error parsing tool call: raw='{\\\"code\\\":\\\"import pandas as pd\\\\nimport numpy as np\\\\nimport matplotlib.pyplot as plt\\\\nfrom scipy import stats\\\\nimport os\\\\n\\\\n# load data\\\\nfile = os.path.join(\\\\\\\"DATA\\\\\\\", \\\\\\\"hf005\\\\\\\", \\\\\\\"hf005-04-soil-temp.csv\\\\\\\")\\\\nprint(\\\\\\\"Loading\\\\\\\", file)\\\\n\\\\",
+  "can_answer": "",
+  "answer": "",
+  "datasets": [],
+  "figures": [],
+  "caveats": [],
+  "tables": [
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262
+    }
+  ],
+  "scripts": [],
+  "tool_calls": 4,
+  "reminders": 0,
+  "model_turns": 4,
+  "seconds": 34.2,
+  "tokens": {
+    "input": 17579,
+    "output": 2584,
+    "cache_write": 0,
+    "cache_read": 0
+  },
+  "est_cost_usd": 0.0,
+  "numbers_found": [],
+  "numbers_not_found": []
+}

@@ -1,0 +1,78 @@
+== hf005 Prospect Hill CONTROL plots, 5 cm, mean of 6 plots ==
+years kept: [1992, 1993, 1994, 1995, 1996, 1997, 1998, 2000, 2001, 2002, 2003, 2006, 2007, 2008, 2009, 2010, 2011, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023]
+climatology mean annual (C): 9.82
+hf005 control annual: n=28 years 1992-2023; OLS slope=0.925 C/decade (SE 0.145, 95%CI 0.628 to 1.223, p=0.0000); Theil-Sen=0.865 C/decade; Kendall p=0.0000
+hf005 control 1992-2023: n=28 years 1992-2023; OLS slope=0.925 C/decade (SE 0.145, 95%CI 0.628 to 1.223, p=0.0000); Theil-Sen=0.865 C/decade; Kendall p=0.0000
+hf005 control DJF(winter, by Jan year): n=28 years 1992-2023; OLS slope=1.226 C/decade (SE 0.180, 95%CI 0.855 to 1.597, p=0.0000); Theil-Sen=1.152 C/decade; Kendall p=0.0000
+hf005 control MAM: n=28 years 1992-2023; OLS slope=0.819 C/decade (SE 0.170, 95%CI 0.468 to 1.169, p=0.0001); Theil-Sen=0.744 C/decade; Kendall p=0.0005
+hf005 control JJA: n=29 years 1992-2023; OLS slope=0.507 C/decade (SE 0.196, 95%CI 0.104 to 0.910, p=0.0156); Theil-Sen=0.418 C/decade; Kendall p=0.0131
+hf005 control SON: n=26 years 1991-2023; OLS slope=1.144 C/decade (SE 0.167, 95%CI 0.798 to 1.489, p=0.0000); Theil-Sen=1.062 C/decade; Kendall p=0.0001
+-- per-plot annual trends --
+plot2c: n=25 years 1992-2023; OLS slope=1.056 C/decade (SE 0.254, 95%CI 0.532 to 1.581, p=0.0004); Theil-Sen=0.853 C/decade; Kendall p=0.0001
+plot4c: n=27 years 1992-2023; OLS slope=0.552 C/decade (SE 0.195, 95%CI 0.151 to 0.953, p=0.0090); Theil-Sen=0.549 C/decade; Kendall p=0.0164
+plot7c: n=27 years 1992-2023; OLS slope=0.418 C/decade (SE 0.157, 95%CI 0.094 to 0.743, p=0.0135); Theil-Sen=0.414 C/decade; Kendall p=0.0039
+plot11c: n=28 years 1992-2023; OLS slope=0.726 C/decade (SE 0.131, 95%CI 0.457 to 0.995, p=0.0000); Theil-Sen=0.790 C/decade; Kendall p=0.0000
+plot14c: n=28 years 1992-2023; OLS slope=1.099 C/decade (SE 0.248, 95%CI 0.591 to 1.608, p=0.0001); Theil-Sen=0.913 C/decade; Kendall p=0.0001
+plot18c: n=27 years 1992-2023; OLS slope=1.788 C/decade (SE 0.193, 95%CI 1.391 to 2.185, p=0.0000); Theil-Sen=1.773 C/decade; Kendall p=0.0000
+hf005 disturbance-control mean: n=28 years 1992-2023; OLS slope=0.803 C/decade (SE 0.154, 95%CI 0.487 to 1.119, p=0.0000); Theil-Sen=0.744 C/decade; Kendall p=0.0000
+== hf001 Fisher met station, 10 cm, open field ==
+years: [2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]  clim annual mean 11.07
+hf001 s10t annual: n=24 years 2002-2025; OLS slope=0.413 C/decade (SE 0.096, 95%CI 0.214 to 0.611, p=0.0003); Theil-Sen=0.453 C/decade; Kendall p=0.0003
+hf300 available: True
+overlap years 19 r= 0.38
+      anom  nm    abs
+y                    
+1992 -1.69  12   8.14
+1993 -1.17  12   8.65
+1994 -0.61  10   9.21
+1995 -0.92  12   8.91
+1996 -1.21  12   8.61
+1997 -2.00  12   7.82
+1998 -0.41  12   9.41
+2000 -1.36  11   8.47
+2001 -1.17  11   8.65
+2002 -1.25  11   8.57
+2003 -1.09  10   8.73
+2006  0.76  12  10.58
+2007 -0.54  12   9.28
+2008  0.04  12   9.86
+2009 -0.09  12   9.73
+2010  0.21  11  10.03
+2011  1.59  12  11.42
+2013  1.35  12  11.17
+2014  1.02  12  10.84
+2015  2.14  12  11.96
+2016  2.26  12  12.08
+2017  0.76  12  10.59
+2018  0.63  12  10.45
+2019 -0.13  12   9.70
+2020  0.83  12  10.65
+2021  0.96  12  10.78
+2022  0.52  12  10.35
+2023  0.83  12  10.66
+      anom  nm
+y             
+2002 -0.40  12
+2003 -0.81  12
+2004 -0.44  12
+2005 -0.30  12
+2006 -0.15  12
+2007 -0.38  12
+2008 -0.24  12
+2009  0.11  12
+2010  0.29  12
+2011  0.23  12
+2012  0.41  12
+2013 -0.22  12
+2014 -0.60  12
+2015 -0.30  12
+2016  0.07  12
+2017 -0.02  12
+2018 -0.09  12
+2019 -0.43  12
+2020  0.40  12
+2021  0.44  12
+2022  0.50  12
+2023  0.65  12
+2024  0.92  12
+2025  0.23  12

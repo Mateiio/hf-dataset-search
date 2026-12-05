@@ -1,0 +1,23 @@
+status      A     AU    DC   DN    DS
+year                                 
+2021    12845   9001  3119  273  5569
+2022    10251  11135  3471  214  5737
+2023     9412  11433  3928  210  5825
+2024     8991  11335  4476  206  5800
+CP      1.0   2.0    3.0   4.0  5.0
+year                               
+2021  11130  5512   8781  3051  327
+2022   8953  5246  11710  1178   45
+2023   9728  4998  10510  1200  242
+2024   8711  4498  11521  1231  165
+['tree.id', 'stem.id', 'tag', 'stem.tag', 'sp', 'quadrat', 'gx', 'gy', 'dbh.id', 'census.id', 'dbh', 'pom', 'hom', 'exact.date', 'df.status', 'codes', 'count.pom', 'jd', 'status', 'agb']
+
+--- errors ---
+Traceback (most recent call last):
+  File "C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-170631-where-at-harvard-forest-are-there-opus-5-5\step-01.py", line 16, in <module>
+    print(s14.columns.tolist()); print(s14.df.status.value_counts() if 'df.status' in s14 else s14.status.value_counts())
+                                       ^^^^^^
+  File "C:\Users\Matei\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\pandas\core\generic.py", line 6206, in __getattr__
+    return object.__getattribute__(self, name)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AttributeError: 'DataFrame' object has no attribute 'df'

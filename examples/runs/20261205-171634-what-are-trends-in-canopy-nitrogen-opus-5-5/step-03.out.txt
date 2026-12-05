@@ -1,0 +1,4 @@
+Pine high-N peak: 1996 2.197
+PH 1996-2010 slope per decade -0.633 se 0.066 p 0.0001 n 8
+PH 1988-1996 slope per decade 1.024 p 0.0001 n 9
+PH 2010 value [1.13]

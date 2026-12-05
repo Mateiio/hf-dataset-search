@@ -57,3 +57,17 @@ def code_version() -> str:
     except (OSError, subprocess.SubprocessError):
         return ""
     return head + ("+changes" if head and dirty else "")
+
+
+def environment() -> dict:
+    """Python, the operating system and the versions of the packages the agent and its
+    scripts use, so every run records what it ran on."""
+    import platform
+    from importlib import metadata
+    out = {"python": platform.python_version(), "os": platform.platform(terse=True)}
+    for pkg in ("anthropic", "numpy", "pandas", "scipy", "matplotlib", "statsmodels", "scikit-learn"):
+        try:
+            out[pkg] = metadata.version(pkg)
+        except metadata.PackageNotFoundError:
+            out[pkg] = None
+    return out

@@ -44,3 +44,15 @@ python -m answer --rerun examples/plotkin-q1-soil-temperature
 ```
 
 The tables are downloaded again from the Harvard Forest archive on the first rerun.
+
+## Repeat runs, 5 December 2026
+
+[runs/](runs/) holds a batch of 15 runs, each question 5 times, made with `python -m answer --batch examples/plotkin-questions.txt --repeat 5` on the same laptop, starting at 5:02 PM ET (batch `batch-20261205-170202`, code version 034e573, claude-opus-5-5). Ollama was not running, so search was keywords only, unlike the December 3 runs above. Every run is kept; none was re-run or left out. Tables that the agent's scripts saved for themselves (`.csv` inside a run folder) are left out to keep the repository small; the scripts recreate them. The batch's summary CSV is next to the folders.
+
+`python -m answer.results examples` turns every run here into one results page with a scorecard (`reports/results.html`). [notebooks/00-start-here.ipynb](../notebooks/00-start-here.ipynb) shows the same. [ai-judge-grades.json](ai-judge-grades.json) holds the two AI judges' grades of datasets for each question, which the "used the core dataset" measurement uses.
+
+The same folder also holds a second batch, `batch-20261205-234658`: each question 3 times with the free local model `ollama:gpt-oss:20b`, starting at 11:46 PM ET, with hybrid search because Ollama was running. Of its 9 runs, 2 handed in an answer; the others hit the 25-turn step limit (4), stopped without handing in (2) or ended on an Ollama error (1). Each run's `run.json` says how it ended.
+
+## Adding a test question
+
+Add it to [test-questions.json](test-questions.json) with a short label and where it came from, run `python -m answer --batch examples/test-questions.json --repeat 5`, and copy the new run folders from `runs/` into [runs/](runs/) here. Notebook 0 and `python -m answer.results examples` pick it up. Its "used the core dataset" column shows "not graded" until the question has dataset grades in [ai-judge-grades.json](ai-judge-grades.json).

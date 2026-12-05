@@ -1,0 +1,17 @@
+# Exact versions the saved runs were re-checked with on 2026-12-06 (Python 3.13):
+# every saved analysis script re-ran with these and printed the same results.
+#   pip install -r requirements-lock.txt
+# requirements.txt keeps the looser minimum versions for everyday use.
+anthropic==2.17.0
+matplotlib==3.11.2
+numpy==2.5.3
+pandas==3.0.5
+pypdf==6.17.0
+scikit-learn==1.9.1
+scipy==1.18.1
+statsmodels==0.15.0
+# to run the notebooks and the tests
+ipykernel==7.4.0
+nbconvert==7.17.2
+nbformat==5.11.1
+pytest==9.1.1
