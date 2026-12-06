@@ -10,10 +10,16 @@
     python -m answer --model ollama:gpt-oss:20b "..."               a free local model
     python -m answer --model claude-opus-5-5,ollama:gpt-oss:20b "..."   both, in turn
 
+    python -m answer --route claude "..."    through the model gateway: opus, falling
+                                             back to sonnet, then haiku (answer/gateway.py)
+    python -m answer --route cheap-first --batch examples/test-questions.json
+                                             cascade: haiku first, escalate if no answer
+
     python -m answer.web                     the same agent on a page in your browser
 
 Claude models need an Anthropic API key in ANTHROPIC_API_KEY (or an
-`ant auth login` profile). Models named ollama:<name> run on this computer
+`ant auth login` profile). A .env file at the repo root (ignored by git) is read
+first: put ANTHROPIC_API_KEY=... there, never in a tracked file. Models named ollama:<name> run on this computer
 through Ollama and need no key. Searching by meaning also needs Ollama running
 with bge-m3, as for the search engine; without it, search falls back to
 keywords.
@@ -118,8 +124,16 @@ def batch(questions: list[str], args) -> Path:
     from answer.agent import ask
     from answer.report import summary
     from answer.tools import Search
-    models = _models(args.model)
-    clients = _prepare(models)
+    route = None
+    if args.route:
+        from answer import gateway
+        route = gateway.parse(args.route)
+        clients = gateway.prepare(route)
+        print(gateway.describe(route), flush=True)
+        models = [route.name]
+    else:
+        models = _models(args.model)
+        clients = _prepare(models)
     search = Search()
     repeats = max(1, args.repeat)
     batch_id = f"batch-{time.strftime('%Y%m%d-%H%M%S')}"
@@ -136,10 +150,14 @@ def batch(questions: list[str], args) -> Path:
                     print(f"\n[{n}/{total}] {q}"
                           + (f"  ({m})" if len(models) > 1 else "")
                           + (f"  repeat {r} of {repeats}" if repeats > 1 else ""), flush=True)
-                    run = ask(q, model=m, effort=args.effort, max_steps=args.max_steps,
+                    kw = dict(effort=args.effort, max_steps=args.max_steps,
                               confirm=args.confirm, quiet=args.quiet,
-                              runs_dir=Path(args.runs_dir), client=clients[m], search=search,
+                              runs_dir=Path(args.runs_dir), search=search,
                               batch_id=batch_id, repeat=r if repeats > 1 else 0)
+                    if route is not None:
+                        run, _ = gateway.ask(q, route, clients, **kw)
+                    else:
+                        run = ask(q, model=m, client=clients[m], **kw)
                     _show(run)
                     w.writerow(_batch_row(summary(run)))
                     f.flush()
@@ -223,6 +241,11 @@ def main(argv=None) -> int:
                     help="a Claude model id, or ollama:<name> for a free model on this "
                          "computer; several, separated by commas, ask each in turn "
                          f"(default {config.MODEL})")
+    ap.add_argument("--route", default="",
+                    help="send questions through the model gateway instead of --model: "
+                         "a route name (claude, cheap-first, free-first) or models joined "
+                         "by '>', e.g. claude-opus-5-5>claude-sonnet-5-5; prefix cascade: to "
+                         "also move on when a model gives no answer (answer/gateway.py)")
     ap.add_argument("--effort", default=config.EFFORT,
                     choices=["low", "medium", "high", "xhigh", "max"],
                     help="how hard the model thinks; for gpt-oss, low, medium or high "
@@ -237,6 +260,8 @@ def main(argv=None) -> int:
                     help="ask each question this many times (with --batch, or one "
                          "question); the runs share a batch_id and number their repeats")
     args = ap.parse_args(argv)
+    from answer import gateway
+    gateway.load_env()
     if not _models(args.model):
         ap.error("--model needs at least one model name")
 
@@ -251,6 +276,17 @@ def main(argv=None) -> int:
     if not args.question:
         ap.print_help()
         return 2
+    if args.route:
+        route = gateway.parse(args.route)
+        clients = gateway.prepare(route)
+        print(gateway.describe(route), flush=True)
+        run, attempts = gateway.ask(args.question, route, clients, effort=args.effort,
+                                    max_steps=args.max_steps, confirm=args.confirm,
+                                    quiet=args.quiet, runs_dir=Path(args.runs_dir))
+        _show(run)
+        print("Gateway attempts: " + "; ".join(
+            f"{a['model']} -> {a['outcome']}" for a in attempts))
+        return 0 if run.stop == config.ANSWERED else 1
     from answer.agent import ask
     models = _models(args.model)
     clients = _prepare(models)
