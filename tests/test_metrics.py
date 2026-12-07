@@ -203,3 +203,17 @@ def test_time_coverage_counts_years_in_the_asked_span(tmp_path, monkeypatch):
     c = metrics.time_coverage(r, key)
     assert (c["asked"], c["asked_years"], c["available"], c["analyzed"]) == ((2017, 2026), 10, 8, 7)
     assert c["available_not_analyzed"] == [2017]
+
+
+def test_one_quality_page_per_question(tmp_path):
+    from answer import quality
+    pages = quality.build([ROOT / "examples"], tmp_path)
+    assert [p.name for p in pages] == ["soil-temperature-trends.md", "canopy-nitrogen-trends.md",
+                                       "recent-canopy-openings.md"]
+    soil = pages[0].read_text(encoding="utf-8")
+    for section in ["## 1. Summary", "## 2. Main result of each run", "## 3. Datasets", "## 4. Years",
+                    "## 5. Data problems", "## 6. What each measure means"]:
+        assert section in soil
+    assert "Date column gives another year than the Year column" in soil
+    assert "/answer.md)" in soil                                  # each run links to its answer
+    assert "| **no** | hf008-01-foliage.csv has 8 treat groups" in pages[1].read_text(encoding="utf-8")
