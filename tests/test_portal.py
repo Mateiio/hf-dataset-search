@@ -66,3 +66,33 @@ class BySourceTests(unittest.TestCase):
         self.assertEqual(portal.by_source(rows, ["edi_portal", "bm25"]),
                          [("hand-written paraphrase", 1, [0, 1]),
                           ("findings section 4", 1, [1, 0])])
+
+
+class AuthorGroupTests(unittest.TestCase):
+    def test_ai_written_questions_are_never_mixed_with_peoples(self):
+        rows = [{"source": "hand-written natural"}, {"source": "citation sentence"},
+                {"source": "ai own words"}, {"source": "ai different words"}]
+        groups = dict(portal.author_groups(rows))
+        self.assertEqual(len(groups["Questions written by people"]), 2)
+        self.assertEqual([len(g) for g in groups.values()], [2, 1, 1])
+
+
+class TestsetTests(unittest.TestCase):
+    def test_overlap_counts_content_words_found_in_the_dataset(self):
+        from types import SimpleNamespace
+        from edisearch.measure import testset
+        rec = SimpleNamespace(title="Stream chemistry", abstract="Weekly nitrate samples.",
+                              keywords=["streams"])
+        self.assertEqual(testset.overlap("stream nitrate", rec), 1.0)
+        self.assertEqual(testset.overlap("the stream and its fish", rec), 0.5)
+        self.assertEqual(testset.overlap("the of and", rec), 0.0)
+
+    def test_every_sampled_dataset_has_both_questions(self):
+        from edisearch.measure import testset
+        wanted = {testset.series(r.id) for r in testset.sample()}
+        have = {q["dataset"]: q for q in testset.load_questions()}
+        self.assertEqual(len(wanted), testset.N)
+        self.assertEqual(set(have), wanted)
+        for q in have.values():
+            self.assertTrue(q["own_words"] and q["different_words"])
+            self.assertIn("AI", q["written_by"])
