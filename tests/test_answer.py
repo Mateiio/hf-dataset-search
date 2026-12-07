@@ -23,7 +23,7 @@ from unittest import mock
 from anthropic.types.beta import BetaMessage
 
 from answer import __main__ as cli
-from answer import agent, fetch, local, report, sandbox, tools
+from answer import agent, compare, fetch, local, report, sandbox, tools
 from answer.__main__ import rerun
 
 ANNUAL = "hf001-02-annual-m.csv"
@@ -644,3 +644,38 @@ class LocalModelTests(CacheCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CompareTests(unittest.TestCase):
+    """--rerun allows four narrow differences in printed output (answer/compare.py)."""
+    NAMES = ["20261205-170631-x", None]
+
+    def check(self, saved, new, same, allowed=()):
+        c = compare.compare(saved, new, self.NAMES)
+        self.assertEqual((c.same, c.allowed), (same, list(allowed)), (saved, new))
+
+    def test_exact_and_each_allowance(self):
+        self.check("slope 0.41", "slope 0.41", True)
+        self.check(r"saved C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-170631-x\fig.png",
+                   r"saved C:\crtUsers\george\repos\hf-dataset-search\runs\_rerun\20261205-170631-x\fig.png",
+                   True, ["folder paths"])
+        self.check(r"'C:\a\hf-dataset-search\data\answer-cache\hf008'",
+                   r"'D:\b\hf-dataset-search-agent\data\answer-cache\hf008'", True, ["folder paths"])
+        self.check("Date:  Sat, 05 Dec 2026   F: 0.07\nTime:  23:59:05   LL: 11.4",
+                   "Date:  Sun, 06 Dec 2026   F: 0.07\nTime:  23:44:03   LL: 11.4", True, ["run date"])
+        self.check("<Axes object at 0x000002287DFB1550> Harvest", "<Axes object at 0x7F00AB> Harvest",
+                   True, ["memory addresses"])
+        self.check("p 0.000669088397613383", "p 0.0006690883976133821", True, ["last digits"])
+
+    def test_real_differences_still_count(self):
+        self.check("slope 0.41", "slope 0.42", False)
+        self.check("p 0.00066908839761", "p 0.00066908839771", False)      # 11th digit
+        self.check(r"C:\x\runs\20261205-170631-x\fig1.png", r"C:\x\runs\20261205-170631-x\fig2.png", False)
+        self.check(r"C:\x\runs\other-run", r"C:\y\runs\other-run", False)  # not this run's folder
+        self.check("Date of survey: Sat, 05 Dec 2026", "Date of survey: Sun, 06 Dec 2026", False)
+        self.check("1988 2011 24", "1988 2011 25", False)
+
+    def test_saved_failure_for_missing_table(self):
+        err = r"FileNotFoundError: [Errno 2] No such file: 'C:\r\data\answer-cache\hf253\t.csv'"
+        self.assertTrue(compare.failed_for_missing_table(err))
+        self.assertFalse(compare.failed_for_missing_table("ZeroDivisionError"))
