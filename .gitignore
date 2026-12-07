@@ -28,3 +28,12 @@ data/answer-cache/
 
 # Answer agent run folders (answer, scripts, figures, transcript), one per question
 runs/
+
+# Generated outputs: rebuild them with the commands in REPRODUCE.md, never commit them.
+reports/reproduction.md
+reports/evaluation.md
+reports/results.html
+reports/for-reader.html
+reports/portal-comparison.md
+data/results.jsonl
+data/portal_compare.json

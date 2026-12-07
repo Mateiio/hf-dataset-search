@@ -63,7 +63,7 @@ The word-only modes (`lexical`, `bm25`) work offline. `semantic` and the hybrid 
 | [reproduction.md](reports/reproduction.md) | The 17 original queries over the archive corpus, the EDI copy of it, and the full EDI corpus |
 | [evaluation.md](reports/evaluation.md) | Citation-based queries scored by every engine, reported only as far as the current n allows |
 
-`reproduction.md` and `evaluation.md` are written by the code. Rerun the commands under [Rebuilding the data](#rebuilding-the-data) to refresh them.
+`reproduction.md` and `evaluation.md` are generated, not committed: run the commands under [Rebuilding the data](#rebuilding-the-data) to create them (see REPRODUCE.md, tier 3). The search page's evaluation view needs `data/results.jsonl`, which the same commands write.
 
 ## Code layout
 
