@@ -4,11 +4,15 @@
     python -m edisearch.measure.portal             the full comparison -> data/portal_compare.json, reports/portal-comparison.md
     python -m edisearch.measure.portal --report    rewrite the report from the saved data/portal_compare.json
 
-Queries, all written by people (none by an AI):
+Queries written by people:
 - the 8 queries of findings section 4 (data/edi_vs_ours.json)
 - the 17 hand-written Harvard Forest queries (hf_search/benchmark.py, NATURAL and PARAPHRASE)
 - every judged citation sentence (data/queries.jsonl + data/qrels.jsonl)
 The set grows by itself as more citation sentences are judged.
+
+Queries written by an AI, reported as their own kinds, never mixed with the above:
+- 40 random EDI datasets, each asked for in its own words and in different words
+  (data/testset_ai.jsonl; see edisearch.measure.testset)
 
 For each query the rank of the target dataset (any revision; first match of
 several targets) is recorded for EDI's search and for each engine here, down
@@ -80,6 +84,10 @@ def queries() -> list[dict]:
         if line.strip():
             q = json.loads(line)
             add(q["text"], qrels.get(q["query_id"], set()), "citation sentence")
+    from edisearch.measure import testset
+    for q in testset.load_questions():
+        add(q["own_words"], {q["dataset"]}, "ai own words")
+        add(q["different_words"], {q["dataset"]}, "ai different words")
     return list(out.values())
 
 
@@ -166,7 +174,9 @@ def run(methods: list[str]) -> dict:
         print(f"{ranks}  {q['query'][:60]}", flush=True)
     result = {"date": date.today().isoformat(), "packages": len(records),
               "portal_params": PORTAL_PARAMS, "depth": DEPTH, "n_queries": len(rows),
-              "summary": summarize(rows, methods), "rows": rows}
+              "summary": {name: summarize(group, methods)
+                          for name, group in author_groups(rows)},
+              "rows": rows}
     OUT_JSON.write_text(json.dumps(result, indent=1), encoding="utf-8")
     _write_md(result, methods)
     return result
@@ -177,6 +187,8 @@ SOURCE_LABELS = {
     "hand-written paraphrase": "Harvard Forest, in different words",
     "findings section 4": "Other EDI datasets (findings section 4: 4 keyword queries, 2 paper sentences)",
     "citation sentence": "Sentences from papers citing a dataset",
+    "ai own words": "40 random EDI datasets, in their own words (AI-written)",
+    "ai different words": "40 random EDI datasets, in different words (AI-written)",
 }
 
 
@@ -199,26 +211,44 @@ def by_source(rows: list[dict], names: list[str]) -> list[tuple[str, int, list[i
     return out
 
 
+def author_groups(rows: list[dict]) -> list[tuple[str, list[dict]]]:
+    """The headline groups: questions written by people, and each AI-written kind.
+    AI-written questions are never mixed with the others."""
+    people = [r for r in rows if not r["source"].startswith("ai ")]
+    out = [("Questions written by people", people)]
+    for source in ("ai different words", "ai own words"):
+        group = [r for r in rows if r["source"] == source]
+        if group:
+            out.append((SOURCE_LABELS[source], group))
+    return [(name, group) for name, group in out if group]
+
+
 def _write_md(res: dict, methods: list[str]) -> None:
-    s = res["summary"]
+    rows = res["rows"]
     lines = [f"# EDI's search vs the engines here ({res['date']})", "",
              f"Written by `python -m edisearch.measure.portal`. {res['n_queries']} queries, "
              f"each with a known target, over {res['packages']:,} packages; ranks to depth "
              f"{res['depth']}. Raw ranks: `data/portal_compare.json`.", "",
-             "| Search | Top 10 | Recall@5 | MRR | Wins vs EDI | Ties | Losses | Sign test p |",
-             "|---|---:|---:|---:|---:|---:|---:|---:|"]
-    for name in ["edi_portal"] + methods:
-        e = s[name]
-        lines.append(f"| {name} | {e['top10']} | {e['recall@5']} | {e['mrr']} | "
-                     f"{e.get('wins', '')} | {e.get('ties', '')} | {e.get('losses', '')} | "
-                     f"{e.get('sign_test_p', '')} |")
-    lines += ["", "A sign test p below 0.05 would suggest a real difference; with fewer "
-              "than about 30 queries, none of these numbers supports a claim either way.",
+             "Recall@5: share of queries with the target in the top 5. MRR: mean of "
+             "1/rank (0 when not found). Wins, ties, losses: per query, against EDI's rank.", ""]
+    for name, group in author_groups(rows):
+        s = summarize(group, methods)
+        lines += [f"## {name} ({len(group)})", "",
+                  "| Search | Top 10 | Recall@5 | MRR | Wins vs EDI | Ties | Losses | Sign test p |",
+                  "|---|---:|---:|---:|---:|---:|---:|---:|"]
+        for m in ["edi_portal"] + methods:
+            e = s[m]
+            lines.append(f"| {m} | {e['top10']} | {e['recall@5']} | {e['mrr']} | "
+                         f"{e.get('wins', '')} | {e.get('ties', '')} | {e.get('losses', '')} | "
+                         f"{e.get('sign_test_p', '')} |")
+        lines.append("")
+    lines += ["A sign test p below 0.05 would suggest a real difference; with fewer "
+              "than about 30 queries, no number supports a claim either way.",
               "", "## By kind of question", "",
               "Targets found in the top 5, out of the queries of each kind.", "",
               "| Kind of question | Queries | " + " | ".join(["edi_portal"] + methods) + " |",
               "|---|---:|" + "---:|" * (len(methods) + 1)]
-    for source, n, counts in by_source(res["rows"], ["edi_portal"] + methods):
+    for source, n, counts in by_source(rows, ["edi_portal"] + methods):
         lines.append(f"| {SOURCE_LABELS.get(source, source)} | {n} | "
                      + " | ".join(str(c) for c in counts) + " |")
     OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -233,7 +263,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.report:
         res = json.loads(OUT_JSON.read_text(encoding="utf-8"))
-        _write_md(res, [m for m in res["summary"] if m != "edi_portal"])
+        _write_md(res, [m for m in res["rows"][0]["ranks"] if m != "edi_portal"])
         return 0
     if a.check:
         return check()
