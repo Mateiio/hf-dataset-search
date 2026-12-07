@@ -53,3 +53,16 @@ class PortalTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BySourceTests(unittest.TestCase):
+    def test_benchmark_queries_count_by_wording_wherever_they_came_from(self):
+        from hf_search.benchmark import PARAPHRASE
+        para = PARAPHRASE[0][0]
+        rows = [{"query": para, "source": "findings section 4",
+                 "ranks": {"edi_portal": None, "bm25": 3}},
+                {"query": "a lake", "source": "findings section 4",
+                 "ranks": {"edi_portal": 2, "bm25": 9}}]
+        self.assertEqual(portal.by_source(rows, ["edi_portal", "bm25"]),
+                         [("hand-written paraphrase", 1, [0, 1]),
+                          ("findings section 4", 1, [1, 0])])

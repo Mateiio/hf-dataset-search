@@ -2,6 +2,7 @@
 
     python -m edisearch.measure.portal --check     re-ask the 8 saved queries; do the EDI ranks still match?
     python -m edisearch.measure.portal             the full comparison -> data/portal_compare.json, reports/portal-comparison.md
+    python -m edisearch.measure.portal --report    rewrite the report from the saved data/portal_compare.json
 
 Queries, all written by people (none by an AI):
 - the 8 queries of findings section 4 (data/edi_vs_ours.json)
@@ -171,6 +172,33 @@ def run(methods: list[str]) -> dict:
     return result
 
 
+SOURCE_LABELS = {
+    "hand-written natural": "Harvard Forest, in the datasets' own words",
+    "hand-written paraphrase": "Harvard Forest, in different words",
+    "findings section 4": "Other EDI datasets (findings section 4: 4 keyword queries, 2 paper sentences)",
+    "citation sentence": "Sentences from papers citing a dataset",
+}
+
+
+def by_source(rows: list[dict], names: list[str]) -> list[tuple[str, int, list[int]]]:
+    """(kind of query, how many, targets in the top 5 per search), in SOURCE_LABELS order."""
+    from hf_search.benchmark import NATURAL, PARAPHRASE
+    # A query in the Harvard Forest benchmark counts by its wording, wherever it was
+    # first added from: two of the findings-section-4 queries are benchmark paraphrases.
+    family = {t: "hand-written natural" for t, _ in NATURAL}
+    family |= {t: "hand-written paraphrase" for t, _ in PARAPHRASE}
+    kind = {r["query"]: family.get(r["query"], r["source"]) for r in rows}
+    order = list(SOURCE_LABELS) + sorted(set(kind.values()) - set(SOURCE_LABELS))
+    out = []
+    for source in order:
+        group = [r for r in rows if kind[r["query"]] == source]
+        if group:
+            out.append((source, len(group),
+                        [sum(1 for r in group if (r["ranks"].get(n) or DEPTH + 1) <= 5)
+                         for n in names]))
+    return out
+
+
 def _write_md(res: dict, methods: list[str]) -> None:
     s = res["summary"]
     lines = [f"# EDI's search vs the engines here ({res['date']})", "",
@@ -185,7 +213,14 @@ def _write_md(res: dict, methods: list[str]) -> None:
                      f"{e.get('wins', '')} | {e.get('ties', '')} | {e.get('losses', '')} | "
                      f"{e.get('sign_test_p', '')} |")
     lines += ["", "A sign test p below 0.05 would suggest a real difference; with fewer "
-              "than about 30 queries, none of these numbers supports a claim either way."]
+              "than about 30 queries, none of these numbers supports a claim either way.",
+              "", "## By kind of question", "",
+              "Targets found in the top 5, out of the queries of each kind.", "",
+              "| Kind of question | Queries | " + " | ".join(["edi_portal"] + methods) + " |",
+              "|---|---:|" + "---:|" * (len(methods) + 1)]
+    for source, n, counts in by_source(res["rows"], ["edi_portal"] + methods):
+        lines.append(f"| {SOURCE_LABELS.get(source, source)} | {n} | "
+                     + " | ".join(str(c) for c in counts) + " |")
     OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -193,7 +228,13 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="re-ask the 8 saved queries only")
     ap.add_argument("--methods", default=",".join(store.MODES))
+    ap.add_argument("--report", action="store_true",
+                    help="rewrite the report from the saved data/portal_compare.json; no queries")
     a = ap.parse_args(argv)
+    if a.report:
+        res = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        _write_md(res, [m for m in res["summary"] if m != "edi_portal"])
+        return 0
     if a.check:
         return check()
     run([m for m in a.methods.split(",") if m])
