@@ -51,6 +51,23 @@ def records() -> dict:
     return {r.id: r for r in corpus.load()}
 
 
+_TABLE_NAME = re.compile(r"hf\d{3}-[A-Za-z0-9_.\-]+")
+
+
+def tables_named_in(texts) -> list[tuple[str, str]]:
+    """(dataset, file) for every archive table whose file name appears in the
+    texts. Scripts can read any table already in the cache, including ones an
+    earlier run downloaded, so this is how a run's full data needs are found."""
+    known = {t.filename: r.id for r in corpus.load() for t in r.tables}
+    found = set()
+    for text in texts:
+        for name in _TABLE_NAME.findall(text):
+            name = name.rstrip(".-_")
+            if name in known:
+                found.add((known[name], name))
+    return sorted(found)
+
+
 def find_table(dataset_id: str, filename: str):
     """The record and table metadata for a table the archive lists."""
     ds = normalize_id(dataset_id)

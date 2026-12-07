@@ -128,6 +128,14 @@ class FetchTests(CacheCase):
                 fetch.fetch("hf001", "hf001-06-daily-m.csv")
         self.assertEqual(m.call_count, 2)
 
+    def test_tables_named_in_scripts_are_found(self):
+        # A script can read a table an earlier run cached; --rerun must fetch it too.
+        script = (f"pd.read_csv(DATA / 'hf001' / '{ANNUAL}')\n"
+                  "open('hf001-06-daily-m.csv.')  # trailing dot is punctuation\n"
+                  "x = 'hf001-99-not-a-table.csv'\n")
+        self.assertEqual(fetch.tables_named_in([script]),
+                         [("hf001", ANNUAL), ("hf001", "hf001-06-daily-m.csv")])
+
 
 class SandboxTests(CacheCase):
     def test_check_refuses_dangerous_code(self):

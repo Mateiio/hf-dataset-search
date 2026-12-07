@@ -212,6 +212,26 @@ def rerun(run_dir: Path) -> int:
                   t.get("sha256") or f"{t['dataset']}/{t['file']}" in manifest for t in info["tables"])
                  else "no checksums saved for this run, so a change in the archive would not show."))
     scripts = sorted(run_dir.glob("step-*.py"))
+    # Scripts can read tables that were already in the cache when the run was
+    # made, which run.json's "tables" does not list. Fetch those too, so a
+    # fresh machine has everything the scripts read.
+    listed = {(t["dataset"], t["file"]) for t in info.get("tables", [])}
+    saved = {(t["dataset"], t["file"]): t.get("sha256")
+             for t in info.get("tables_read_by_scripts", [])}
+    named = fetch.tables_named_in(s.read_text(encoding="utf-8") for s in scripts)
+    extra = sorted((set(named) | set(saved)) - listed)
+    for d, f in extra:
+        try:
+            path = fetch.fetch(d, f)
+        except fetch.FetchError as e:
+            print(f"Could not fetch {d}/{f}, which a script reads: {e}")
+            continue
+        want = saved.get((d, f)) or manifest.get(f"{d}/{f}", {}).get("sha256")
+        if want and fetch.sha256(path) != want:
+            print(f"DATA CHANGED: {d}/{f} is not the file this run's scripts read.")
+    if extra:
+        print(f"Also fetched {len(extra)} table(s) the scripts read that run.json "
+              f"does not list: {', '.join(f for _, f in extra)}")
     same = 0
     for s in scripts:
         saved_file = s.with_suffix(".out.txt")

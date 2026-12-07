@@ -58,6 +58,19 @@ def _table(dataset: str, file: str, size: int) -> dict:
             "sha256": fetch.sha256(path) if path.exists() else None}
 
 
+def _script_tables(run) -> list[dict]:
+    """Tables the run's scripts name but the run did not load itself (they were
+    already in the cache). `--rerun` downloads these too."""
+    loaded = {(d, f) for d, f, _ in run.loaded}
+    texts = [r.script.read_text(encoding="utf-8") for r in run.scripts if r.script.exists()]
+    out = []
+    for d, f in fetch.tables_named_in(texts):
+        if (d, f) not in loaded:
+            path = fetch.local_path(d, f)
+            out.append(_table(d, f, path.stat().st_size if path.exists() else 0))
+    return out
+
+
 def summary(run) -> dict:
     """Everything a batch table or a later script needs, as plain data."""
     final = run.final or {}
@@ -80,6 +93,7 @@ def summary(run) -> dict:
         "figures": final.get("figures", []),
         "caveats": final.get("caveats", []),
         "tables": [_table(d, f, b) for d, f, b in run.loaded],
+        "tables_read_by_scripts": _script_tables(run),
         "scripts": [{"file": r.script.name, "ok": r.ok, "seconds": round(r.seconds, 2)}
                     for r in run.scripts],
         "tool_calls": run.tool_calls,
