@@ -212,8 +212,48 @@ def test_one_quality_page_per_question(tmp_path):
                                        "recent-canopy-openings.md"]
     soil = pages[0].read_text(encoding="utf-8")
     for section in ["## 1. Summary", "## 2. Main result of each run", "## 3. Datasets", "## 4. Years",
-                    "## 5. Data problems", "## 6. What each measure means"]:
+                    "## 5. Data problems", "## 6. Methods in the scripts",
+                    "## 7. Known issues", "## 8. Can-answer", "## 9. What each measure means", "## Verdict"]:
         assert section in soil
     assert "Date column gives another year than the Year column" in soil
     assert "/answer.md)" in soil                                  # each run links to its answer
     assert "| **no** | hf008-01-foliage.csv has 8 treat groups" in pages[1].read_text(encoding="utf-8")
+
+
+def test_script_checks_for_trend_questions(tmp_path):
+    r = _run_with_scripts(tmp_path, ["from scipy import stats\nr = stats.linregress(x, y)\n"
+                                     "ts = stats.theilslopes(y, x)\ng = g[g['count'] >= 20]"],
+                          question="What are trends in soil temperature?")
+    assert metrics.script_checks(r) == {"trend fit": True, "robust trend test": True,
+                                        "completeness rule": True, "autocorrelation": False}
+    (tmp_path / "b").mkdir()
+    assert metrics.script_checks(_run_with_scripts(tmp_path / "b", ["print(1)"], question="Where are gaps?")) is None
+
+
+def test_issues_mentioned():
+    known = {"Q?": [{"issue": "record ends 2011", "pattern": "2011"},
+                    {"issue": "treatments", "pattern": "control|fertili[sz]"}]}
+    r = run(answer="Foliar N rose to 2011.", caveats=["Fertilized plots differ."])
+    assert metrics.issues_mentioned(r, known) == [(True, "record ends 2011"), (True, "treatments")]
+    assert metrics.issues_mentioned(run(answer="Rose."), known) == [(False, "record ends 2011"), (False, "treatments")]
+    assert metrics.issues_mentioned(run(answer=""), known) is None
+
+
+def test_same_can_answer_and_near_repeated_searches(tmp_path):
+    import json
+    assert metrics.same_can_answer([run(can_answer="yes"), run(can_answer="partly"), run(can_answer="yes"),
+                                    run(can_answer="")]) == (2, 3)
+    lines = [{"kind": "tool", "name": "search_datasets", "input": {"query": q}} for q in
+             ["canopy gap openings", "canopy gap openings recent", "soil temperature", "canopy openings gap"]]
+    (tmp_path / "transcript.jsonl").write_text("\n".join(json.dumps(x) for x in lines), encoding="utf-8")
+    assert metrics.searches(run(_dir=tmp_path)) == (4, 2)
+
+
+def test_verdict_names_good_and_bad():
+    grades = metrics.Grades({"Q?": {"hf008": (3, 3)}})
+    ok = run(datasets=["hf008"], numbers_found=["1"])
+    no = run(stop="step limit reached (25 model turns)", datasets=["hf001"])
+    good, bad = metrics.verdict([ok, no], grades)
+    assert "1 of 2 runs handed in an answer." in bad
+    assert "1 of 2 runs used the core dataset." in bad
+    assert "1 of 1 numbers in the answers are in the scripts' output." in good

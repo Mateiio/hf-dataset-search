@@ -47,14 +47,27 @@ def page(question: str, runs: list[dict], out_dir: Path, grades) -> str:
          "every number comes from answer/metrics.py. The measures say what the runs did and "
          "whether they agree; whether an answer is right is for people who know the data.", ""]
 
+    # verdict first
+    L += ["## Verdict", "", "What is good and what is not, for each model and batch, by the rules listed "
+          "at the end of this page.", ""]
+    for (_, _, _), g in groups.items():
+        model, when = metrics._label(g[0])
+        good, bad = metrics.verdict(g, grades)
+        L += [f"**{model}, {when}** ({len(g)} run{'s' if len(g) > 1 else ''}): "
+              + ("mostly good." if len(good) > 2 * len(bad) else "mixed." if len(good) >= len(bad) else "mostly poor."), ""]
+        L += [f"{i}. Good: {s}" for i, s in enumerate(good, 1)]
+        L += [f"{i}. Problem: {s}" for i, s in enumerate(bad, len(good) + 1)] + [""]
+
     # 1. scorecard
-    L += ["## 1. Summary", "", "One row per model and batch of repeats.", ""]
-    cols = ["model", "when", "runs", "finished", "same main result", "same direction", "main result range",
-            "relevant read", "years analyzed", "data problems handled", "numbers traced"]
-    L += ["| # | " + " | ".join(cols) + " |", "|---" * (len(cols) + 1) + "|"]
-    for i, row in enumerate(card.to_dict("records"), 1):
-        L.append(f"| {i} | " + " | ".join(str(row[c]) for c in cols) + " |")
-    L.append("")
+    L += ["## 1. Summary", "", "One row per model and batch of repeats. Results:", ""]
+    for cols in (["model", "when", "runs", "finished", "same main result", "same direction", "main result range",
+                  "relevant read", "years analyzed", "data problems handled", "known issues mentioned"],
+                 ["model", "when", "runs", "methods used", "same can-answer", "searches (near-repeats)",
+                  "numbers traced", "median seconds", "median cost $"]):
+        L += ["| # | " + " | ".join(cols) + " |", "|---" * (len(cols) + 1) + "|"]
+        for i, row in enumerate(card.to_dict("records"), 1):
+            L.append(f"| {i} | " + " | ".join(str(row[c]) for c in cols) + " |")
+        L += ["", "How the runs worked:", ""] if cols[3] == "finished" else [""]
 
     # 2. main result of each run
     L += ["## 2. Main result of each run", "",
@@ -151,13 +164,54 @@ def page(question: str, runs: list[dict], out_dir: Path, grades) -> str:
     else:
         L += ["No problems found by these checks in the tables the runs read.", ""]
 
-    # 6. what the measures mean
-    L += ["## 6. What each measure means", ""]
+    ordered = sorted(runs, key=lambda r: (r["_batch"], r.get("repeat") or 0))
+
+    # 6. methods
+    checks = [(r, metrics.script_checks(r)) for r in ordered]
+    checks = [(r, c) for r, c in checks if c]
+    if checks:
+        names = list(metrics.SCRIPT_CHECKS)
+        L += ["## 6. Methods in the scripts", "",
+              "Whether the model's code uses each method (a plain look at the code: used, not necessarily used well).", "",
+              "| # | Run | " + " | ".join(names) + " |", "|---" * (len(names) + 2) + "|"]
+        for i, (r, c) in enumerate(checks, 1):
+            L.append(f"| {i} | {_run_name(r)} | " + " | ".join("yes" if c[n] else "no" for n in names) + " |")
+        L.append("")
+
+    # 7. known issues
+    known = metrics.load_known_issues().get(question) or []
+    if known:
+        L += ["## 7. Known issues mentioned in the answers", "",
+              "Problems a good answer should mention (examples/known-issues.json, written by Claude, not yet "
+              "checked by a person), and which answers or caveats mention each.", ""]
+        L += [f"{i}. {k['issue']}" for i, k in enumerate(known, 1)] + [""]
+        L += ["| # | Run | " + " | ".join(f"issue {j}" for j in range(1, len(known) + 1)) + " |",
+              "|---" * (len(known) + 2) + "|"]
+        i = 0
+        for r in ordered:
+            m = metrics.issues_mentioned(r)
+            if m:
+                i += 1
+                L.append(f"| {i} | {_run_name(r)} | " + " | ".join("yes" if ok else "**no**" for ok, _ in m) + " |")
+        L.append("")
+
+    # 8. consistency and searching
+    L += ["## 8. Can-answer verdicts and searching", "",
+          "| # | Run | Can the data answer it? | Searches | Near-repeated searches |", "|---|---|---|---|---|"]
+    for i, r in enumerate(ordered, 1):
+        s = metrics.searches(r) or ("-", "-")
+        L.append(f"| {i} | {_run_name(r)} | {r.get('can_answer') or '-'} | {s[0]} | {s[1]} |")
+    L.append("")
+
+    # 9. what the measures mean
+    L += ["## 9. What each measure means", ""]
     for i, f in enumerate([metrics.finished, metrics.same_headline, metrics.same_direction,
                            metrics.headline_range, metrics.relevant_read, metrics.time_coverage,
-                           metrics.data_handling, metrics.numbers_traced], 1):
+                           metrics.data_handling, metrics.script_checks, metrics.issues_mentioned,
+                           metrics.same_can_answer, metrics.searches, metrics.numbers_traced], 1):
         first = " ".join((f.__doc__ or "").split("\n\n")[0].split())
         L.append(f"{i}. **{f.__name__}**: {first}")
+    L += ["", "Rules for the verdict at the top:", ""] + [f"{i}. {r}" for i, r in enumerate(metrics.VERDICT_RULES, 1)]
     L.append("")
     return "\n".join(L)
 

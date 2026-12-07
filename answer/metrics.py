@@ -39,6 +39,7 @@ EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 QUESTION_LIST = EXAMPLES / "test-questions.json"
 GRADES = EXAMPLES / "ai-judge-grades.json"
 KEY_RESULTS = EXAMPLES / "key-results.json"
+KNOWN_ISSUES = EXAMPLES / "known-issues.json"
 
 
 # ---------------------------------------------------------------- loading
@@ -484,6 +485,147 @@ def data_handling(run) -> list[tuple[bool, str]]:
     return out
 
 
+# ---------------------------------------------------------------- methods in the scripts
+
+SCRIPT_CHECKS = {
+    "trend fit": r"linregress|\bols\b|polyfit|LinearRegression|sm\.OLS|smf\.ols",
+    "robust trend test": r"theilslopes|kendalltau|mann.?kendall|sens?_slope|\bmk\.",
+    "completeness rule": r"(count|size|notna\(\)\.sum\(\)|len\([^)]*\))['\"\])]*\s*[<>]=?\s*\d|complete",
+    "autocorrelation": r"\bacf\b|durbin|newey|\bhac\b|cov_type|autocorr|prewhiten|ar1|ar\(1\)",
+}
+
+
+def is_trend_question(run) -> bool:
+    """A question about change over time: its main result is a rate, or it asks about trends."""
+    k = key_result(run)
+    unit = (k or {}).get("headline", {}).get("unit", "")
+    return bool(re.search(r"per (decade|year)|/ ?(decade|yr|year)", unit) or re.search(r"\btrends?\b", run["question"], re.I))
+
+
+def script_checks(run) -> dict | None:
+    """Methods in the scripts, for trend questions: whether the model's code fits a
+    trend, checks it with a robust test (Theil-Sen, Mann-Kendall), uses a rule for
+    incomplete years or months, and looks at autocorrelation. {check: True/False};
+    None when the question is not about trends or the run wrote no code. A plain look
+    at the code, so it says a method was used, not that it was used well."""
+    code = model_code(run)
+    if not code.strip() or not is_trend_question(run):
+        return None
+    return {name: bool(re.search(p, code, re.I)) for name, p in SCRIPT_CHECKS.items()}
+
+
+# ---------------------------------------------------------------- caveats
+
+def load_known_issues(path=KNOWN_ISSUES) -> dict:
+    p = Path(path)
+    return json.loads(p.read_text(encoding="utf-8"))["questions"] if p.exists() else {}
+
+
+def issues_mentioned(run, known: dict | None = None) -> list[tuple[bool, str]] | None:
+    """Known issues mentioned: for each problem listed for the question in
+    examples/known-issues.json, whether the answer or its caveats mention it, as
+    [(mentioned, issue)]. None when the run handed in no answer or the question has
+    no list."""
+    known = load_known_issues() if known is None else known
+    issues = known.get(run["question"])
+    text = " ".join([run.get("answer") or ""] + list(run.get("caveats") or []))
+    if not issues or not text.strip():
+        return None
+    return [(bool(re.search(i["pattern"], text, re.I)), i["issue"]) for i in issues]
+
+
+# ---------------------------------------------------------------- consistency and searching
+
+def same_can_answer(runs):
+    """Same "can the data answer it": how many repeats give the most common verdict
+    (yes, partly, no), out of those that gave one. (count, of)."""
+    return _most_common_share([r.get("can_answer") or None for r in runs])
+
+
+def searches(run) -> tuple[int, int] | None:
+    """Searches: (searches made, near-repeats). A near-repeat shares at least 60% of
+    its words with an earlier search in the run (Jaccard), such as the same query
+    with one word changed. None without a transcript."""
+    t = Path(run.get("_dir", "")) / "transcript.jsonl"
+    if not run.get("_dir") or not t.exists():
+        return None
+    queries = []
+    for line in t.read_text(encoding="utf-8").splitlines():
+        e = json.loads(line)
+        if e.get("kind") == "tool" and e.get("name") == "search_datasets":
+            queries.append(set(re.findall(r"[a-z0-9]+", str((e.get("input") or {}).get("query", "")).lower())))
+    repeats = sum(1 for i, q in enumerate(queries)
+                  if any(q | p and len(q & p) / len(q | p) >= 0.6 for p in queries[:i]))
+    return len(queries), repeats
+
+
+# ---------------------------------------------------------------- verdict
+
+VERDICT_RULES = [
+    "finished: good if every run handed in an answer",
+    "same main result: good if every answering repeat leads with the same figure",
+    "core dataset: good if every run used the dataset both AI judges rated core",
+    "years: a problem if runs analyzed fewer than half of the years asked",
+    "data problems: good if every problem the data checks found was handled",
+    "known issues: good if answers mention at least 90% of them, a problem below 70%",
+    "methods (trend questions): a problem if fewer than half the runs check the trend with a robust test",
+    "searching: a problem if a run repeats a search 5 or more times",
+    "numbers traced: a problem if fewer than 95% of the answers' numbers are in the scripts' output",
+]
+
+
+def verdict(group, grades: Grades | None = None) -> tuple[list[str], list[str]]:
+    """What is good and what is not for one group of repeats, by the plain rules in
+    VERDICT_RULES. Returns (good, problems), each a list of short sentences."""
+    grades = load_grades() if grades is None else grades
+    n = len(group)
+    good, bad = [], []
+    fin = sum(finished(r) for r in group)
+    (good if fin == n else bad).append(f"{fin} of {n} runs handed in an answer.")
+    same = same_headline(group)
+    if same and same[1] > 1:
+        (good if same[0] == same[1] else bad).append(
+            f"{same[0]} of {same[1]} answering repeats lead with the same main result"
+            + (f" ({_range(headline_range(group))})." if same[0] < same[1] else "."))
+    core = [used_core_dataset(r, grades) for r in group]
+    if core[0] is not None:
+        (good if all(core) else bad).append(f"{sum(core)} of {n} runs used the core dataset.")
+    cov = [c for c in (time_coverage(r) for r in group) if c and c["asked"]]
+    if cov:
+        low = [c for c in cov if c["analyzed"] < c["asked_years"] / 2]
+        if low:
+            bad.append(f"{len(low)} of {len(cov)} answers rest on fewer than half of the "
+                       f"{cov[0]['asked_years']} years asked.")
+        else:
+            good.append(f"Every answer covers at least half of the {cov[0]['asked_years']} years asked.")
+    flat = [ok for r in group for ok, _ in data_handling(r)]
+    if flat:
+        (good if all(flat) else bad).append(f"{sum(flat)} of {len(flat)} data problems handled.")
+    issues = [ok for r in group for ok, _ in (issues_mentioned(r) or [])]
+    if issues:
+        share = sum(issues) / len(issues)
+        if share >= 0.9:
+            good.append(f"Answers mention {sum(issues)} of {len(issues)} known issues.")
+        elif share < 0.7:
+            bad.append(f"Answers mention only {sum(issues)} of {len(issues)} known issues.")
+    methods = [c for c in (script_checks(r) for r in group) if c]
+    if methods:
+        robust = sum(c["robust trend test"] for c in methods)
+        if robust < len(methods) / 2:
+            bad.append(f"Only {robust} of {len(methods)} runs check the trend with a robust test.")
+        elif robust == len(methods):
+            good.append("Every run checks the trend with a robust test.")
+    loops = [s[1] for s in (searches(r) for r in group) if s]
+    if loops and max(loops) >= 5:
+        bad.append(f"Search loops: up to {max(loops)} near-repeated searches in one run.")
+    traced = [numbers_traced(r) for r in group]
+    found, total = sum(f for f, _ in traced), sum(t for _, t in traced)
+    if total:
+        (good if found / total >= 0.95 else bad).append(
+            f"{found} of {total} numbers in the answers are in the scripts' output.")
+    return good, bad
+
+
 def run_metrics(run) -> dict:
     """The metrics that depend only on this one run, as plain data. The agent
     saves these into run.json and answer.md when each run ends. Metrics that
@@ -584,6 +726,10 @@ def summarize(group, grades: Grades | None = None) -> dict:
         "main result range": headline_range(group),
         "time coverage": [time_coverage(r) for r in group],
         "data problems": [data_handling(r) for r in group],
+        "methods": [script_checks(r) for r in group],
+        "issues mentioned": [issues_mentioned(r) for r in group],
+        "same can answer": same_can_answer(group),
+        "searches": [searches(r) for r in group],
         "numbers found": sum(f for f, _ in traced),
         "numbers in answer": sum(t for _, t in traced),
         "scripts failed": sum(scripts_failed(r) for r in group),
@@ -624,9 +770,29 @@ def _years(coverages) -> str:
 
 
 def _handled(per_run) -> str:
-    """"4 of 5": problems handled, over all problems found, in all repeats."""
-    flat = [ok for problems in per_run for ok, _ in problems]
+    """"4 of 5": problems handled (or issues mentioned), over all of them, in all repeats."""
+    flat = [ok for problems in per_run for ok, _ in (problems or [])]
     return "-" if not flat else f"{sum(flat)} of {len(flat)}"
+
+
+def _methods(per_run) -> str:
+    """"trend fit 5, robust test 4, completeness 3, autocorrelation 1 of 5"."""
+    cs = [c for c in per_run if c]
+    if not cs:
+        return "-"
+    short = {"trend fit": "trend fit", "robust trend test": "robust test",
+             "completeness rule": "completeness", "autocorrelation": "autocorrelation"}
+    return ", ".join(f"{short[k]} {sum(c[k] for c in cs)}" for k in SCRIPT_CHECKS) + f" of {len(cs)}"
+
+
+def _searches(per_run) -> str:
+    """"3-19 (0-13)": searches per run and near-repeats per run, lowest to highest."""
+    ss = [s for s in per_run if s]
+    if not ss:
+        return "-"
+    def span(v):
+        return f"{min(v)}" if min(v) == max(v) else f"{min(v)}-{max(v)}"
+    return f"{span([a for a, _ in ss])} ({span([b for _, b in ss])})"
 
 
 def scorecard(runs, grades: Grades | None = None):
@@ -655,6 +821,10 @@ def scorecard(runs, grades: Grades | None = None):
             "main result range": _range(s["main result range"]),
             "years analyzed": _years(s["time coverage"]),
             "data problems handled": _handled(s["data problems"]),
+            "methods used": _methods(s["methods"]),
+            "known issues mentioned": _handled(s["issues mentioned"]),
+            "same can-answer": _share(s["same can answer"]),
+            "searches (near-repeats)": _searches(s["searches"]),
             "numbers traced": f"{s['numbers found']} of {s['numbers in answer']}",
             "median seconds": round(s["median seconds"]),
             "median cost $": round(s["median cost $"], 2),
