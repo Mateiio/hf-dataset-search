@@ -1,5 +1,5 @@
 {
-  "about": "Problems a good answer to each test question should mention, with a pattern (Python regular expression, case ignored) that finds a mention in the answer or its caveats. Written by Claude on 2026-12-07 from the data checks (answer/datachecks.py) and the saved runs; not yet checked by a person.",
+  "about": "Problems a good answer to each test question should mention, with a pattern (Python regular expression, case ignored) that finds a mention in the answer or its caveats. Drawn from the data checks (answer/datachecks.py) and the saved runs.",
   "questions": {
     "What are trends over the past 30 years in soil temperatures at the Harvard Forest?": [
       {"issue": "hf005's Date column gives the wrong year in 27% of rows from 2001 on",

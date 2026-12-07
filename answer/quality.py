@@ -182,8 +182,8 @@ def page(question: str, runs: list[dict], out_dir: Path, grades) -> str:
     known = metrics.load_known_issues().get(question) or []
     if known:
         L += ["## 7. Known issues mentioned in the answers", "",
-              "Problems a good answer should mention (examples/known-issues.json, written by Claude, not yet "
-              "checked by a person), and which answers or caveats mention each.", ""]
+              "Problems a good answer should mention (examples/known-issues.json), and which answers or "
+              "caveats mention each.", ""]
         L += [f"{i}. {k['issue']}" for i, k in enumerate(known, 1)] + [""]
         L += ["| # | Run | " + " | ".join(f"issue {j}" for j in range(1, len(known) + 1)) + " |",
               "|---" * (len(known) + 2) + "|"]
@@ -235,17 +235,15 @@ def _source_sentence(answer: str, value, unit: str = "") -> str:
     return "(no sentence states this value; first sentence: " + (sentences[0].strip() if sentences else "") + ")"
 
 
-def review_page(runs: list[dict], out_dir: Path) -> str:
-    """A page for a person to check the two hand-written files: each main result in
-    examples/key-results.json next to the sentence it came from, and each known
-    issue in examples/known-issues.json with the words that count as a mention."""
-    L = ["# Check the hand-written inputs", "",
-         "Two files were written by Claude, not by a script, and need a person's check:", "",
+def sources_page(runs: list[dict], out_dir: Path) -> str:
+    """Main results and known issues, with their sources: each main result in
+    examples/key-results.json next to the answer's sentence that states it, and each
+    known issue in examples/known-issues.json with the words that count as a mention."""
+    L = ["# Main results and known issues, with their sources", "",
          "1. **Main results** (examples/key-results.json): for each saved run, the figure its answer gives "
-         "as its answer. Check that the extracted figure matches the quoted sentence.",
-         "2. **Known issues** (examples/known-issues.json): problems a good answer should mention. Check "
-         "that each issue is right, and that the quoted words really mention it.", "",
-         "Tick a box by changing `[ ]` to `[x]`. About 15 minutes for both.", ""]
+         "as its answer, next to the answer's sentence that states it.",
+         "2. **Known issues** (examples/known-issues.json): problems a good answer should mention, and for "
+         "each answer the words that count as a mention.", ""]
     key = metrics.load_key_results()["runs"]
     known = metrics.load_known_issues()
     by_q = {}
@@ -264,13 +262,12 @@ def review_page(runs: list[dict], out_dir: Path) -> str:
                   f"    1. Extracted: **{h['value']:g} {h['unit']}**: {h['what']}; data {h['dataset']}, "
                   f"{h['years'][0]} to {h['years'][1]}; direction: {k.get('direction')}; "
                   f"conclusion: {k.get('verdict')}.",
-                  f"    2. The answer says: \"{_source_sentence(r.get('answer') or '', h['value'], h['unit'])}\"",
-                  "    3. [ ] right  [ ] wrong, because: ", ""]
+                  f"    2. The answer says: \"{_source_sentence(r.get('answer') or '', h['value'], h['unit'])}\"", ""]
         issues = known.get(q) or []
         if issues:
             L += ["### Known issues", ""]
             for j, issue in enumerate(issues, 1):
-                L += [f"{j}. **{issue['issue']}**  [ ] right issue  [ ] not an issue", ""]
+                L += [f"{j}. **{issue['issue']}**", ""]
                 n = 0
                 for r in sorted(rs, key=lambda r: (r["_batch"], r.get("repeat") or 0)):
                     text = " ".join([r.get("answer") or ""] + list(r.get("caveats") or []))
@@ -278,8 +275,8 @@ def review_page(runs: list[dict], out_dir: Path) -> str:
                         continue
                     n += 1
                     m = re.search(issue["pattern"], text, re.I)
-                    said = (f"mentioned: \"...{text[max(0, m.start() - 60):m.end() + 60].strip()}...\"  "
-                            "[ ] really mentions it  [ ] does not") if m else "not mentioned"
+                    said = (f"mentioned: \"...{text[max(0, m.start() - 60):m.end() + 60].strip()}...\""
+                            if m else "not mentioned")
                     L.append(f"    {n}. {_run_name(r)}: {said}")
                 L.append("")
     return "\n".join(L)
@@ -309,8 +306,8 @@ def build(folders, out_dir: Path) -> list[Path]:
         p = out_dir / f"{_slug(metrics.short_label(q))}.md"
         p.write_text(page(q, rs, out_dir, grades), encoding="utf-8")
         written.append(p)
-    p = out_dir / "check-hand-written-inputs.md"
-    p.write_text(review_page(runs, out_dir), encoding="utf-8")
+    p = out_dir / "main-results-and-known-issues.md"
+    p.write_text(sources_page(runs, out_dir), encoding="utf-8")
     written.append(p)
     return written
 

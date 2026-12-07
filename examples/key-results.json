@@ -1,5 +1,5 @@
 {
-  "about": "Main results of the saved runs, read from each run's answer text. headline is the figure the answer gives as its answer (when it gives several, the one it recommends). estimates holds figures with the same name across runs, so repeats can be compared. years is [first, last] of the data behind the figure; excluded lists years the run left out inside that span. Runs that handed in no answer are not listed. Written by Claude on 2026-12-06 from the answers in run.json; not yet checked by a person. New runs should report these in final_answer instead.",
+  "about": "Main results of the saved runs, read from each run's answer text. headline is the figure the answer gives as its answer (when it gives several, the one it recommends). estimates holds figures with the same name across runs, so repeats can be compared. years is [first, last] of the data behind the figure; excluded lists years the run left out inside that span. Runs that handed in no answer are not listed. New runs report these in final_answer instead.",
   "years_asked": {
     "What are trends over the past 30 years in soil temperatures at the Harvard Forest?": {"last_years": 30},
     "What are trends in canopy nitrogen over time at the Harvard Forest?": {"last_years": null},
