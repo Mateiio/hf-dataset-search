@@ -754,7 +754,7 @@ def _range(r) -> str:
     if r is None:
         return "-"
     lo, hi, unit = r
-    return f"{lo:g} {unit}" if lo == hi else f"{lo:g} to {hi:g} {unit}"
+    return f"{lo:.3g} {unit}" if lo == hi else f"{lo:.3g} to {hi:.3g} {unit}"
 
 
 def _years(coverages) -> str:

@@ -82,7 +82,7 @@ def page(question: str, runs: list[dict], out_dir: Path, grades) -> str:
             continue
         h = k["headline"]
         yrs = f"{h['years'][0]} to {h['years'][1]}" if h.get("years") else ""
-        L.append(f"| {i} | {run_link} | {h['value']:g} {h['unit']}: {h['what']} | {h['dataset']}, {yrs} | "
+        L.append(f"| {i} | {run_link} | {h['value']:.3g} {h['unit']}: {h['what']} | {h['dataset']}, {yrs} | "
                  f"{k.get('direction') or ''} | {k.get('verdict') or ''} |")
     L.append("")
     est = {}
@@ -96,7 +96,7 @@ def page(question: str, runs: list[dict], out_dir: Path, grades) -> str:
         for name, rows in est.items():
             for (model, when), lo, hi, n in rows:
                 i += 1
-                L.append(f"| {i} | {name} | {model}, {when} | {lo:g} | {hi:g} | {n} |")
+                L.append(f"| {i} | {name} | {model}, {when} | {lo:.3g} | {hi:.3g} | {n} |")
         L.append("")
 
     # 3. datasets
@@ -259,7 +259,7 @@ def sources_page(runs: list[dict], out_dir: Path) -> str:
             i += 1
             h = k["headline"]
             L += [f"{i}. **{_run_name(r)}** ({_link(r['_dir'] / 'answer.md', out_dir, 'answer')})",
-                  f"    1. Extracted: **{h['value']:g} {h['unit']}**: {h['what']}; data {h['dataset']}, "
+                  f"    1. Extracted: **{h['value']:.3g} {h['unit']}**: {h['what']}; data {h['dataset']}, "
                   f"{h['years'][0]} to {h['years'][1]}; direction: {k.get('direction')}; "
                   f"conclusion: {k.get('verdict')}.",
                   f"    2. The answer says: \"{_source_sentence(r.get('answer') or '', h['value'], h['unit'])}\"", ""]
