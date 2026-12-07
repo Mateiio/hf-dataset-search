@@ -209,7 +209,10 @@ def test_one_quality_page_per_question(tmp_path):
     from answer import quality
     pages = quality.build([ROOT / "examples"], tmp_path)
     assert [p.name for p in pages] == ["soil-temperature-trends.md", "canopy-nitrogen-trends.md",
-                                       "recent-canopy-openings.md"]
+                                       "recent-canopy-openings.md", "check-hand-written-inputs.md"]
+    review = pages[3].read_text(encoding="utf-8")
+    assert "no sentence states" not in review                     # every main result is found in its answer
+    assert review.count("[ ] right  [ ] wrong") == 21             # one per answered saved run
     soil = pages[0].read_text(encoding="utf-8")
     for section in ["## 1. Summary", "## 2. Main result of each run", "## 3. Datasets", "## 4. Years",
                     "## 5. Data problems", "## 6. Methods in the scripts",

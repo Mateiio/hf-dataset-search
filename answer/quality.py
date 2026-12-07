@@ -216,6 +216,75 @@ def page(question: str, runs: list[dict], out_dir: Path, grades) -> str:
     return "\n".join(L)
 
 
+NUMBER_WORDS = {0: ["no ", "none", "zero"], 1: ["one"], 2: ["two"], 3: ["three"], 4: ["four"], 5: ["five"]}
+
+
+def _source_sentence(answer: str, value, unit: str = "") -> str:
+    """The sentence of the answer that states the main result's value (or, for a
+    rate per decade, the same rate per year)."""
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", answer.replace("\n", " "))
+    keys = [f"{value:g}"] + (NUMBER_WORDS.get(value, []) if float(value).is_integer() else [])
+    for s in sentences:
+        if any(re.search(rf"(?<![\d.]){re.escape(k)}(?![\d])", s, re.I) for k in keys):
+            return s.strip()
+    if "per decade" in unit:
+        per_year = f"{value / 10:g}"
+        for s in sentences:
+            if re.search(rf"(?<![\d.]){re.escape(per_year)}", s):
+                return s.strip() + f" [the answer gives {per_year} per year; extracted as per decade]"
+    return "(no sentence states this value; first sentence: " + (sentences[0].strip() if sentences else "") + ")"
+
+
+def review_page(runs: list[dict], out_dir: Path) -> str:
+    """A page for a person to check the two hand-written files: each main result in
+    examples/key-results.json next to the sentence it came from, and each known
+    issue in examples/known-issues.json with the words that count as a mention."""
+    L = ["# Check the hand-written inputs", "",
+         "Two files were written by Claude, not by a script, and need a person's check:", "",
+         "1. **Main results** (examples/key-results.json): for each saved run, the figure its answer gives "
+         "as its answer. Check that the extracted figure matches the quoted sentence.",
+         "2. **Known issues** (examples/known-issues.json): problems a good answer should mention. Check "
+         "that each issue is right, and that the quoted words really mention it.", "",
+         "Tick a box by changing `[ ]` to `[x]`. About 15 minutes for both.", ""]
+    key = metrics.load_key_results()["runs"]
+    known = metrics.load_known_issues()
+    by_q = {}
+    for r in runs:
+        by_q.setdefault(r["question"], []).append(r)
+    for q, rs in sorted(by_q.items(), key=lambda kv: kv[1][0]["_q"]):
+        L += [f"## {metrics.short_label(q)}", "", f"**Question:** {q}", "", "### Main results", ""]
+        i = 0
+        for r in sorted(rs, key=lambda r: (r["_batch"], r.get("repeat") or 0)):
+            k = key.get(r["_dir"].name)
+            if not k:
+                continue
+            i += 1
+            h = k["headline"]
+            L += [f"{i}. **{_run_name(r)}** ({_link(r['_dir'] / 'answer.md', out_dir, 'answer')})",
+                  f"    1. Extracted: **{h['value']:g} {h['unit']}**: {h['what']}; data {h['dataset']}, "
+                  f"{h['years'][0]} to {h['years'][1]}; direction: {k.get('direction')}; "
+                  f"conclusion: {k.get('verdict')}.",
+                  f"    2. The answer says: \"{_source_sentence(r.get('answer') or '', h['value'], h['unit'])}\"",
+                  "    3. [ ] right  [ ] wrong, because: ", ""]
+        issues = known.get(q) or []
+        if issues:
+            L += ["### Known issues", ""]
+            for j, issue in enumerate(issues, 1):
+                L += [f"{j}. **{issue['issue']}**  [ ] right issue  [ ] not an issue", ""]
+                n = 0
+                for r in sorted(rs, key=lambda r: (r["_batch"], r.get("repeat") or 0)):
+                    text = " ".join([r.get("answer") or ""] + list(r.get("caveats") or []))
+                    if not text.strip():
+                        continue
+                    n += 1
+                    m = re.search(issue["pattern"], text, re.I)
+                    said = (f"mentioned: \"...{text[max(0, m.start() - 60):m.end() + 60].strip()}...\"  "
+                            "[ ] really mentions it  [ ] does not") if m else "not mentioned"
+                    L.append(f"    {n}. {_run_name(r)}: {said}")
+                L.append("")
+    return "\n".join(L)
+
+
 def _years_text(years) -> str:
     """[2001, 2002, 2003, 2007] -> "2001-2003, 2007"."""
     if not years:
@@ -240,6 +309,9 @@ def build(folders, out_dir: Path) -> list[Path]:
         p = out_dir / f"{_slug(metrics.short_label(q))}.md"
         p.write_text(page(q, rs, out_dir, grades), encoding="utf-8")
         written.append(p)
+    p = out_dir / "check-hand-written-inputs.md"
+    p.write_text(review_page(runs, out_dir), encoding="utf-8")
+    written.append(p)
     return written
 
 
