@@ -58,10 +58,16 @@ def has_model(name: str = EMBED_MODEL) -> bool:
     return any(n == name or n.split(":")[0] == name.split(":")[0] for n in names)
 
 
+# The stored vectors in data/ were made reading at most 4,096 tokens of each
+# document. Newer Ollama versions default to 2,048 and need both settings to read
+# more; any other limit changes the vector of every longer document.
+EMBED_OPTIONS = {"num_ctx": 4096, "num_batch": 4096}
+
+
 def embed(texts: list[str], model: str = EMBED_MODEL) -> list[list[float]]:
     """Embed a batch. Falls back to the older per-text endpoint."""
     try:
-        r = _post("/api/embed", {"model": model, "input": texts})
+        r = _post("/api/embed", {"model": model, "input": texts, "options": EMBED_OPTIONS})
         if "embeddings" in r:
             return r["embeddings"]
     except urllib.error.URLError as e:
@@ -75,7 +81,8 @@ def embed(texts: list[str], model: str = EMBED_MODEL) -> list[list[float]]:
     out = []
     for t in texts:
         try:
-            out.append(_post("/api/embeddings", {"model": model, "prompt": t})
+            out.append(_post("/api/embeddings", {"model": model, "prompt": t,
+                                                 "options": EMBED_OPTIONS})
                        ["embedding"])
         except urllib.error.URLError as e:
             raise OllamaUnavailable(str(e)) from e
