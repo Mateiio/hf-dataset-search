@@ -1,6 +1,7 @@
 """Offline tests for the EDI-portal comparison (edisearch/measure/portal.py)."""
 
 import unittest
+from unittest import mock
 
 from edisearch.measure import portal
 
@@ -22,6 +23,24 @@ class PortalTest(unittest.TestCase):
         self.assertIsNone(portal.rank_in(["a"], ["z"]))
         self.assertEqual(portal.sign_test(0, 0), 1.0)
         self.assertAlmostEqual(portal.sign_test(10, 0), 2 / 1024)
+
+    def test_portal_search_goes_through_authenticated_client(self):
+        # Anonymous PASTA calls get 403 since 2026-07-30: the portal query must
+        # use edisearch.acquire.pasta (key -> token cookie), not a bare GET.
+        seen = {}
+        xml = ("<resultset numFound='42'><document><packageid>knb-lter-hfr.206.39"
+               "</packageid></document><document><packageid>edi.552.1</packageid>"
+               "</document></resultset>")
+
+        def fake_search(params):
+            seen.update(params)
+            return xml
+
+        with mock.patch.object(portal.pasta, "search", fake_search):
+            ranked, hits = portal.portal_ranked("soil temperature")
+        self.assertEqual(ranked, ["knb-lter-hfr.206", "edi.552"])
+        self.assertEqual(hits, 42)
+        self.assertEqual(seen, {**portal.PORTAL_PARAMS, "q": "soil temperature"})
 
     def test_summary_counts_wins_against_edi(self):
         rows = [{"ranks": {"edi_portal": 3, "bm25": 1}},

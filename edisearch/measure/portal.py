@@ -16,7 +16,9 @@ and a paired count against EDI (wins, ties, losses) with a two-sided exact sign
 test. Fewer than ~30 queries supports no claim either way; the report says so.
 
 EDI's side calls PASTA's Solr search (the index behind the EDI portal) with
-PORTAL_PARAMS. The portal page may add its own settings, so --check first
+PORTAL_PARAMS, through the authenticated client in edisearch.acquire.pasta:
+EDI refuses anonymous API calls since 2026-07-30, so an EDI access key is
+needed (see that module for where the key file goes). The portal page may add its own settings, so --check first
 re-asks the 8 queries whose portal ranks were recorded by hand and reports how
 many still match.
 """
@@ -28,17 +30,15 @@ import json
 import math
 import re
 import sys
-import urllib.parse
 from datetime import date
 
-from edisearch import net
+from edisearch.acquire import pasta
 from edisearch.index import store
 from edisearch.paths import REPORTS, ROOT
 
 DATA = ROOT / "data"
 OUT_JSON = DATA / "portal_compare.json"
 OUT_MD = REPORTS / "portal-comparison.md"
-PASTA = "https://pasta.lternet.edu/package/search/eml"
 PORTAL_PARAMS = {"defType": "edismax", "fl": "packageid", "sort": "score,desc", "rows": 100}
 DEPTH = 100
 _PKG = re.compile(r"<packageid>([^<]+)</packageid>")
@@ -84,12 +84,9 @@ def queries() -> list[dict]:
 
 def portal_ranked(text: str) -> tuple[list[str], int]:
     """EDI's ranked package ids for a query (series ids), and its hit count."""
-    params = {**PORTAL_PARAMS, "q": text}
-    status, body, _ = net.get(f"{PASTA}?{urllib.parse.urlencode(params)}",
-                              headers={"Accept": "application/xml"})
-    if status != 200:
-        raise RuntimeError(f"EDI search answered {status}: {body[:200]!r}")
-    xml = body.decode("utf-8", "replace")
+    # Through the authenticated client: since 2026-07-30 EDI refuses every
+    # anonymous PASTA call (403, "Public Access ... is not authorized").
+    xml = pasta.search({**PORTAL_PARAMS, "q": text})
     m = _NUM.search(xml)
     return [series(p) for p in _PKG.findall(xml)], int(m.group(1)) if m else 0
 

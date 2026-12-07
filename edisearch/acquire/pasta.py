@@ -58,9 +58,28 @@ class AuthError(RuntimeError):
     pass
 
 
+def _env_file_key() -> str:
+    """EDI_ACCESS_KEY from the environment or from the repo's .env (git ignores
+    .env). The value is never printed."""
+    if os.environ.get("EDI_ACCESS_KEY", "").strip():
+        return os.environ["EDI_ACCESS_KEY"].strip()
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text(encoding="utf-8").splitlines():
+            line = line.strip().removeprefix("export ")
+            if line.startswith("EDI_ACCESS_KEY="):
+                return line.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+
 def _read_key() -> str:
+    """The access key: EDI_ACCESS_KEY (environment or .env) first, else KEY_FILE."""
+    key = _env_file_key()
+    if key:
+        return key
     if not KEY_FILE.exists():
-        raise AuthError(f"no EDI access key at {KEY_FILE}; set EDI_ACCESS_KEY_FILE")
+        raise AuthError(f"no EDI access key: put EDI_ACCESS_KEY=... in {ROOT / '.env'} "
+                        f"(git ignores it), or a key file at {KEY_FILE}")
     key = KEY_FILE.read_text(encoding="utf-8").strip()
     if not key:
         raise AuthError(f"EDI access key file is empty: {KEY_FILE}")
@@ -122,6 +141,12 @@ def revisions(scope: str, identifier: int) -> list[int]:
 
 _PKG = re.compile(r"<packageid>([^<]+)</packageid>")
 _NUMFOUND = re.compile(r"numFound=['\"](\d+)['\"]")
+
+
+def search(params: dict) -> str:
+    """searchDataPackages: PASTA's Solr search, authenticated. The XML answer."""
+    return _get(f"search/eml?{urllib.parse.urlencode(params)}",
+                accept="application/xml").decode("utf-8", "replace")
 
 
 def current_packages(scope: str, rows: int = 1000) -> list[str]:
