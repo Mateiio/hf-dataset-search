@@ -20,7 +20,7 @@ import pandas as pd
 from anthropic import beta_tool
 from anthropic.lib.tools import ToolError
 
-from answer import fetch, sandbox
+from answer import fetch, names, sandbox
 from hf_search import corpus, ollama
 from hf_search.lexical import LexicalIndex
 
@@ -278,7 +278,7 @@ def make_tools(run, search: Search) -> list:
             why = f" Matched: {clip(h.why, 140)}." if h.why else ""
             lines.append(f"{i}. {rec.id}: {rec.title} ({_years(rec)}; "
                          f"{len(rec.tables)} tables, {n_cols} columns).{why}")
-        result = "\n".join(lines)
+        result = names.pseudonymize("\n".join(lines))
         run.log("tool", name="search_datasets", input={"query": query, "max_results": k},
                 result=result)
         return result
@@ -300,7 +300,7 @@ def make_tools(run, search: Search) -> list:
             rec = lookup(dataset_id)
             inp["dataset_id"] = rec.id
             run.echo(f"describe: {rec.id}" + (f" / {table}" if table else ""))
-            result = describe(rec, table)
+            result = names.pseudonymize(describe(rec, table))
         except ToolError as e:
             raise refused("describe_dataset", inp, e) from None
         run.log("tool", name="describe_dataset", input=inp, result=result)

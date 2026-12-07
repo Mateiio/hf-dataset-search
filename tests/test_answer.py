@@ -689,3 +689,30 @@ class CompareTests(unittest.TestCase):
         err = r"FileNotFoundError: [Errno 2] No such file: 'C:\r\data\answer-cache\hf253\t.csv'"
         self.assertTrue(compare.failed_for_missing_table(err))
         self.assertFalse(compare.failed_for_missing_table("ZeroDivisionError"))
+
+
+class NamesTests(unittest.TestCase):
+    """Protected names are replaced by a code name (answer/names.py), found by fingerprint only."""
+
+    def setUp(self):
+        from answer import names
+        fake = {names.fingerprint(f): "sme_9" for f in ["Jane Quill Doe", "Quill Doe", "J Quill Doe", "Doe"]}
+        p = mock.patch.dict(names.PROTECTED, fake, clear=True)
+        p.start()
+        self.addCleanup(p.stop)
+        self.names = names
+
+    def test_every_form_is_replaced_once(self):
+        f = self.names.pseudonymize
+        self.assertEqual(f('"people": ["Ann Lee", "Jane Quill Doe"]'), '"people": ["Ann Lee", "sme_9"]')
+        self.assertEqual(f("see Quill-Doe et al. and Lee, A., Quill Doe, J., 2016"),
+                         "see sme_9 et al. and Lee, A., sme_9, J., 2016")
+        self.assertEqual(f("J. Quill Doe led it; Doe's plots"), "sme_9 led it; sme_9's plots")
+        self.assertEqual(f("Quill Lee and Doelittle stay"), "Quill Lee and Doelittle stay")
+
+    def test_no_real_name_is_written_in_the_code(self):
+        source = (Path(__file__).resolve().parent.parent / "answer" / "names.py").read_text(encoding="utf-8")
+        people = {p.split()[-1] for r in fetch.records().values() for p in r.people if len(p.split()) > 1}
+        self.assertGreater(len(people), 100)
+        import re
+        self.assertEqual([p for p in people if re.search(rf"\b{re.escape(p)}\b", source)], [])  # fingerprints only
