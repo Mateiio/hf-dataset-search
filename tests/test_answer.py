@@ -44,10 +44,13 @@ class CacheCase(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.cache = self.tmp / "cache"
         self.runs = self.tmp / "runs"
-        for target in ("answer.fetch.CACHE", "answer.sandbox.CACHE"):
+        for target in ("answer.fetch.CACHE", "answer.sandbox.CACHE", "answer.datachecks.CACHE"):
             p = mock.patch(target, self.cache)
             p.start()
             self.addCleanup(p.stop)
+        from answer import datachecks
+        datachecks.profile.cache_clear()
+        self.addCleanup(datachecks.profile.cache_clear)
         (self.cache / "hf001").mkdir(parents=True)
         (self.cache / "hf001" / ANNUAL).write_text(synthetic_annual(), encoding="utf-8")
 
@@ -314,7 +317,9 @@ TURNS = [
               answer=("Annual mean soil temperature at the Fisher station rose 0.5 °C "
                       "per decade from 2002 to 2025 (linear trend on 24 annual means)."),
               can_answer="yes", datasets=["HF001"], figures=["fig1.png"],
-              caveats=["One station only."])],
+              caveats=["One station only."], main_value=0.5, main_unit="°C per decade",
+              main_measure="soil temperature, linear trend of annual means",
+              main_dataset="HF001", main_years=[2002, 2025], direction="up")],
 ]
 
 
@@ -403,8 +408,13 @@ class WholeRunTests(CacheCase):
         self.assertAlmostEqual(s["est_cost_usd"], 0.0532, places=4)
         md = (run.dir / "answer.md").read_text(encoding="utf-8")
         for expected in ["![Figure 1](fig1.png)", "[step-01.py](step-01.py)",
-                         "found in the scripts' printed output: 4 of 4", "One station only."]:
+                         "found in the scripts' printed output: 4 of 4", "One station only.",
+                         "**Main result:** 0.5 °C per decade (soil temperature, linear trend of "
+                         "annual means; hf001, 2002 to 2025)",
+                         f"| {ANNUAL} | 2002 to 2025 |"]:          # years from the table itself
             self.assertIn(expected, md)
+        self.assertEqual(s["key_results"]["headline"]["years"], [2002, 2025])
+        self.assertEqual(s["key_results"]["direction"], "up")
         kinds = [json.loads(line)["kind"]
                  for line in (run.dir / "transcript.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual((kinds[0], kinds[-1]), ("start", "end"))

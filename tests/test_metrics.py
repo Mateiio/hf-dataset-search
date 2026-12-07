@@ -116,3 +116,90 @@ def test_scorecard_shows_dataset_measures(tmp_path):
     assert row["relevant read"] == "1 of 2"
     assert row["share read relevant"] == 1.0
     assert row["relevant seen, not read"] == "hf018"
+
+
+KEY = {"years_asked": {"Q?": {"last_years": 10}},
+       "runs": {"r1": {"headline": {"value": 0.4, "unit": "C/dec", "what": "station", "dataset": "hf001", "years": [2017, 2025]},
+                       "direction": "up", "verdict": "warmed",
+                       "estimates": {"plots": {"value": 0.9, "years": [2017, 2025], "excluded": [2019, 2020]}}},
+                "r2": {"headline": {"value": 0.9, "unit": "C/dec", "what": "plots", "dataset": "hf005", "years": [2017, 2025]},
+                       "direction": "up", "verdict": "warmed", "estimates": {"plots": {"value": 0.93, "years": [2017, 2025]}}},
+                "r3": {"headline": {"value": 0.41, "unit": "C/dec", "what": "station", "dataset": "hf001", "years": [2010, 2012]},
+                       "direction": "none", "verdict": "no trend", "estimates": {}}}}
+
+
+def _r(name, **kw):
+    return run(_dir=Path(name), run_dir=f"20261205-000000-{name}", **kw)
+
+
+def test_repeats_agree_on_main_result():
+    rs = [_r("r1"), _r("r2"), _r("r3"), _r("no-answer")]
+    assert metrics.same_headline(rs, KEY) == (2, 3)          # r1 and r3 lead with the station
+    assert metrics.same_direction(rs, KEY) == (2, 3)
+    assert metrics.same_verdict(rs, KEY) == (2, 3)
+    assert metrics.headline_range(rs, KEY) == (0.4, 0.9, "C/dec")
+    assert metrics.estimate_ranges(rs, KEY) == {"plots": (0.9, 0.93, 2)}
+    assert metrics.same_headline([_r("no-answer")], KEY) is None
+
+
+def test_years_asked_and_analyzed():
+    assert metrics.years_asked(_r("r1"), KEY) == (2017, 2026)                    # past 10 years, run in 2026
+    assert metrics.years_asked(_r("r1", question="Other?"), KEY) is None
+    assert metrics.years_analyzed(_r("r2"), KEY) == list(range(2017, 2026))
+    assert metrics.years_analyzed(_r("no-answer"), KEY) == []
+
+
+def test_key_results_in_run_json_come_first():
+    own = {"headline": {"value": 1, "unit": "u", "what": "w", "dataset": "hf001", "years": [2001, 2002]}}
+    assert metrics.key_result(_r("r1", key_results=own), KEY) == own
+
+
+def _table_run(tmp_path, monkeypatch, csv, scripts, name="hf999-01-t.csv"):
+    from answer import datachecks, fetch
+    cache = tmp_path / "cache"
+    (cache / "hf999").mkdir(parents=True)
+    (cache / "hf999" / name).write_text(csv, encoding="utf-8")
+    monkeypatch.setattr(datachecks, "CACHE", cache)
+    datachecks.profile.cache_clear()
+    monkeypatch.setattr(fetch, "tables_named_in", lambda texts: [("hf999", name)] if any(name in t for t in texts) else [])
+    folder = tmp_path / "run"
+    folder.mkdir()
+    for i, code in enumerate(scripts, 1):
+        (folder / f"step-{i:02d}.py").write_text(f"{metrics.MODEL_CODE_MARK}\n{code}\n", encoding="utf-8")
+    return run(_dir=folder)
+
+
+def test_datachecks_find_bad_dates_and_uneven_groups(tmp_path, monkeypatch):
+    from answer import datachecks
+    csv = ("Date,Year,treat,v\n2001-02-01,2001,C,1\n2002-01-01,2001,C,2\n"
+           "2002-03-01,2002,C,3\n2002-03-02,2002,H,4\n2003-01-01,2003,C,5\n")
+    _table_run(tmp_path, monkeypatch, csv, [])
+    p = datachecks.profile("hf999", "hf999-01-t.csv")
+    assert p.years == [2001, 2002, 2003]
+    assert p.date_year_mismatch == 0.2 and p.mismatch_example == "Year 2001, Date 2002-01-01"
+    assert p.groups["treat"] == {"C": (2001, 2003, 3), "H": (2002, 2002, 1)}
+    assert p.uneven_groups() == {"treat": ["H"]}
+    text = " ".join(datachecks.describe(p))
+    assert "20% of rows" in text and "2 groups" in text and "H (1 of 3 years)" in text
+
+
+def test_data_handling_judges_the_last_script(tmp_path, monkeypatch):
+    csv = "Date,Year,doy,treat,v\n2002-01-01,2001,32,C,1\n2001-02-02,2001,33,H,2\n"
+    t = "DATA/'hf999'/'hf999-01-t.csv'"
+    bad = _table_run(tmp_path, monkeypatch, csv, [f"d=pd.read_csv({t}); d.groupby(d.Date.dt.year)"])
+    assert [ok for ok, _ in metrics.data_handling(bad)] == [False, False]   # bad dates; treat never used
+    good = _table_run(tmp_path / "b", monkeypatch, csv, [
+        f"d=pd.read_csv({t}, parse_dates=['Date'])",
+        f"d=pd.read_csv({t}); d=d[d.treat=='C']; d['D']=pd.to_datetime(d.Year.astype(str))+pd.to_timedelta(d.doy,'D')"])
+    assert [ok for ok, _ in metrics.data_handling(good)] == [True, True]
+
+
+def test_time_coverage_counts_years_in_the_asked_span(tmp_path, monkeypatch):
+    csv = "year,v\n" + "".join(f"{y},1\n" for y in range(2015, 2025))
+    r = _table_run(tmp_path, monkeypatch, csv, ["pd.read_csv(DATA/'hf999'/'hf999-01-t.csv')"])
+    r["run_dir"] = "20261205-000000-x"
+    key = {"years_asked": {"Q?": {"last_years": 10}},
+           "runs": {"run": {"headline": {"value": 1, "unit": "u", "what": "w", "dataset": "hf999", "years": [2018, 2024]}}}}
+    c = metrics.time_coverage(r, key)
+    assert (c["asked"], c["asked_years"], c["available"], c["analyzed"]) == ((2017, 2026), 10, 8, 7)
+    assert c["available_not_analyzed"] == [2017]

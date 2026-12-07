@@ -38,6 +38,7 @@ from answer.sandbox import MODEL_CODE_MARK   # where the model's code starts in 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 QUESTION_LIST = EXAMPLES / "test-questions.json"
 GRADES = EXAMPLES / "ai-judge-grades.json"
+KEY_RESULTS = EXAMPLES / "key-results.json"
 
 
 # ---------------------------------------------------------------- loading
@@ -261,6 +262,228 @@ def data_agreement(runs) -> float | None:
     return statistics.mean(len(a & b) / len(a | b) if a | b else 1.0 for a, b in pairs)
 
 
+# ---------------------------------------------------------------- main results, from the answer
+
+def load_key_results(path=KEY_RESULTS) -> dict:
+    """examples/key-results.json: {"years_asked": {...}, "runs": {run folder: {...}}}."""
+    p = Path(path)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"years_asked": {}, "runs": {}}
+
+
+_KEY = None
+
+
+def key_result(run, key_results: dict | None = None) -> dict | None:
+    """The run's main result: headline (value, unit, what, dataset, years), direction,
+    verdict and named estimates. New runs report it in final_answer (run.json
+    "key_results"); for saved runs it was read from the answer into key-results.json."""
+    global _KEY
+    if run.get("key_results"):
+        return run["key_results"]
+    if key_results is None:
+        _KEY = _KEY or load_key_results()
+        key_results = _KEY
+    return key_results["runs"].get(Path(run.get("_dir", "")).name)
+
+
+def _most_common_share(values):
+    """(count of the most common value, how many values), ignoring None."""
+    values = [v for v in values if v is not None]
+    if not values:
+        return None
+    from collections import Counter
+    return Counter(values).most_common(1)[0][1], len(values)
+
+
+def same_headline(runs, key_results=None):
+    """Same main result: how many repeats lead with the same figure (same dataset and
+    measure), out of the repeats that handed in an answer. (count, of)."""
+    heads = [key_result(r, key_results) for r in runs]
+    return _most_common_share([(h["headline"]["dataset"], h["headline"]["what"]) if h else None for h in heads])
+
+
+def same_direction(runs, key_results=None):
+    """Same direction: how many repeats agree on the direction of the main result
+    (up, down, none; found or none found), out of those that answered. (count, of)."""
+    return _most_common_share([(key_result(r, key_results) or {}).get("direction") for r in runs])
+
+
+def same_verdict(runs, key_results=None):
+    """Same conclusion: how many repeats reach the same one-line conclusion, out of those that answered."""
+    return _most_common_share([(key_result(r, key_results) or {}).get("verdict") for r in runs])
+
+
+def headline_range(runs, key_results=None):
+    """Range of the main result across repeats: (lowest, highest, unit), when all share a unit."""
+    heads = [h["headline"] for h in (key_result(r, key_results) for r in runs) if h]
+    if not heads or len({h["unit"] for h in heads}) > 1:
+        return None
+    vals = [h["value"] for h in heads]
+    return min(vals), max(vals), heads[0]["unit"]
+
+
+def estimate_ranges(runs, key_results=None) -> dict:
+    """For each named estimate (the same quantity in several repeats):
+    {name: (lowest, highest, number of repeats that report it)}."""
+    by = {}
+    for r in runs:
+        for name, e in ((key_result(r, key_results) or {}).get("estimates") or {}).items():
+            by.setdefault(name, []).append(e["value"])
+    return {n: (min(v), max(v), len(v)) for n, v in by.items()}
+
+
+# ---------------------------------------------------------------- years
+
+def _run_year(run) -> int:
+    m = re.match(r"(\d{4})", run.get("run_dir") or Path(run.get("_dir", "")).name)
+    return int(m.group(1)) if m else 2026
+
+
+def years_asked(run, key_results=None):
+    """Years asked: the span the question asks about, as (first, last), from
+    "the past N years" in key-results.json; None when the question sets no span."""
+    key_results = key_results or load_key_results()
+    n = (key_results.get("years_asked", {}).get(run["question"]) or {}).get("last_years")
+    if not n:
+        return None
+    y = _run_year(run)
+    return y - n + 1, y
+
+
+def years_analyzed(run, key_results=None) -> list[int]:
+    """Years analyzed: the years of data behind the main result, without the years the
+    run left out inside that span."""
+    h = key_result(run, key_results)
+    if not h or not h["headline"].get("years"):
+        return []
+    a, b = h["headline"]["years"]
+    left_out = set()
+    for e in (h.get("estimates") or {}).values():
+        if e.get("years") == [a, b] and e.get("excluded"):
+            x, z = e["excluded"]
+            left_out |= set(range(x, z + 1))
+    return [y for y in range(a, b + 1) if y not in left_out]
+
+
+def years_available(run, key_results=None) -> list[int]:
+    """Years available: years present in the tables of the main result's dataset(s)
+    that the run's scripts read (from the data, not the dataset's description)."""
+    from answer import datachecks
+    h = key_result(run, key_results)
+    if not h:
+        return []
+    datasets = set(h["headline"]["dataset"].split("+"))
+    years = set()
+    for d, f in tables_read(run):
+        if d in datasets:
+            years |= set(datachecks.profile(d, f).years)
+    return sorted(years)
+
+
+def tables_read(run) -> list[tuple[str, str]]:
+    """(dataset, file) of every table named in the run's scripts."""
+    from answer import fetch
+    folder = Path(run.get("_dir", ""))
+    if not run.get("_dir"):
+        return []
+    return fetch.tables_named_in(s.read_text(encoding="utf-8").split(MODEL_CODE_MARK)[-1]
+                                 for s in sorted(folder.glob("step-*.py")))
+
+
+def time_coverage(run, key_results=None) -> dict | None:
+    """Time coverage of the main result, as counts of years:
+    asked (in the span the question asks about), available (in the data, inside that
+    span), analyzed (used for the main result, inside that span). When the question
+    sets no span, the span is all years the data holds. None without a main result."""
+    analyzed = set(years_analyzed(run, key_results))
+    if not analyzed:
+        return None
+    available = set(years_available(run, key_results))
+    asked = years_asked(run, key_results)
+    window = set(range(asked[0], asked[1] + 1)) if asked else (available or analyzed)
+    return {"asked": asked, "asked_years": len(window),
+            "available": len(available & window), "analyzed": len(analyzed & window),
+            "available_not_analyzed": sorted((available & window) - analyzed)}
+
+
+# ---------------------------------------------------------------- data checks
+
+def data_warnings(run) -> list[str]:
+    """Data warnings: problems found in the tables this run's scripts read (dates that
+    contradict the year column, treatment groups, groups missing in some years), in
+    plain sentences. See answer/datachecks.py."""
+    from answer import datachecks
+    out = []
+    for d, f in tables_read(run):
+        out += [s for s in datachecks.describe(datachecks.profile(d, f))[1:]]
+    return out
+
+
+def model_code(run) -> str:
+    """All code the model wrote in this run, scripts in order."""
+    folder = Path(run.get("_dir", ""))
+    if not run.get("_dir"):
+        return ""
+    return "\n".join(s.read_text(encoding="utf-8").split(MODEL_CODE_MARK)[-1]
+                     for s in sorted(folder.glob("step-*.py")))
+
+
+def _mentions(code: str, column: str) -> bool:
+    c = re.escape(column)
+    return bool(re.search(rf"""['"]{c}['"]|\.{c}\b""", code))
+
+
+def _last_script_reading(run, file: str) -> tuple[str, str] | None:
+    """(script name, model code) of the last script that names this table: normally
+    the one behind the reported figures."""
+    last = None
+    for s in sorted(Path(run["_dir"]).glob("step-*.py")):
+        code = s.read_text(encoding="utf-8").split(MODEL_CODE_MARK)[-1]
+        if file in code:
+            last = (s.name, code)
+    return last
+
+
+def data_handling(run) -> list[tuple[bool, str]]:
+    """Data handling: for each problem data_warnings finds, whether the run dealt with
+    it, as (handled, sentence). Checks two things:
+    - a date column that gives another year than the year column: not handled when the
+      last script reading the table takes years or months from the date column
+      (.dt. or parse_dates) without rebuilding dates from the year column;
+    - a table split into treatment groups: not handled when no script mentions the
+      group column (so the groups were probably pooled).
+    A plain look at the code: it can miss a fix written another way."""
+    from answer import datachecks
+    if not run.get("_dir"):
+        return []
+    code = model_code(run)
+    out = []
+    for d, f in tables_read(run):
+        p = datachecks.profile(d, f)
+        if p.date_year_mismatch:
+            last = _last_script_reading(run, f)
+            if last:
+                name, c = last
+                dc, yc = re.escape(p.date_column), re.escape(p.year_column)
+                uses_date = re.search(rf"""(\.{dc}|\[['"]{dc}['"]\])\.dt\.|parse_dates=\[?['"]{dc}""", c)
+                rebuilds = re.search(rf"""['".]{yc}\b""", c) and not uses_date
+                if uses_date:
+                    out.append((False, f"{name} takes years or months from the {p.date_column} column of {f}, "
+                                f"which gives the wrong year in {p.date_year_mismatch:.0%} of rows."))
+                elif rebuilds:
+                    out.append((True, f"{name} uses the {p.year_column} column of {f}, not its "
+                                f"{p.date_column} column, which gives the wrong year in "
+                                f"{p.date_year_mismatch:.0%} of rows."))
+        for col, vals in p.groups.items():
+            if len(vals) > 1:
+                if _mentions(code, col):
+                    out.append((True, f"Scripts use the {col} column of {f} ({len(vals)} groups)."))
+                else:
+                    out.append((False, f"{f} has {len(vals)} {col} groups, but no script mentions the "
+                                f"{col} column: groups were probably pooled."))
+    return out
+
+
 def run_metrics(run) -> dict:
     """The metrics that depend only on this one run, as plain data. The agent
     saves these into run.json and answer.md when each run ends. Metrics that
@@ -354,6 +577,13 @@ def summarize(group, grades: Grades | None = None) -> dict:
         "relevant read": [relevant_read(r, grades) for r in group],
         "share read relevant": [read_precision(r, grades) for r in group],
         "relevant seen, not read": sorted({d for r in group for d in relevant_seen_not_read(r, grades)}),
+        "answered": sum(1 for r in group if key_result(r)),
+        "same main result": same_headline(group),
+        "same direction": same_direction(group),
+        "same conclusion": same_verdict(group),
+        "main result range": headline_range(group),
+        "time coverage": [time_coverage(r) for r in group],
+        "data problems": [data_handling(r) for r in group],
         "numbers found": sum(f for f, _ in traced),
         "numbers in answer": sum(t for _, t in traced),
         "scripts failed": sum(scripts_failed(r) for r in group),
@@ -368,6 +598,35 @@ def _counts_of(pairs) -> str:
     if not pairs:
         return "not graded"
     return ", ".join(str(k) for k, _ in pairs) + f" of {pairs[0][1]}"
+
+
+def _share(pair) -> str:
+    return "-" if pair is None else f"{pair[0]} of {pair[1]}"
+
+
+def _range(r) -> str:
+    if r is None:
+        return "-"
+    lo, hi, unit = r
+    return f"{lo:g} {unit}" if lo == hi else f"{lo:g} to {hi:g} {unit}"
+
+
+def _years(coverages) -> str:
+    """"24, 24, 27 of 30 asked (26-27 in the data)": years analyzed per answered repeat."""
+    cs = [c for c in coverages if c]
+    if not cs:
+        return "-"
+    avail = sorted({c["available"] for c in cs})
+    span = "asked" if cs[0]["asked"] else "in the data"
+    return (", ".join(str(c["analyzed"]) for c in cs) + f" of {cs[0]['asked_years']} {span}"
+            + (f" ({'-'.join(map(str, [avail[0], avail[-1]] if len(avail) > 1 else avail))} in the data)"
+               if cs[0]["asked"] else ""))
+
+
+def _handled(per_run) -> str:
+    """"4 of 5": problems handled, over all problems found, in all repeats."""
+    flat = [ok for problems in per_run for ok, _ in problems]
+    return "-" if not flat else f"{sum(flat)} of {len(flat)}"
 
 
 def scorecard(runs, grades: Grades | None = None):
@@ -391,6 +650,11 @@ def scorecard(runs, grades: Grades | None = None):
             "share read relevant": "-" if not [x for x in s["share read relevant"] if x is not None]
                                    else round(statistics.mean(x for x in s["share read relevant"] if x is not None), 2),
             "relevant seen, not read": ", ".join(s["relevant seen, not read"]) or "-",
+            "same main result": _share(s["same main result"]),
+            "same direction": _share(s["same direction"]),
+            "main result range": _range(s["main result range"]),
+            "years analyzed": _years(s["time coverage"]),
+            "data problems handled": _handled(s["data problems"]),
             "numbers traced": f"{s['numbers found']} of {s['numbers in answer']}",
             "median seconds": round(s["median seconds"]),
             "median cost $": round(s["median cost $"], 2),
