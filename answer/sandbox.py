@@ -6,9 +6,12 @@ it can be re-run by hand later and gives the same output. It runs in a separate
 Python process, inside the run folder, with a time limit.
 
 `check()` refuses scripts that start other programs, open network connections
-or delete files. It catches accidents, not a determined attacker: this is not
-a security sandbox. Use `--confirm` to read and approve each script before it
-runs.
+or delete files. The script then runs under guard.py, which refuses reading or
+listing anything outside the run folder and the downloaded tables (so a script
+cannot see other runs, the repository or .env) and writing outside the run
+folder. Together they catch accidents and a curious model, not a determined
+attacker: this is not a security sandbox. Use `--confirm` to read and approve
+each script before it runs.
 """
 
 from __future__ import annotations
@@ -17,11 +20,16 @@ import ast
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from answer.config import CACHE, SCRIPT_TIMEOUT_S
+
+GUARD = Path(__file__).resolve().parent / "guard.py"
+# matplotlib's font cache, kept outside the run folder and the repository
+MPL_CONFIG = Path(tempfile.gettempdir()) / "answer-matplotlib"
 
 BANNED_MODULES = {
     "subprocess", "socket", "requests", "urllib", "urllib3", "http", "httpx",
@@ -51,6 +59,7 @@ DATA = next((p / "data" / "answer-cache" for p in OUT.parents if (p / "answer").
             (OUT / {data_rel!r}).resolve())
 # ---- written by the model from here on ----
 '''
+MODEL_CODE_MARK = HEADER.rstrip("\n").splitlines()[-1]   # where the model's code starts
 
 
 def check(code: str) -> list[str]:
@@ -106,9 +115,12 @@ def _listing(folder: Path) -> dict[str, float]:
             for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
 
 
-def _env() -> dict:
+def _env(tmp: str) -> dict:
+    """The script's environment. TMP, TEMP and TMPDIR point to its own empty
+    temp folder, the only temp space guard.py lets it use."""
     env = dict(os.environ)
-    env.update({"MPLBACKEND": "Agg", "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"})
+    env.update({"MPLBACKEND": "Agg", "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1",
+                "MPLCONFIGDIR": str(MPL_CONFIG), "TMP": tmp, "TEMP": tmp, "TMPDIR": tmp})
     return env
 
 
@@ -137,8 +149,10 @@ def execute(script: Path, timeout: int = SCRIPT_TIMEOUT_S, save: bool = True) ->
     step = int(script.stem.split("-")[1])
     before = _listing(run_dir)
     t0 = time.perf_counter()
+    tmp = tempfile.TemporaryDirectory(prefix="answer-script-", ignore_cleanup_errors=True)
     try:
-        p = subprocess.run([sys.executable, script.name], cwd=run_dir, env=_env(),
+        p = subprocess.run([sys.executable, str(GUARD), str(CACHE), script.name],
+                           cwd=run_dir, env=_env(tmp.name),
                            stdin=subprocess.DEVNULL, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=timeout)
         code, out, err = p.returncode, p.stdout, p.stderr
@@ -147,6 +161,8 @@ def execute(script: Path, timeout: int = SCRIPT_TIMEOUT_S, save: bool = True) ->
             return b.decode("utf-8", "replace") if isinstance(b, bytes) else (b or "")
         code, out = None, text(e.stdout)
         err = text(e.stderr) + f"\nStopped after {timeout} s (time limit)."
+    finally:
+        tmp.cleanup()
     seconds = time.perf_counter() - t0
     after = _listing(run_dir)
     own = {script.name, script.with_suffix(".out.txt").name}

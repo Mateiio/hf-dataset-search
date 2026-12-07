@@ -66,3 +66,53 @@ def test_search_found_core_reads_the_transcript():
     assert metrics.search_hits(runs[0])            # this run searched
     assert metrics.search_found_core(runs[0]) is True
     assert metrics.search_found_core(run(question="New?")) is None
+
+
+def _run_with_scripts(tmp_path, scripts, hits=(), **kw):
+    """A run folder with step-NN.py scripts and, if given, one search in transcript.jsonl."""
+    import json
+    for i, code in enumerate(scripts, 1):
+        (tmp_path / f"step-{i:02d}.py").write_text(
+            "DATA = 'hf999 in the header is not model code'\n"
+            f"{metrics.MODEL_CODE_MARK}\n{code}\n", encoding="utf-8")
+    if hits:
+        result = "\n".join(f"{n}. {d} some title" for n, d in enumerate(hits, 1))
+        (tmp_path / "transcript.jsonl").write_text(
+            json.dumps({"kind": "tool", "name": "search_datasets", "result": result}) + "\n",
+            encoding="utf-8")
+    return run(_dir=tmp_path, **kw)
+
+
+def test_datasets_read_come_from_model_code(tmp_path):
+    r = _run_with_scripts(tmp_path, [
+        "df = pd.read_csv(DATA / 'hf005' / 'hf005-04-annual.csv')",
+        "x = pd.read_csv(DATA / 'HF300' / 'hf300-01.csv')  # hf3001 is not an id"],
+        tables=[{"dataset": "hf267"}])
+    assert metrics.datasets_read(r) == {"hf005", "hf300"}      # hf267 downloaded but never read
+    assert metrics.datasets_read(run()) == set()               # no run folder
+
+
+def test_relevant_read_precision_and_misses(tmp_path):
+    grades = metrics.Grades({"Q?": {"hf005": (3, 3), "hf018": (2, 3), "hf006": (2, 2),
+                                    "hf300": (2, 1), "hf001": (1, 1)}})
+    assert metrics.relevant_datasets("Q?", grades) == {"hf005", "hf018", "hf006"}
+    r = _run_with_scripts(tmp_path, ["DATA / 'hf005'", "DATA / 'hf300'"],
+                          hits=["hf005", "hf018", "hf300", "hf001"])
+    assert metrics.relevant_read(r, grades) == (1, 3)
+    assert metrics.read_precision(r, grades) == 0.5            # hf300 sums to 3: not relevant
+    assert metrics.relevant_seen_not_read(r, grades) == ["hf018"]
+    assert metrics.relevant_not_seen(r, grades) == ["hf006"]
+    ungraded = run(question="New?", _dir=tmp_path)
+    assert metrics.relevant_read(ungraded, grades) is None
+    assert metrics.read_precision(ungraded, grades) is None
+    assert metrics.relevant_not_seen(run(), grades) is None    # no transcript
+
+
+def test_scorecard_shows_dataset_measures(tmp_path):
+    grades = metrics.Grades({"Q?": {"hf005": (3, 3), "hf018": (2, 3)}})
+    r = _run_with_scripts(tmp_path, ["DATA / 'hf005'"], hits=["hf005", "hf018"],
+                          _q=0, _batch="batch-20261205-170202", model="claude-opus-5-5")
+    row = metrics.scorecard([r], grades).iloc[0]
+    assert row["relevant read"] == "1 of 2"
+    assert row["share read relevant"] == 1.0
+    assert row["relevant seen, not read"] == "hf018"

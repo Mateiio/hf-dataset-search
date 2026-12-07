@@ -33,6 +33,8 @@ import sys
 from itertools import combinations
 from pathlib import Path
 
+from answer.sandbox import MODEL_CODE_MARK   # where the model's code starts in a script
+
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 QUESTION_LIST = EXAMPLES / "test-questions.json"
 GRADES = EXAMPLES / "ai-judge-grades.json"
@@ -151,6 +153,65 @@ def search_found_core(run, grades: Grades | None = None):
     return bool(set(hits) & core)
 
 
+def relevant_datasets(question: str, grades: Grades | None = None) -> set[str]:
+    """Relevant datasets: those whose two AI-judge grades add up to 4 or more
+    (core + useful, or both useful) for this question."""
+    grades = load_grades() if grades is None else grades
+    return {d for d, (a, b) in grades[question].items() if a + b >= 4}
+
+
+
+
+def datasets_read(run) -> set[str]:
+    """Datasets read: datasets whose id (hfNNN, as a DATA folder or in a table's
+    file name) appears in the code the model wrote in this run's scripts. Unlike
+    datasets_analyzed, it leaves out tables downloaded but never read, and counts
+    tables a script read from the cache without downloading them in this run."""
+    folder = Path(run.get("_dir", ""))
+    if not run.get("_dir"):
+        return set()
+    found = set()
+    for script in sorted(folder.glob("step-*.py")):
+        code = script.read_text(encoding="utf-8").split(MODEL_CODE_MARK)[-1]
+        found |= {d.lower() for d in re.findall(r"(?<![a-z0-9])(hf\d{3})(?!\d)", code, re.I)}
+    return found
+
+
+def relevant_read(run, grades: Grades | None = None):
+    """Relevant datasets read: (relevant datasets the scripts read, relevant
+    datasets for the question). None if the question has no grades."""
+    relevant = relevant_datasets(run["question"], grades)
+    if not relevant:
+        return None
+    return len(datasets_read(run) & relevant), len(relevant)
+
+
+def read_precision(run, grades: Grades | None = None):
+    """Share of read datasets that are relevant: relevant datasets read divided by
+    all datasets read. 1 means every dataset the scripts read is relevant. None if
+    the question has no grades or the scripts read no dataset."""
+    relevant = relevant_datasets(run["question"], grades)
+    read = datasets_read(run)
+    if not relevant or not read:
+        return None
+    return len(read & relevant) / len(read)
+
+
+def relevant_seen_not_read(run, grades: Grades | None = None) -> list[str]:
+    """Relevant datasets the agent's searches showed it but its scripts never read."""
+    relevant = relevant_datasets(run["question"], grades)
+    read = datasets_read(run)
+    return [d for d in search_hits(run) if d in relevant and d not in read]
+
+
+def relevant_not_seen(run, grades: Grades | None = None) -> list[str] | None:
+    """Relevant datasets no search in this run returned. None without a transcript."""
+    hits = search_hits(run)
+    if not hits:
+        return None
+    return sorted(relevant_datasets(run["question"], grades) - set(hits))
+
+
 def numbers_traced(run) -> tuple[int, int]:
     """Numbers traced: (numbers in the answer found in what the scripts printed,
     all numbers in the answer). The agent's report.py does the matching when the
@@ -217,7 +278,9 @@ def run_metrics(run) -> dict:
     }
 
 
-RUN_METRICS = [finished, datasets_analyzed, search_found_core, used_core_dataset, numbers_traced, scripts_failed, seconds, cost_usd, how_it_ended]
+RUN_METRICS = [finished, datasets_analyzed, search_found_core, used_core_dataset,
+               datasets_read, relevant_read, read_precision, relevant_seen_not_read, relevant_not_seen,
+               numbers_traced, scripts_failed, seconds, cost_usd, how_it_ended]
 GROUP_METRICS = [data_agreement]
 
 
@@ -247,6 +310,10 @@ def per_run(runs, grades: Grades | None = None):
             "search found core": search_found_core(r, grades),
             "used core dataset": used_core_dataset(r, grades),
             "datasets analyzed": ", ".join(sorted(datasets_analyzed(r))),
+            "datasets read": ", ".join(sorted(datasets_read(r))),
+            "relevant read": _of(relevant_read(r, grades)),
+            "share read relevant": _round(read_precision(r, grades)),
+            "relevant seen, not read": ", ".join(relevant_seen_not_read(r, grades)),
             "numbers found": found, "numbers in answer": total,
             "scripts failed": scripts_failed(r), "seconds": round(seconds(r)),
             "cost $": round(cost_usd(r), 3), "ended": how_it_ended(r), "folder": r["_dir"].name,
@@ -254,6 +321,14 @@ def per_run(runs, grades: Grades | None = None):
     table = pd.DataFrame(rows, index=range(1, len(rows) + 1))
     table["repeat"] = table["repeat"].astype("Int64")
     return table
+
+
+def _of(pair) -> str:
+    return "not graded" if pair is None else f"{pair[0]} of {pair[1]}"
+
+
+def _round(x, digits=2):
+    return None if x is None else round(x, digits)
 
 
 def group_runs(runs) -> dict:
@@ -276,12 +351,23 @@ def summarize(group, grades: Grades | None = None) -> dict:
         "search found core": None if all(f is None for f in found) else sum(bool(f) for f in found),
         "used core dataset": None if core[0] is None else sum(core),
         "same data each run": data_agreement(group),
+        "relevant read": [relevant_read(r, grades) for r in group],
+        "share read relevant": [read_precision(r, grades) for r in group],
+        "relevant seen, not read": sorted({d for r in group for d in relevant_seen_not_read(r, grades)}),
         "numbers found": sum(f for f, _ in traced),
         "numbers in answer": sum(t for _, t in traced),
         "scripts failed": sum(scripts_failed(r) for r in group),
         "median seconds": statistics.median(seconds(r) for r in group),
         "median cost $": statistics.median(cost_usd(r) for r in group),
     }
+
+
+def _counts_of(pairs) -> str:
+    """[(2, 14), (3, 14)] -> "2, 3 of 14": one count per repeat."""
+    pairs = [p for p in pairs if p is not None]
+    if not pairs:
+        return "not graded"
+    return ", ".join(str(k) for k, _ in pairs) + f" of {pairs[0][1]}"
 
 
 def scorecard(runs, grades: Grades | None = None):
@@ -301,6 +387,10 @@ def scorecard(runs, grades: Grades | None = None):
             "used core dataset": "not graded" if s["used core dataset"] is None
                                  else f"{s['used core dataset']} of {s['runs']}",
             "same data each run": "-" if s["same data each run"] is None else round(s["same data each run"], 2),
+            "relevant read": _counts_of(s["relevant read"]),
+            "share read relevant": "-" if not [x for x in s["share read relevant"] if x is not None]
+                                   else round(statistics.mean(x for x in s["share read relevant"] if x is not None), 2),
+            "relevant seen, not read": ", ".join(s["relevant seen, not read"]) or "-",
             "numbers traced": f"{s['numbers found']} of {s['numbers in answer']}",
             "median seconds": round(s["median seconds"]),
             "median cost $": round(s["median cost $"], 2),

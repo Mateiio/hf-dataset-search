@@ -188,6 +188,55 @@ class SandboxTests(CacheCase):
         (self.tmp / "outside.png").write_bytes(b"x")
         self.assertTrue(tools.check_final(run, "An answer.", ["hf001"], ["../outside.png"]))
 
+    def test_script_cannot_look_outside_its_run_and_data(self):
+        # gpt-oss:20b listed the runs folder with os.listdir('..') (run 235510, step 12).
+        run_dir = self.tmp / "runs" / "this-run"
+        run_dir.mkdir(parents=True)
+        other = self.tmp / "runs" / "other-run"
+        other.mkdir()
+        (other / "answer.md").write_text("another run", encoding="utf-8")
+        tries = {
+            "list the runs folder": "import os\nprint(os.listdir('..'))",
+            "list with pathlib": "print(list(OUT.parent.iterdir()))",
+            "read another run": "print(open('../other-run/answer.md').read())",
+            "read after chdir": "import os\nos.chdir('..')\nprint(open('other-run/answer.md').read())",
+            "write outside": "open('../leak.txt', 'w').write('x')",
+            "rename into another run": "open('x.txt', 'w').write('x')\nimport os\nos.rename('x.txt', '../other-run/x.txt')",
+        }
+        for i, (what, code) in enumerate(tries.items(), 1):
+            res = sandbox.run(code, run_dir, i, "m", "q")
+            self.assertFalse(res.ok, what)
+            self.assertIn("PermissionError", res.stderr, what)
+            self.assertNotIn("other-run", res.stdout, what)
+        self.assertFalse((self.tmp / "runs" / "leak.txt").exists())
+        self.assertEqual(sorted(p.name for p in other.iterdir()), ["answer.md"])
+
+    def test_script_can_use_its_run_data_and_temp(self):
+        run_dir = self.tmp / "run"
+        run_dir.mkdir()
+        code = ("import os, tempfile, glob\n"
+                "print(sorted(os.listdir(DATA / 'hf001')))\n"
+                "os.makedirs('work', exist_ok=True)\n"
+                "open('work/a.csv', 'w').write('1')\n"
+                "print(glob.glob('work/*.csv'))\n"
+                "with tempfile.NamedTemporaryFile('w', delete=False) as f: f.write('x')\n"
+                "print(open(f.name).read())\n")
+        res = sandbox.run(code, run_dir, 1, "m", "q")
+        self.assertTrue(res.ok, res.stderr)
+        self.assertIn(ANNUAL, res.stdout)
+        self.assertIn("a.csv", res.stdout)
+
+    def test_rerun_copy_reaches_the_same_data(self):
+        # Scripts from before Dec 5 find DATA by a fixed relative path only.
+        from answer.__main__ import _moved_script
+        old = ("OUT = Path(__file__).resolve().parent\n"
+               "DATA = (OUT / '../../data/answer-cache').resolve()\n"
+               f"{sandbox.MODEL_CODE_MARK}\nx = (OUT / 'keep/this').resolve()\n")
+        run_dir, work = self.tmp / "examples" / "q1", self.tmp / "runs" / "_rerun" / "q1"
+        moved = _moved_script(old, run_dir, work)
+        self.assertIn("DATA = (OUT / '../../../data/answer-cache').resolve()", moved)
+        self.assertTrue(moved.endswith("x = (OUT / 'keep/this').resolve()\n"))   # model code as it was
+
     def test_time_limit(self):
         run_dir = self.tmp / "run2"
         run_dir.mkdir()
@@ -360,9 +409,14 @@ class WholeRunTests(CacheCase):
                  for line in (run.dir / "transcript.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual((kinds[0], kinds[-1]), ("start", "end"))
 
-        # Re-running the saved scripts reproduces their output without the model.
-        with mock.patch("sys.stdout", new=io.StringIO()):
+        # Re-running the saved scripts reproduces their output without the model,
+        # in a fresh copy: the saved run folder is not changed.
+        before = {p.name: p.read_bytes() for p in run.dir.iterdir()}
+        with mock.patch("sys.stdout", new=io.StringIO()), \
+                mock.patch("answer.config.RUNS", self.runs):
             self.assertEqual(rerun(run.dir), 0)
+        self.assertEqual({p.name: p.read_bytes() for p in run.dir.iterdir()}, before)
+        self.assertTrue((self.runs / "_rerun" / run.dir.name / "fig1.png").exists())
 
     def test_final_answer_alongside_a_script(self):
         # The model runs its last script and answers in the same turn; the

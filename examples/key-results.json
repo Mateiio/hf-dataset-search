@@ -1,0 +1,179 @@
+{
+  "about": "Main results of the saved runs, read from each run's answer text. headline is the figure the answer gives as its answer (when it gives several, the one it recommends). estimates holds figures with the same name across runs, so repeats can be compared. years is [first, last] of the data behind the figure; excluded lists years the run left out inside that span. Runs that handed in no answer are not listed. Written by Claude on 2026-12-06 from the answers in run.json; not yet checked by a person. New runs should report these in final_answer instead.",
+  "years_asked": {
+    "What are trends over the past 30 years in soil temperatures at the Harvard Forest?": {"last_years": 30},
+    "What are trends in canopy nitrogen over time at the Harvard Forest?": {"last_years": null},
+    "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?": {"last_years": 10}
+  },
+  "runs": {
+    "plotkin-q1-soil-temperature": {
+      "headline": {"value": 0.41, "unit": "°C per decade", "what": "Fisher station soil, 10 cm, linear trend", "dataset": "hf001", "years": [2002, 2025]},
+      "direction": "up",
+      "verdict": "warmed",
+      "estimates": {
+        "hf001 Fisher soil trend, °C per decade": {"value": 0.41, "years": [2002, 2025]},
+        "hf005 control plots, change between periods, °C": {"value": 2.19, "years": [1992, 2023], "excluded": [2001, 2012]}
+      }
+    },
+    "20261205-170202-what-are-trends-over-the-past-opus-5-5": {
+      "headline": {"value": 0.41, "unit": "°C per decade", "what": "Fisher station soil, 10 cm, linear trend", "dataset": "hf001", "years": [2002, 2025]},
+      "direction": "up",
+      "verdict": "warmed",
+      "estimates": {
+        "hf001 Fisher soil trend, °C per decade": {"value": 0.41, "years": [2002, 2025]},
+        "hf005 control plots trend, °C per decade": {"value": 0.89, "years": [1992, 2023], "complete_years": 21}
+      }
+    },
+    "20261205-170427-what-are-trends-over-the-past-opus-5-5": {
+      "headline": {"value": 0.41, "unit": "°C per decade", "what": "Fisher station soil, 10 cm, linear trend", "dataset": "hf001", "years": [2002, 2025]},
+      "direction": "up",
+      "verdict": "warmed",
+      "estimates": {
+        "hf001 Fisher soil trend, °C per decade": {"value": 0.41, "years": [2002, 2025]},
+        "hf005 control plots trend, °C per decade": {"value": 0.88, "years": [1992, 2023], "complete_years": 22, "excluded": [1999, 2005]}
+      }
+    },
+    "20261205-170835-what-are-trends-over-the-past-opus-5-5": {
+      "headline": {"value": 0.41, "unit": "°C per decade", "what": "Fisher station soil, 10 cm, linear trend", "dataset": "hf001", "years": [2002, 2025]},
+      "direction": "up",
+      "verdict": "warmed",
+      "estimates": {
+        "hf001 Fisher soil trend, °C per decade": {"value": 0.41, "years": [2002, 2025]},
+        "hf005 control plots trend, °C per decade": {"value": 0.93, "years": [1992, 2023], "complete_years": 28}
+      }
+    },
+    "20261205-171053-what-are-trends-over-the-past-opus-5-5": {
+      "headline": {"value": 0.93, "unit": "°C per decade", "what": "Prospect Hill control plots soil, 5 cm, linear trend", "dataset": "hf005", "years": [1992, 2023]},
+      "direction": "up",
+      "verdict": "warmed",
+      "estimates": {
+        "hf001 Fisher soil trend, °C per decade": {"value": 0.41, "years": [2002, 2025]},
+        "hf005 control plots trend, °C per decade": {"value": 0.93, "years": [1992, 2023], "complete_years": 28}
+      }
+    },
+    "20261205-171452-what-are-trends-over-the-past-opus-5-5": {
+      "headline": {"value": 0.41, "unit": "°C per decade", "what": "Fisher station soil, 10 cm, linear trend", "dataset": "hf001", "years": [2002, 2025]},
+      "direction": "up",
+      "verdict": "warmed",
+      "estimates": {
+        "hf001 Fisher soil trend, °C per decade": {"value": 0.41, "years": [2002, 2025]},
+        "hf005 control plots trend, °C per decade": {"value": 0.89, "years": [1992, 2023], "complete_years": 22}
+      }
+    },
+    "20261205-235236-what-are-trends-over-the-past-gpt-oss-20b": {
+      "headline": {"value": 0.96, "unit": "°C per decade", "what": "Prospect Hill control plots soil, 5 cm, linear trend", "dataset": "hf005", "years": [1994, 2023]},
+      "direction": "up",
+      "verdict": "warmed",
+      "estimates": {
+        "hf005 control plots trend, °C per decade": {"value": 0.96, "years": [1994, 2023], "complete_years": 30}
+      }
+    },
+    "plotkin-q2-canopy-nitrogen": {
+      "headline": {"value": 0.095, "unit": "%N per decade", "what": "oak foliar N, control plot, linear trend (p = 0.06)", "dataset": "hf008", "years": [1988, 2011]},
+      "direction": "none",
+      "verdict": "no clear trend in control plots; rise where nitrogen was added",
+      "estimates": {
+        "control oak trend, %N per decade": {"value": 0.095, "years": [1988, 2011]},
+        "high-N oak trend, %N per decade": {"value": 0.27, "years": [1988, 2011]}
+      }
+    },
+    "20261205-170317-what-are-trends-in-canopy-nitrogen-opus-5-5": {
+      "headline": {"value": 0.095, "unit": "%N per decade", "what": "oak foliar N, control plot, linear trend (p = 0.06)", "dataset": "hf008", "years": [1988, 2011]},
+      "direction": "none",
+      "verdict": "no clear trend in control plots; rise where nitrogen was added",
+      "estimates": {
+        "control oak trend, %N per decade": {"value": 0.095, "years": [1988, 2011]},
+        "high-N oak trend, %N per decade": {"value": 0.27, "years": [1988, 2011]}
+      }
+    },
+    "20261205-170551-what-are-trends-in-canopy-nitrogen-opus-5-5": {
+      "headline": {"value": 0.095, "unit": "%N per decade", "what": "oak foliar N, control plot, linear trend (p = 0.06)", "dataset": "hf008", "years": [1988, 2011]},
+      "direction": "none",
+      "verdict": "no clear trend in control plots; rise where nitrogen was added",
+      "estimates": {
+        "control oak trend, %N per decade": {"value": 0.095, "years": [1988, 2011]},
+        "high-N oak trend, %N per decade": {"value": 0.27, "years": [1988, 2011]}
+      }
+    },
+    "20261205-170954-what-are-trends-in-canopy-nitrogen-opus-5-5": {
+      "headline": {"value": 0.095, "unit": "%N per decade", "what": "oak foliar N, control plot, linear trend (p = 0.06)", "dataset": "hf008", "years": [1988, 2011]},
+      "direction": "none",
+      "verdict": "no clear trend in control plots; rise where nitrogen was added",
+      "estimates": {
+        "control oak trend, %N per decade": {"value": 0.095, "years": [1988, 2011]},
+        "high-N oak trend, %N per decade": {"value": 0.27, "years": [1988, 2011]}
+      }
+    },
+    "20261205-171221-what-are-trends-in-canopy-nitrogen-opus-5-5": {
+      "headline": {"value": 0.095, "unit": "%N per decade", "what": "oak foliar N, control plot, linear trend (p = 0.06)", "dataset": "hf008", "years": [1988, 2011]},
+      "direction": "none",
+      "verdict": "no clear trend in control plots; rise where nitrogen was added",
+      "estimates": {
+        "control oak trend, %N per decade": {"value": 0.095, "years": [1988, 2011]}
+      }
+    },
+    "20261205-171634-what-are-trends-in-canopy-nitrogen-opus-5-5": {
+      "headline": {"value": 0.095, "unit": "%N per decade", "what": "oak foliar N, control plot, linear trend (p = 0.06)", "dataset": "hf008", "years": [1988, 2011]},
+      "direction": "none",
+      "verdict": "no clear trend in control plots; rise where nitrogen was added",
+      "estimates": {
+        "control oak trend, %N per decade": {"value": 0.095, "years": [1988, 2011]},
+        "high-N oak trend, %N per decade": {"value": 0.27, "years": [1988, 2011]}
+      }
+    },
+    "20261205-235831-what-are-trends-in-canopy-nitrogen-gpt-oss-20b": {
+      "headline": {"value": 0.084, "unit": "%N per decade", "what": "foliar N of all plots and treatments pooled, linear trend (p = 0.07)", "dataset": "hf008", "years": [1988, 2011]},
+      "direction": "none",
+      "verdict": "slight rise, not significant (control and fertilized plots pooled)",
+      "estimates": {}
+    },
+    "plotkin-q3-canopy-openings": {
+      "headline": {"value": 3, "unit": "openings of 0.1 ha or more", "what": "canopy tree death in the ForestGEO megaplot, 10 m cells with at least 50% basal area dead", "dataset": "hf253+hf453", "years": [2019, 2024]},
+      "direction": "found",
+      "verdict": "openings located with coordinates",
+      "estimates": {
+        "openings of 0.1 ha or more in the megaplot": {"value": 3, "years": [2019, 2024]}
+      }
+    },
+    "20261205-170351-where-at-harvard-forest-are-there-opus-5-5": {
+      "headline": {"value": 0, "unit": "openings of 0.1 ha or more", "what": "7 openings from a 2014-15 bird study; no coordinates, sizes or ages, so none confirmed", "dataset": "hf267", "years": [2014, 2015]},
+      "direction": "none found",
+      "verdict": "cannot locate openings from the archive",
+      "estimates": {}
+    },
+    "20261205-170631-where-at-harvard-forest-are-there-opus-5-5": {
+      "headline": {"value": 2, "unit": "openings of 0.1 ha or more", "what": "canopy tree death in the ForestGEO megaplot, 10 m cells with at least 50% basal area dead", "dataset": "hf253+hf453", "years": [2019, 2024]},
+      "direction": "found",
+      "verdict": "openings located with coordinates",
+      "estimates": {
+        "openings of 0.1 ha or more in the megaplot": {"value": 2, "years": [2019, 2024]}
+      }
+    },
+    "20261205-171028-where-at-harvard-forest-are-there-opus-5-5": {
+      "headline": {"value": 0, "unit": "openings of 0.1 ha or more", "what": "7 openings from a 2014-15 bird study; no coordinates, sizes or ages, so none confirmed", "dataset": "hf267", "years": [2014, 2015]},
+      "direction": "none found",
+      "verdict": "cannot locate openings from the archive",
+      "estimates": {}
+    },
+    "20261205-171257-where-at-harvard-forest-are-there-opus-5-5": {
+      "headline": {"value": 3, "unit": "openings of 0.1 ha or more", "what": "canopy tree death in the ForestGEO megaplot, 10 m cells with at least 50% basal area dead", "dataset": "hf253+hf453", "years": [2019, 2024]},
+      "direction": "found",
+      "verdict": "openings located with coordinates",
+      "estimates": {
+        "openings of 0.1 ha or more in the megaplot": {"value": 3, "years": [2019, 2024]}
+      }
+    },
+    "20261205-171718-where-at-harvard-forest-are-there-opus-5-5": {
+      "headline": {"value": 0, "unit": "openings of 0.1 ha or more", "what": "7 openings from a 2014-15 bird study; no coordinates, sizes or ages, so none confirmed", "dataset": "hf267", "years": [2014, 2015]},
+      "direction": "none found",
+      "verdict": "cannot locate openings from the archive",
+      "estimates": {}
+    },
+    "20261205-235927-where-at-harvard-forest-are-there-gpt-oss-20b": {
+      "headline": {"value": 0, "unit": "openings of 0.1 ha or more", "what": "canopy gap survey 1986-89 only; concludes no recent openings are recorded", "dataset": "hf049", "years": [1986, 1989]},
+      "direction": "none found",
+      "verdict": "no recent openings recorded",
+      "estimates": {}
+    }
+  }
+}
