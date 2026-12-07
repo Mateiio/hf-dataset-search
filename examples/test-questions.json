@@ -1,8 +1,8 @@
 {
  "about": "Every test question the answer agent is measured on, in the order they were added. To add one: append an entry, run it (python -m answer --batch <file> --repeat N), and it shows up in notebook 0 and in python -m answer.results. 'short' is the label used in tables; 'source' says where the question came from.",
  "questions": [
-  {"question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?", "short": "Soil temperature trends", "source": "Audrey Barker Plotkin, email of Oct 1, 2026", "added": "2026-12-03"},
-  {"question": "What are trends in canopy nitrogen over time at the Harvard Forest?", "short": "Canopy nitrogen trends", "source": "Audrey Barker Plotkin, email of Oct 1, 2026", "added": "2026-12-03"},
-  {"question": "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?", "short": "Recent canopy openings", "source": "Audrey Barker Plotkin, email of Oct 1, 2026", "added": "2026-12-03"}
+  {"question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?", "short": "Soil temperature trends", "source": "sme_1, email of Oct 1, 2026", "added": "2026-12-03"},
+  {"question": "What are trends in canopy nitrogen over time at the Harvard Forest?", "short": "Canopy nitrogen trends", "source": "sme_1, email of Oct 1, 2026", "added": "2026-12-03"},
+  {"question": "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?", "short": "Recent canopy openings", "source": "sme_1, email of Oct 1, 2026", "added": "2026-12-03"}
  ]
 }

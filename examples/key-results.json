@@ -6,7 +6,7 @@
     "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?": {"last_years": 10}
   },
   "runs": {
-    "plotkin-q1-soil-temperature": {
+    "sme_1-q1-soil-temperature": {
       "headline": {"value": 0.41, "unit": "°C per decade", "what": "Fisher station soil, 10 cm, linear trend", "dataset": "hf001", "years": [2002, 2025]},
       "direction": "up",
       "verdict": "warmed",
@@ -68,7 +68,7 @@
         "hf005 control plots trend, °C per decade": {"value": 0.96, "years": [1994, 2023], "complete_years": 30}
       }
     },
-    "plotkin-q2-canopy-nitrogen": {
+    "sme_1-q2-canopy-nitrogen": {
       "headline": {"value": 0.095, "unit": "%N per decade", "what": "oak foliar N, control plot, linear trend (p = 0.06)", "dataset": "hf008", "years": [1988, 2011]},
       "direction": "none",
       "verdict": "no clear trend in control plots; rise where nitrogen was added",
@@ -127,7 +127,7 @@
       "verdict": "slight rise, not significant (control and fertilized plots pooled)",
       "estimates": {}
     },
-    "plotkin-q3-canopy-openings": {
+    "sme_1-q3-canopy-openings": {
       "headline": {"value": 3, "unit": "openings of 0.1 ha or more", "what": "canopy tree death in the ForestGEO megaplot, 10 m cells with at least 50% basal area dead", "dataset": "hf253+hf453", "years": [2019, 2024]},
       "direction": "found",
       "verdict": "openings located with coordinates",

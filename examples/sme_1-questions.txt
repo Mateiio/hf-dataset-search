@@ -1,5 +1,5 @@
-# Dr. Audrey Barker Plotkin's three test questions, word for word (email of Oct 1, 2026).
-# python -m answer --batch examples/plotkin-questions.txt --repeat 5
+# sme_1's three test questions, word for word (email of Oct 1, 2026).
+# python -m answer --batch examples/sme_1-questions.txt --repeat 5
 What are trends over the past 30 years in soil temperatures at the Harvard Forest?
 What are trends in canopy nitrogen over time at the Harvard Forest?
 Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?

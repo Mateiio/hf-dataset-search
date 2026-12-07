@@ -2,7 +2,7 @@
 
 This project builds an **answer agent** for the Harvard Forest data archive. You ask a research question in plain words. The agent finds the Harvard Forest datasets that can answer it, downloads them, writes and runs a short Python analysis, and replies with a short answer, a chart, the data it used and the code it ran.
 
-It is measured on a growing set of test questions, listed in [examples/test-questions.json](../examples/test-questions.json). The first three came from Dr. Audrey Barker Plotkin (Harvard Forest), as questions researchers have actually asked.
+It is measured on a growing set of test questions, listed in [examples/test-questions.json](../examples/test-questions.json). The first three came from sme_1 (a Harvard Forest scientist), as questions researchers have actually asked.
 
 ## Where to start
 
