@@ -426,7 +426,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     runs = load_runs(*a.folders)
     if not runs:
-        sys.exit("No runs of Plotkin's three questions found in " + ", ".join(a.folders))
+        sys.exit("No runs of sme_1's three questions found in " + ", ".join(a.folders))
     if a.reader:
         used = build_reader(runs, a.out, a.batch[0] if a.batch else None)
         print(f"Wrote {a.out} from {used}")

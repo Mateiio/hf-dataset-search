@@ -20,7 +20,7 @@ import pandas as pd
 from anthropic import beta_tool
 from anthropic.lib.tools import ToolError
 
-from answer import fetch, sandbox
+from answer import fetch, names, sandbox
 from hf_search import corpus, ollama
 from hf_search.lexical import LexicalIndex
 
@@ -214,7 +214,21 @@ def final_record(run, inp: dict) -> dict:
             "can_answer": inp.get("can_answer", ""),
             "datasets": [fetch.normalize_id(d) for d in inp.get("datasets") or []],
             "figures": [figure_path(run.dir, f) or f for f in inp.get("figures") or []],
-            "caveats": list(inp.get("caveats") or [])}
+            "caveats": list(inp.get("caveats") or []),
+            "key_results": key_results(inp)}
+
+
+def key_results(inp: dict) -> dict | None:
+    """The main result the model reported in final_answer, in the shape answer/metrics.py
+    reads (as in examples/key-results.json); None if it gave no main_value."""
+    if inp.get("main_value") is None:
+        return None
+    years = list(inp.get("main_years") or [])[:2]
+    return {"headline": {"value": inp["main_value"], "unit": inp.get("main_unit") or "",
+                         "what": inp.get("main_measure") or "",
+                         "dataset": (inp.get("main_dataset") or "").lower(),
+                         "years": years if len(years) == 2 else None},
+            "direction": inp.get("direction"), "verdict": None, "estimates": {}}
 
 
 def make_tools(run, search: Search) -> list:
@@ -264,7 +278,7 @@ def make_tools(run, search: Search) -> list:
             why = f" Matched: {clip(h.why, 140)}." if h.why else ""
             lines.append(f"{i}. {rec.id}: {rec.title} ({_years(rec)}; "
                          f"{len(rec.tables)} tables, {n_cols} columns).{why}")
-        result = "\n".join(lines)
+        result = names.pseudonymize("\n".join(lines))
         run.log("tool", name="search_datasets", input={"query": query, "max_results": k},
                 result=result)
         return result
@@ -286,7 +300,7 @@ def make_tools(run, search: Search) -> list:
             rec = lookup(dataset_id)
             inp["dataset_id"] = rec.id
             run.echo(f"describe: {rec.id}" + (f" / {table}" if table else ""))
-            result = describe(rec, table)
+            result = names.pseudonymize(describe(rec, table))
         except ToolError as e:
             raise refused("describe_dataset", inp, e) from None
         run.log("tool", name="describe_dataset", input=inp, result=result)
@@ -385,7 +399,12 @@ def make_tools(run, search: Search) -> list:
     @beta_tool
     def final_answer(answer: str, can_answer: Literal["yes", "partly", "no"],
                      datasets: list[str], figures: list[str] | None = None,
-                     caveats: list[str] | None = None) -> str:
+                     caveats: list[str] | None = None,
+                     main_value: float | None = None, main_unit: str | None = None,
+                     main_measure: str | None = None, main_dataset: str | None = None,
+                     main_years: list[int] | None = None,
+                     direction: Literal["up", "down", "no clear change", "found", "none found"] | None = None
+                     ) -> str:
         """Finish the run with the answer. Call this once, at the end.
 
         Args:
@@ -394,9 +413,17 @@ def make_tools(run, search: Search) -> list:
             datasets: Ids of the datasets the answer rests on, for example ["hf001"].
             figures: File names of the figures in OUT that show the answer, best first.
             caveats: Short statements of the answer's limits: gaps, short records, one site only, and so on.
+            main_value: The single number that answers the question best, as printed by a script, for example 0.41 or 3.
+            main_unit: Its unit, for example "°C per decade" or "openings of 0.1 ha or more".
+            main_measure: What it measures, in a few words, for example "soil temperature at 10 cm, linear trend of annual means".
+            main_dataset: Id of the dataset it comes from, for example "hf001"; join several with "+".
+            main_years: First and last year of the data behind it, for example [2002, 2025].
+            direction: Direction of the main result: "up", "down" or "no clear change" for a trend; "found" or "none found" for a search.
         """
         inp = {"answer": answer, "can_answer": can_answer, "datasets": datasets,
-               "figures": figures, "caveats": caveats}
+               "figures": figures, "caveats": caveats,
+               "main_value": main_value, "main_unit": main_unit, "main_measure": main_measure,
+               "main_dataset": main_dataset, "main_years": main_years, "direction": direction}
         problems = check_final(run, answer, datasets, figures or [])
         if problems:
             raise refused("final_answer", inp, ToolError(

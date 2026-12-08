@@ -23,7 +23,7 @@ from unittest import mock
 from anthropic.types.beta import BetaMessage
 
 from answer import __main__ as cli
-from answer import agent, fetch, local, report, sandbox, tools
+from answer import agent, compare, fetch, local, report, sandbox, tools
 from answer.__main__ import rerun
 
 ANNUAL = "hf001-02-annual-m.csv"
@@ -44,10 +44,13 @@ class CacheCase(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.cache = self.tmp / "cache"
         self.runs = self.tmp / "runs"
-        for target in ("answer.fetch.CACHE", "answer.sandbox.CACHE"):
+        for target in ("answer.fetch.CACHE", "answer.sandbox.CACHE", "answer.datachecks.CACHE"):
             p = mock.patch(target, self.cache)
             p.start()
             self.addCleanup(p.stop)
+        from answer import datachecks
+        datachecks.profile.cache_clear()
+        self.addCleanup(datachecks.profile.cache_clear)
         (self.cache / "hf001").mkdir(parents=True)
         (self.cache / "hf001" / ANNUAL).write_text(synthetic_annual(), encoding="utf-8")
 
@@ -188,6 +191,55 @@ class SandboxTests(CacheCase):
         (self.tmp / "outside.png").write_bytes(b"x")
         self.assertTrue(tools.check_final(run, "An answer.", ["hf001"], ["../outside.png"]))
 
+    def test_script_cannot_look_outside_its_run_and_data(self):
+        # gpt-oss:20b listed the runs folder with os.listdir('..') (run 235510, step 12).
+        run_dir = self.tmp / "runs" / "this-run"
+        run_dir.mkdir(parents=True)
+        other = self.tmp / "runs" / "other-run"
+        other.mkdir()
+        (other / "answer.md").write_text("another run", encoding="utf-8")
+        tries = {
+            "list the runs folder": "import os\nprint(os.listdir('..'))",
+            "list with pathlib": "print(list(OUT.parent.iterdir()))",
+            "read another run": "print(open('../other-run/answer.md').read())",
+            "read after chdir": "import os\nos.chdir('..')\nprint(open('other-run/answer.md').read())",
+            "write outside": "open('../leak.txt', 'w').write('x')",
+            "rename into another run": "open('x.txt', 'w').write('x')\nimport os\nos.rename('x.txt', '../other-run/x.txt')",
+        }
+        for i, (what, code) in enumerate(tries.items(), 1):
+            res = sandbox.run(code, run_dir, i, "m", "q")
+            self.assertFalse(res.ok, what)
+            self.assertIn("PermissionError", res.stderr, what)
+            self.assertNotIn("other-run", res.stdout, what)
+        self.assertFalse((self.tmp / "runs" / "leak.txt").exists())
+        self.assertEqual(sorted(p.name for p in other.iterdir()), ["answer.md"])
+
+    def test_script_can_use_its_run_data_and_temp(self):
+        run_dir = self.tmp / "run"
+        run_dir.mkdir()
+        code = ("import os, tempfile, glob\n"
+                "print(sorted(os.listdir(DATA / 'hf001')))\n"
+                "os.makedirs('work', exist_ok=True)\n"
+                "open('work/a.csv', 'w').write('1')\n"
+                "print(glob.glob('work/*.csv'))\n"
+                "with tempfile.NamedTemporaryFile('w', delete=False) as f: f.write('x')\n"
+                "print(open(f.name).read())\n")
+        res = sandbox.run(code, run_dir, 1, "m", "q")
+        self.assertTrue(res.ok, res.stderr)
+        self.assertIn(ANNUAL, res.stdout)
+        self.assertIn("a.csv", res.stdout)
+
+    def test_rerun_copy_reaches_the_same_data(self):
+        # Scripts from before Dec 5 find DATA by a fixed relative path only.
+        from answer.__main__ import _moved_script
+        old = ("OUT = Path(__file__).resolve().parent\n"
+               "DATA = (OUT / '../../data/answer-cache').resolve()\n"
+               f"{sandbox.MODEL_CODE_MARK}\nx = (OUT / 'keep/this').resolve()\n")
+        run_dir, work = self.tmp / "examples" / "q1", self.tmp / "runs" / "_rerun" / "q1"
+        moved = _moved_script(old, run_dir, work)
+        self.assertIn("DATA = (OUT / '../../../data/answer-cache').resolve()", moved)
+        self.assertTrue(moved.endswith("x = (OUT / 'keep/this').resolve()\n"))   # model code as it was
+
     def test_time_limit(self):
         run_dir = self.tmp / "run2"
         run_dir.mkdir()
@@ -265,7 +317,9 @@ TURNS = [
               answer=("Annual mean soil temperature at the Fisher station rose 0.5 °C "
                       "per decade from 2002 to 2025 (linear trend on 24 annual means)."),
               can_answer="yes", datasets=["HF001"], figures=["fig1.png"],
-              caveats=["One station only."])],
+              caveats=["One station only."], main_value=0.5, main_unit="°C per decade",
+              main_measure="soil temperature, linear trend of annual means",
+              main_dataset="HF001", main_years=[2002, 2025], direction="up")],
 ]
 
 
@@ -354,15 +408,25 @@ class WholeRunTests(CacheCase):
         self.assertAlmostEqual(s["est_cost_usd"], 0.0532, places=4)
         md = (run.dir / "answer.md").read_text(encoding="utf-8")
         for expected in ["![Figure 1](fig1.png)", "[step-01.py](step-01.py)",
-                         "found in the scripts' printed output: 4 of 4", "One station only."]:
+                         "found in the scripts' printed output: 4 of 4", "One station only.",
+                         "**Main result:** 0.5 °C per decade (soil temperature, linear trend of "
+                         "annual means; hf001, 2002 to 2025)",
+                         f"| {ANNUAL} | 2002 to 2025 |"]:          # years from the table itself
             self.assertIn(expected, md)
+        self.assertEqual(s["key_results"]["headline"]["years"], [2002, 2025])
+        self.assertEqual(s["key_results"]["direction"], "up")
         kinds = [json.loads(line)["kind"]
                  for line in (run.dir / "transcript.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual((kinds[0], kinds[-1]), ("start", "end"))
 
-        # Re-running the saved scripts reproduces their output without the model.
-        with mock.patch("sys.stdout", new=io.StringIO()):
+        # Re-running the saved scripts reproduces their output without the model,
+        # in a fresh copy: the saved run folder is not changed.
+        before = {p.name: p.read_bytes() for p in run.dir.iterdir()}
+        with mock.patch("sys.stdout", new=io.StringIO()), \
+                mock.patch("answer.config.RUNS", self.runs):
             self.assertEqual(rerun(run.dir), 0)
+        self.assertEqual({p.name: p.read_bytes() for p in run.dir.iterdir()}, before)
+        self.assertTrue((self.runs / "_rerun" / run.dir.name / "fig1.png").exists())
 
     def test_final_answer_alongside_a_script(self):
         # The model runs its last script and answers in the same turn; the
@@ -590,3 +654,65 @@ class LocalModelTests(CacheCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CompareTests(unittest.TestCase):
+    """--rerun allows four narrow differences in printed output (answer/compare.py)."""
+    NAMES = ["20261205-170631-x", None]
+
+    def check(self, saved, new, same, allowed=()):
+        c = compare.compare(saved, new, self.NAMES)
+        self.assertEqual((c.same, c.allowed), (same, list(allowed)), (saved, new))
+
+    def test_exact_and_each_allowance(self):
+        self.check("slope 0.41", "slope 0.41", True)
+        self.check(r"saved C:\crtusers\matei\prj\repos\hf-dataset-search\runs\20261205-170631-x\fig.png",
+                   r"saved C:\crtUsers\george\repos\hf-dataset-search\runs\_rerun\20261205-170631-x\fig.png",
+                   True, ["folder paths"])
+        self.check(r"'C:\a\hf-dataset-search\data\answer-cache\hf008'",
+                   r"'D:\b\hf-dataset-search-agent\data\answer-cache\hf008'", True, ["folder paths"])
+        self.check("Date:  Sat, 05 Dec 2026   F: 0.07\nTime:  23:59:05   LL: 11.4",
+                   "Date:  Sun, 06 Dec 2026   F: 0.07\nTime:  23:44:03   LL: 11.4", True, ["run date"])
+        self.check("<Axes object at 0x000002287DFB1550> Harvest", "<Axes object at 0x7F00AB> Harvest",
+                   True, ["memory addresses"])
+        self.check("p 0.000669088397613383", "p 0.0006690883976133821", True, ["last digits"])
+
+    def test_real_differences_still_count(self):
+        self.check("slope 0.41", "slope 0.42", False)
+        self.check("p 0.00066908839761", "p 0.00066908839771", False)      # 11th digit
+        self.check(r"C:\x\runs\20261205-170631-x\fig1.png", r"C:\x\runs\20261205-170631-x\fig2.png", False)
+        self.check(r"C:\x\runs\other-run", r"C:\y\runs\other-run", False)  # not this run's folder
+        self.check("Date of survey: Sat, 05 Dec 2026", "Date of survey: Sun, 06 Dec 2026", False)
+        self.check("1988 2011 24", "1988 2011 25", False)
+
+    def test_saved_failure_for_missing_table(self):
+        err = r"FileNotFoundError: [Errno 2] No such file: 'C:\r\data\answer-cache\hf253\t.csv'"
+        self.assertTrue(compare.failed_for_missing_table(err))
+        self.assertFalse(compare.failed_for_missing_table("ZeroDivisionError"))
+
+
+class NamesTests(unittest.TestCase):
+    """Protected names are replaced by a code name (answer/names.py), found by fingerprint only."""
+
+    def setUp(self):
+        from answer import names
+        fake = {names.fingerprint(f): "sme_9" for f in ["Jane Quill Doe", "Quill Doe", "J Quill Doe", "Doe"]}
+        p = mock.patch.dict(names.PROTECTED, fake, clear=True)
+        p.start()
+        self.addCleanup(p.stop)
+        self.names = names
+
+    def test_every_form_is_replaced_once(self):
+        f = self.names.pseudonymize
+        self.assertEqual(f('"people": ["Ann Lee", "Jane Quill Doe"]'), '"people": ["Ann Lee", "sme_9"]')
+        self.assertEqual(f("see Quill-Doe et al. and Lee, A., Quill Doe, J., 2016"),
+                         "see sme_9 et al. and Lee, A., sme_9, J., 2016")
+        self.assertEqual(f("J. Quill Doe led it; Doe's plots"), "sme_9 led it; sme_9's plots")
+        self.assertEqual(f("Quill Lee and Doelittle stay"), "Quill Lee and Doelittle stay")
+
+    def test_no_real_name_is_written_in_the_code(self):
+        source = (Path(__file__).resolve().parent.parent / "answer" / "names.py").read_text(encoding="utf-8")
+        people = {p.split()[-1] for r in fetch.records().values() for p in r.people if len(p.split()) > 1}
+        self.assertGreater(len(people), 100)
+        import re
+        self.assertEqual([p for p in people if re.search(rf"\b{re.escape(p)}\b", source)], [])  # fingerprints only

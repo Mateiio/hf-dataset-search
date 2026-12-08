@@ -193,9 +193,34 @@ def _manifest() -> dict:
     return json.loads(p.read_text(encoding="utf-8"))["tables"] if p.exists() else {}
 
 
+def _moved_script(code: str, run_dir: Path, work: Path) -> str:
+    """The script, for running from `work` instead of `run_dir`. The header
+    finds DATA by a relative path, (OUT / '../../data/answer-cache').resolve():
+    the only way in scripts from before Dec 5, and the fallback outside the
+    repository in later ones. That path is rewritten to reach the same folder
+    from `work`. The model's code is not touched."""
+    import os
+    import re
+    from answer.sandbox import MODEL_CODE_MARK
+    header, mark, body = code.partition(MODEL_CODE_MARK)
+    if not mark:
+        return code
+
+    def moved(m):
+        target = (run_dir / m.group(2)).resolve()
+        return f"{m.group(1)}{Path(os.path.relpath(target, work)).as_posix()!r}{m.group(3)}"
+    header = re.sub(r"(\(OUT / )'([^']*)'(\)\.resolve\(\))", moved, header)
+    return header + mark + body
+
+
 def rerun(run_dir: Path) -> int:
-    """Run a finished run's scripts again and compare what they print."""
-    from answer import fetch, sandbox
+    """Run a finished run's scripts again and compare what they print.
+
+    The scripts run in a fresh copy, runs/_rerun/<run folder>, never in the saved
+    folder: files a re-run writes (figures, working files, folders) would change
+    the saved run and what the next re-run reads."""
+    import shutil
+    from answer import compare, fetch, sandbox
     info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     manifest = _manifest()
     changed = 0
@@ -232,18 +257,43 @@ def rerun(run_dir: Path) -> int:
     if extra:
         print(f"Also fetched {len(extra)} table(s) the scripts read that run.json "
               f"does not list: {', '.join(f for _, f in extra)}")
-    same = 0
+    work = config.RUNS / "_rerun" / run_dir.resolve().name
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    for s in scripts:
+        (work / s.name).write_text(_moved_script(s.read_text(encoding="utf-8"), run_dir, work),
+                                   encoding="utf-8")
+    names = [run_dir.resolve().name, info.get("run_dir")]
+    exact, same, allowed, missing_table = 0, 0, {}, 0
     for s in scripts:
         saved_file = s.with_suffix(".out.txt")
-        saved = (saved_file.read_text(encoding="utf-8").split("\n--- errors ---\n")[0]
-                 if saved_file.exists() else None)
-        res = sandbox.execute(s, save=False)
-        match = saved is not None and res.stdout.strip() == saved.strip()
-        same += match
-        print(f"{s.name}: " + ("same output" if match else
-                               "no saved output to compare" if saved is None else
-                               "DIFFERENT output") + f" ({res.seconds:.1f} s)")
-    print(f"\n{same} of {len(scripts)} scripts printed exactly what they printed before.")
+        text = saved_file.read_text(encoding="utf-8") if saved_file.exists() else None
+        saved, _, saved_err = (text or "").partition("\n--- errors ---\n")
+        res = sandbox.execute(work / s.name, save=False)
+        if text is None:
+            print(f"{s.name}: no saved output to compare ({res.seconds:.1f} s)")
+            continue
+        c = compare.compare(saved, res.stdout, names)
+        exact += c.exact
+        same += c.same
+        for k in c.allowed:
+            allowed[k] = allowed.get(k, 0) + 1
+        note = ""
+        if not c.same and compare.failed_for_missing_table(saved_err):
+            missing_table += 1
+            note = " (when the run was made, this script stopped: a table was not downloaded yet)"
+        print(f"{s.name}: {c.describe()}{note} ({res.seconds:.1f} s)")
+    print(f"\n{exact} of {len(scripts)} scripts printed exactly what they printed before.")
+    if same > exact:
+        print(f"{same - exact} more printed the same apart from: "
+              + ", ".join(f"{k} ({n})" for k, n in allowed.items())
+              + ". These differences are allowed; see answer/compare.py.")
+    if missing_table:
+        print(f"{missing_table} stopped when the run was made because a table was not downloaded yet, "
+              "and run now.")
+    print(f"{len(scripts) - same} of {len(scripts)} scripts print something different.")
+    print(f"Figures and files from this re-run: {work}")
     return 0 if same == len(scripts) else 1
 
 

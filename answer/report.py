@@ -92,6 +92,7 @@ def summary(run) -> dict:
         "datasets": final.get("datasets", []),
         "figures": final.get("figures", []),
         "caveats": final.get("caveats", []),
+        "key_results": final.get("key_results"),
         "tables": [_table(d, f, b) for d, f, b in run.loaded],
         "tables_read_by_scripts": _script_tables(run),
         "scripts": [{"file": r.script.name, "ok": r.ok, "seconds": round(r.seconds, 2)}
@@ -127,14 +128,22 @@ def write(run) -> Path:
     for i, f in enumerate(s["figures"], 1):
         md += [f"![Figure {i}]({f})", ""]
     md += [f"**Can the data answer it?** {can}", ""]
+    k = s.get("key_results")
+    if k:
+        h = k["headline"]
+        yrs = f", {h['years'][0]} to {h['years'][1]}" if h.get("years") else ""
+        md += [f"**Main result:** {h['value']:g} {h['unit']} ({h['what']}; {h['dataset']}{yrs})", ""]
 
-    md += ["## Data used", "", "| # | Dataset | Table | Years |", "|---|---|---|---|"]
+    # Years come from the table itself: a dataset's description can claim more years
+    # than the table holds (hf008 says 1988 to 2023, its foliage table ends in 2011).
+    from answer import datachecks
+    md += ["## Data used", "", "| # | Dataset | Table | Years in the table |", "|---|---|---|---|"]
     used = [t for t in s["tables"] if t["dataset"] in s["datasets"]] or s["tables"]
     for i, t in enumerate(used, 1):
         rec = recs.get(t["dataset"])
         title = rec.title if rec else ""
-        years = (f"{rec.temporal.get('begin', '')} to {rec.temporal.get('end', '')}"
-                 if rec else "")
+        span = datachecks.profile(t["dataset"], t["file"]).span
+        years = f"{span[0]} to {span[1]}" if span else ""
         md.append(f"| {i} | [{t['dataset']}]({fetch.page_url(t['dataset'])}) {title} | "
                   f"{t['file']} | {years} |")
     if not used:
