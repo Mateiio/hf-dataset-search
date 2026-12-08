@@ -20,7 +20,7 @@ import pandas as pd
 from anthropic import beta_tool
 from anthropic.lib.tools import ToolError
 
-from answer import fetch, names, sandbox
+from hf_analyst import fetch, names, sandbox
 from hf_search import corpus, ollama
 from hf_search.lexical import LexicalIndex
 
@@ -219,7 +219,7 @@ def final_record(run, inp: dict) -> dict:
 
 
 def key_results(inp: dict) -> dict | None:
-    """The main result the model reported in final_answer, in the shape answer/metrics.py
+    """The main result the model reported in final_answer, in the shape hf_analyst/metrics.py
     reads (as in examples/key-results.json); None if it gave no main_value."""
     if inp.get("main_value") is None:
         return None

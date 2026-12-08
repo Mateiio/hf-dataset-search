@@ -1,9 +1,9 @@
-"""Offline tests for the answer agent's page (answer/web.py). No API key,
+"""Offline tests for the answer agent's page (hf_analyst/web.py). No API key,
 network or Ollama needed.
 
     python -m unittest discover -s tests -v
 
-The scripted fake model from test_answer.py answers through the real agent, so
+The scripted fake model from test_hf_analyst.py answers through the real agent, so
 the page's steps, run list and run details come from real run folders. The
 server is started on a free port and called the way the page calls it.
 """
@@ -18,14 +18,14 @@ import time
 import unittest
 from unittest import mock
 
-from answer import agent, config, web
-from answer.tools import Search
+from hf_analyst import agent, config, web
+from hf_analyst.tools import Search
 
 try:                                  # python -m unittest discover -s tests
-    from test_answer import (ANNUAL, OLLAMA_TURNS, TURNS, CacheCase, FakeClient,
+    from test_hf_analyst import (ANNUAL, OLLAMA_TURNS, TURNS, CacheCase, FakeClient,
                              FakeOllama)
 except ImportError:                   # python -m unittest tests.test_web
-    from tests.test_answer import (ANNUAL, OLLAMA_TURNS, TURNS, CacheCase, FakeClient,
+    from tests.test_hf_analyst import (ANNUAL, OLLAMA_TURNS, TURNS, CacheCase, FakeClient,
                                    FakeOllama)
 
 QUESTION = "How has soil temperature changed at Harvard Forest?"
@@ -37,7 +37,7 @@ def keyword_search() -> Search:
     """One keyword-only search engine for all tests, even where Ollama runs."""
     global _SEARCH
     if _SEARCH is None:
-        with mock.patch("answer.tools.ollama.available", return_value=False):
+        with mock.patch("hf_analyst.tools.ollama.available", return_value=False):
             _SEARCH = Search()
     return _SEARCH
 
@@ -107,8 +107,8 @@ class StepsTests(CacheCase):
 
     def test_local_model_steps(self):
         fake = FakeOllama(OLLAMA_TURNS)
-        with mock.patch("answer.local.chat", side_effect=fake), \
-                mock.patch("answer.local.capabilities", return_value=["completion", "tools"]):
+        with mock.patch("hf_analyst.local.chat", side_effect=fake), \
+                mock.patch("hf_analyst.local.capabilities", return_value=["completion", "tools"]):
             run = agent.ask(QUESTION, model="ollama:gpt-oss:20b", runs_dir=self.runs,
                             quiet=True, search=keyword_search())
         steps = web.read_steps(run.dir)
@@ -265,7 +265,7 @@ class ServerTests(ServerCase):
         self.app.claude_client = no_key
         code, body = self.json("POST", "/api/ask", {"question": QUESTION})
         self.assertEqual((code, body["error"]), (400, "No Anthropic API key found."))
-        with mock.patch("answer.local.problem", return_value="Ollama isn't running."):
+        with mock.patch("hf_analyst.local.problem", return_value="Ollama isn't running."):
             code, body = self.json("POST", "/api/ask", {"question": QUESTION,
                                                         "model": "ollama:gpt-oss:20b"})
         self.assertEqual((code, body["error"]), (400, "Ollama isn't running."))
@@ -345,7 +345,7 @@ class ServerTests(ServerCase):
         def broken(*a, **kw):
             raise RuntimeError("disk full")
         self.app.ask = broken
-        with mock.patch("answer.web.traceback.print_exc"):        # keep the test output clean
+        with mock.patch("hf_analyst.web.traceback.print_exc"):        # keep the test output clean
             _, body = self.json("POST", "/api/ask", {"question": QUESTION})
             evs = self.events(body["job"])[1]
         self.assertEqual([e["type"] for e in evs], ["hello", "error", "done"])

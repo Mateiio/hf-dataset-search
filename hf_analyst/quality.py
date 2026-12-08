@@ -1,10 +1,10 @@
 """One page per question: how good are the agent's analyses?
 
-    python -m answer.quality examples                  pages in runs/quality-pages/
-    python -m answer.quality examples runs --out <folder>
+    python -m hf_analyst.quality examples                  pages in runs/quality-pages/
+    python -m hf_analyst.quality examples runs --out <folder>
 
 Each page is Markdown, with links to every run's answer.md and scripts. Every
-number on it comes from answer/metrics.py; the pages are generated, so they are
+number on it comes from hf_analyst/metrics.py; the pages are generated, so they are
 not committed (rebuild them with the command above).
 """
 from __future__ import annotations
@@ -18,8 +18,8 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from answer import datachecks, metrics, names, report
-from answer.config import ROOT, RUNS
+from hf_analyst import datachecks, metrics, names, report
+from hf_analyst.config import ROOT, RUNS
 
 GRADE_WORD = {3: "core", 2: "useful", 1: "marginal", 0: "not relevant"}
 
@@ -44,8 +44,8 @@ def page(question: str, runs: list[dict], out_dir: Path, grades) -> str:
     card = metrics.scorecard(runs, grades)
     L = [f"# {label}: how good are the agent's analyses?", "",
          f"**Question:** {question}", "",
-         f"{len(runs)} runs. Made by `python -m answer.quality` on {time.strftime('%Y-%m-%d')}; "
-         "every number comes from answer/metrics.py. The measures say what the runs did and "
+         f"{len(runs)} runs. Made by `python -m hf_analyst.quality` on {time.strftime('%Y-%m-%d')}; "
+         "every number comes from hf_analyst/metrics.py. The measures say what the runs did and "
          "whether they agree; whether an answer is right is for people who know the data.", ""]
 
     # verdict first
@@ -435,7 +435,7 @@ def build(folders, out_dir: Path) -> list[Path]:
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python -m answer.quality", description=__doc__,
+    ap = argparse.ArgumentParser(prog="python -m hf_analyst.quality", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folders", nargs="+", help="folders holding run folders, such as examples")
     ap.add_argument("--out", type=Path, default=RUNS / "quality-pages")

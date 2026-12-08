@@ -3,13 +3,13 @@ analysis must handle. Every check reads the table from the data cache
 (data/answer-cache), so it says what is in the data, not what the dataset's
 description claims.
 
-    from answer import datachecks
+    from hf_analyst import datachecks
     p = datachecks.profile("hf005", "hf005-04-soil-temp.csv")
     p.years                 # years present in the table
     p.date_year_mismatch    # share of rows whose date column says another year
     p.groups                # {"treat": {"control": (1988, 2011), ...}}
 
-    python -m answer.datachecks hf005 hf005-04-soil-temp.csv
+    python -m hf_analyst.datachecks hf005 hf005-04-soil-temp.csv
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import sys
 from dataclasses import dataclass, field
 from functools import lru_cache
 
-from answer.config import CACHE
+from hf_analyst.config import CACHE
 
 YEAR_NAMES = {"year", "yr"}
 DATE_NAMES = {"date", "datetime", "exact.date", "timestamp", "date.time"}

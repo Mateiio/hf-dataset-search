@@ -6,8 +6,8 @@ Python scripts that run on this machine. Each run is saved under `runs/`: the
 scripts, their printed output, the chart, and an `answer.md` that names the
 datasets the answer rests on.
 
-    python -m answer "How has soil temperature changed at Harvard Forest?"
-    python -m answer.web                  the same, on a page in the browser
+    python -m hf_analyst "How has soil temperature changed at Harvard Forest?"
+    python -m hf_analyst.web                  the same, on a page in the browser
 
 Where things are, in the order a run uses them:
 

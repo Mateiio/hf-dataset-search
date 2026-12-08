@@ -4,7 +4,7 @@ Every number on the results pages and in notebook 0 comes from the functions in
 this file. Each metric is a short function with a docstring that says what it
 measures; read the code to see exactly how.
 
-    from answer import metrics
+    from hf_analyst import metrics
     runs = metrics.load_runs("examples")      # every saved run under examples/
     metrics.per_run(runs)                     # table: one row per run, one column per metric
     metrics.scorecard(runs)                   # table: one row per question, model and batch
@@ -14,9 +14,9 @@ measures; read the code to see exactly how.
 When a run ends, the agent saves run_metrics(run) into its run.json and answer.md.
 When a batch ends, it prints the scorecard for that batch.
 
-    python -m answer.metrics examples             print the scorecard
-    python -m answer.metrics examples --runs      print one row per run
-    python -m answer.metrics examples --csv scorecard.csv
+    python -m hf_analyst.metrics examples             print the scorecard
+    python -m hf_analyst.metrics examples --runs      print one row per run
+    python -m hf_analyst.metrics examples --csv scorecard.csv
 
 A run is one question asked once; it is read from the run.json the agent writes
 into each run folder. The metrics only measure what the runs did. Whether an
@@ -33,7 +33,7 @@ import sys
 from itertools import combinations
 from pathlib import Path
 
-from answer.sandbox import MODEL_CODE_MARK   # where the model's code starts in a script
+from hf_analyst.sandbox import MODEL_CODE_MARK   # where the model's code starts in a script
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 QUESTION_LIST = EXAMPLES / "test-questions.json"
@@ -233,7 +233,7 @@ def seconds(run) -> float:
 
 
 def cost_usd(run) -> float:
-    """Estimated cost in US dollars, from list prices in answer/config.py (0 for a local model)."""
+    """Estimated cost in US dollars, from list prices in hf_analyst/config.py (0 for a local model)."""
     return run.get("est_cost_usd") or 0.0
 
 
@@ -369,7 +369,7 @@ def years_analyzed(run, key_results=None) -> list[int]:
 def years_available(run, key_results=None) -> list[int]:
     """Years available: years present in the tables of the main result's dataset(s)
     that the run's scripts read (from the data, not the dataset's description)."""
-    from answer import datachecks
+    from hf_analyst import datachecks
     h = key_result(run, key_results)
     if not h:
         return []
@@ -383,7 +383,7 @@ def years_available(run, key_results=None) -> list[int]:
 
 def tables_read(run) -> list[tuple[str, str]]:
     """(dataset, file) of every table named in the run's scripts."""
-    from answer import fetch
+    from hf_analyst import fetch
     folder = Path(run.get("_dir", ""))
     if not run.get("_dir"):
         return []
@@ -412,8 +412,8 @@ def time_coverage(run, key_results=None) -> dict | None:
 def data_warnings(run) -> list[str]:
     """Data warnings: problems found in the tables this run's scripts read (dates that
     contradict the year column, treatment groups, groups missing in some years), in
-    plain sentences. See answer/datachecks.py."""
-    from answer import datachecks
+    plain sentences. See hf_analyst/datachecks.py."""
+    from hf_analyst import datachecks
     out = []
     for d, f in tables_read(run):
         out += [s for s in datachecks.describe(datachecks.profile(d, f))[1:]]
@@ -454,7 +454,7 @@ def data_handling(run) -> list[tuple[bool, str]]:
     - a table split into treatment groups: not handled when no script mentions the
       group column (so the groups were probably pooled).
     A plain look at the code: it can miss a fix written another way."""
-    from answer import datachecks
+    from hf_analyst import datachecks
     if not run.get("_dir"):
         return []
     code = model_code(run)
@@ -847,7 +847,7 @@ def show_code(name: str) -> str:
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python -m answer.metrics", description="Print the answer agent's metrics.")
+    ap = argparse.ArgumentParser(prog="python -m hf_analyst.metrics", description="Print the answer agent's metrics.")
     ap.add_argument("folders", nargs="+", help="folders holding run folders, such as examples or runs")
     ap.add_argument("--runs", action="store_true", help="one row per run instead of the scorecard")
     ap.add_argument("--csv", help="also write the table to this CSV file")

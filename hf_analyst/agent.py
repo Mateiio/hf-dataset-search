@@ -8,10 +8,10 @@ final_answer, it is reminded once to finish with final_answer (the same
 reminder local models get), and the run ends if it stops again.
 
 A model named "ollama:<name>" runs on this computer instead, through the loop
-in answer/local.py, with the same tools, run folder and report.
+in hf_analyst/local.py, with the same tools, run folder and report.
 
 `ask(listener=...)` hands every transcript entry to a function as it is
-written, which is how the web page (answer/web.py) shows a run live. Setting
+written, which is how the web page (hf_analyst/web.py) shows a run live. Setting
 `run.stop_requested` ends a run after the current step.
 
 Settings used on every Claude request:
@@ -36,9 +36,9 @@ from typing import Callable
 
 import anthropic
 
-from answer import config, local, report
-from answer.prompt import NO_IMAGES, SEES_IMAGES, SYSTEM
-from answer.tools import Search, check_final, final_record, make_tools
+from hf_analyst import config, local, report
+from hf_analyst.prompt import NO_IMAGES, SEES_IMAGES, SYSTEM
+from hf_analyst.tools import Search, check_final, final_record, make_tools
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 

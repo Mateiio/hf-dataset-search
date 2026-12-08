@@ -8,7 +8,7 @@ The names themselves are not in this file: only a fingerprint (salted SHA-256,
 first 24 hex digits) of each written form, lower case, hyphens and full stops
 read as spaces. To protect a new name, add the fingerprints of its forms:
 
-    python -m answer.names "First Last"       prints the fingerprints to add
+    python -m hf_analyst.names "First Last"       prints the fingerprints to add
 """
 from __future__ import annotations
 

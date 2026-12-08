@@ -1,9 +1,9 @@
-"""Offline checks of answer/judge.py (no API calls: a fake client answers)."""
+"""Offline checks of hf_analyst/judge.py (no API calls: a fake client answers)."""
 import json
 import re
 from types import SimpleNamespace
 
-from answer import judge, metrics
+from hf_analyst import judge, metrics
 
 
 class FakeClient:

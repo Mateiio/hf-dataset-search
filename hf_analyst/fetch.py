@@ -22,7 +22,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from answer.config import CACHE, MAX_DOWNLOAD_MB
+from hf_analyst.config import CACHE, MAX_DOWNLOAD_MB
 from hf_search import corpus
 
 HOSTS = ("https://harvardforest1.fas.harvard.edu",

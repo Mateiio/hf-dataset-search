@@ -1,7 +1,7 @@
 """A page in your browser for the answer agent.
 
-    python -m answer.web                  ->  opens http://127.0.0.1:8765
-    python -m answer.web --port 9000 --no-browser
+    python -m hf_analyst.web                  ->  opens http://127.0.0.1:8765
+    python -m hf_analyst.web --port 9000 --no-browser
 
 Type a question, pick Claude or a free model on this computer, and watch the
 run as it happens: each search, the tables it downloads, every script with
@@ -10,7 +10,7 @@ datasets, caveats and code show when it finishes. Every earlier run in runs/
 is listed and opens instantly, with no model and no cost, and its steps can
 be replayed.
 
-It is the same agent as `python -m answer`, with the same run folders, so
+It is the same agent as `python -m hf_analyst`, with the same run folders, so
 runs started here and on the command line sit side by side. The page is
 web/answer.html. The server is stdlib http.server, like the search page's,
 and listens on this computer only (127.0.0.1). Questions can be asked only
@@ -43,7 +43,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from answer import config, fetch, local, sandbox
+from hf_analyst import config, fetch, local, sandbox
 from hf_search import ollama
 from hf_search.paths import WEB
 
@@ -419,8 +419,8 @@ class App:
 
     def __init__(self, runs_dir: Path = config.RUNS, token: str | None = None,
                  port: int = PORT):
-        from answer import agent
-        from answer.tools import Search
+        from hf_analyst import agent
+        from hf_analyst.tools import Search
         self.runs_dir = Path(runs_dir)
         self.token = token or secrets.token_urlsafe(24)
         self.port = port
@@ -746,7 +746,7 @@ def make_server(app: App, port: int = PORT, tries: int = 20) -> Server:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    ap = argparse.ArgumentParser(prog="python -m answer.web", description=__doc__,
+    ap = argparse.ArgumentParser(prog="python -m hf_analyst.web", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=PORT, help=f"first port to try (default {PORT})")
     ap.add_argument("--runs-dir", default=str(config.RUNS))

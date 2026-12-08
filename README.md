@@ -17,7 +17,7 @@ It then shows a hybrid query, the same query filtered to one site, and the evalu
 
 ## Answering questions from the data
 
-The newest part, `answer/`, is an agent that takes a research question such as *"What are trends over the past 30 years in soil temperatures at the Harvard Forest?"*, finds Harvard Forest datasets with the search engine below, downloads the tables, writes and runs Python to analyze them, and answers with a chart, the datasets it used, its caveats and every script. Every number in an answer has to come from a script's printed output.
+The newest part, `hf_analyst/`, is an agent that takes a research question such as *"What are trends over the past 30 years in soil temperatures at the Harvard Forest?"*, finds Harvard Forest datasets with the search engine below, downloads the tables, writes and runs Python to analyze them, and answers with a chart, the datasets it used, its caveats and every script. Every number in an answer has to come from a script's printed output.
 
 ![the answer page: a past run replayed, then its answer and chart](reports/answer-agent-demo.gif)
 
@@ -84,14 +84,14 @@ edisearch/          the EDI engine
   measure/          overlap.py, metrics.py, run.py, report.py, reproduce.py
   serve/            server.py: five engines, trace, scope filter, evaluation view
   search.py         command-line search
-answer/             the answer agent: a question in, an answer from the data out
+hf_analyst/         the analysis agent: a question in, an answer from the data out
   agent.py          the loop: Claude and five tools, until a final answer
   tools.py          search, describe, load a table, run a script, final answer
   fetch.py          downloads Harvard Forest tables into a local cache
   sandbox.py        runs and keeps each analysis script
   report.py         answer.md and run.json for each run, and the number check
   local.py          the same loop for a free model through Ollama
-  web.py            the answer agent's page: python -m answer.web
+  web.py            the answer agent's page: python -m hf_analyst.web
 web/                index.html (Harvard Forest), edi.html (EDI), answer.html (answer agent)
 data/               shipped corpus, vectors and evaluation files
 reports/            findings and generated reports
@@ -153,15 +153,15 @@ The search engines return datasets. The answer agent returns an answer: given a 
 pip install -r requirements.txt
 export ANTHROPIC_API_KEY=...            # for Claude. Windows: set ANTHROPIC_API_KEY=...
 
-python -m answer "How has soil temperature at Harvard Forest changed since 2002?"
-python -m answer --confirm "..."        # read and approve each script before it runs
-python -m answer --batch questions.txt  # one question per line -> runs/batch-*.csv
-python -m answer --batch questions.txt --repeat 5   # each question 5 times, for stability
-python -m answer --rerun runs/<folder>  # re-run a saved run's scripts, no model, no cost
-python -m answer.web                    # the same agent on a page in your browser
+python -m hf_analyst "How has soil temperature at Harvard Forest changed since 2002?"
+python -m hf_analyst --confirm "..."        # read and approve each script before it runs
+python -m hf_analyst --batch questions.txt  # one question per line -> runs/batch-*.csv
+python -m hf_analyst --batch questions.txt --repeat 5   # each question 5 times, for stability
+python -m hf_analyst --rerun runs/<folder>  # re-run a saved run's scripts, no model, no cost
+python -m hf_analyst.web                    # the same agent on a page in your browser
 ```
 
-**The page.** `python -m answer.web` opens http://127.0.0.1:8765 in your browser. Type a question, pick Claude or a free model, and watch each step as it happens: the searches, the tables it downloads, each script and how long it took, and the chart as soon as it is drawn. When the run ends, the page shows the answer, the chart, the datasets and tables used, the caveats, the number check and every script with its output. Every run in `runs/` is listed on the left, including runs from the command line, and opens instantly with no model and no cost. Its steps can be replayed. **Stop** ends a run after the current step. The server listens on this computer only, accepts questions only from the page it serves (each launch makes a new token), and runs one question at a time. `--port` picks another port and `--no-browser` skips opening the page.
+**The page.** `python -m hf_analyst.web` opens http://127.0.0.1:8765 in your browser. Type a question, pick Claude or a free model, and watch each step as it happens: the searches, the tables it downloads, each script and how long it took, and the chart as soon as it is drawn. When the run ends, the page shows the answer, the chart, the datasets and tables used, the caveats, the number check and every script with its output. Every run in `runs/` is listed on the left, including runs from the command line, and opens instantly with no model and no cost. Its steps can be replayed. **Stop** ends a run after the current step. The server listens on this computer only, accepts questions only from the page it serves (each launch makes a new token), and runs one question at a time. `--port` picks another port and `--no-browser` skips opening the page.
 
 Claude (`claude-opus-5-5` by default; `--model` changes it) works through five tools:
 
@@ -187,18 +187,18 @@ Each question gets its own folder under `runs/`:
 
 **Running model-written code.** Scripts run on your machine, in a separate Python process inside the run folder, with a time limit (300 s). A check refuses scripts that import network or process modules or delete files. That check catches accidents; it is not a security sandbox. Use `--confirm` to approve each script.
 
-**Settings.** Adaptive thinking at effort `high`, prompt caching, and server-side refusal fallbacks are on for every request. `ANSWER_MODEL`, `ANSWER_EFFORT`, `ANSWER_MAX_STEPS`, `ANSWER_SCRIPT_TIMEOUT` and `ANSWER_MAX_MB` override the defaults in `answer/config.py`.
+**Settings.** Adaptive thinking at effort `high`, prompt caching, and server-side refusal fallbacks are on for every request. `ANSWER_MODEL`, `ANSWER_EFFORT`, `ANSWER_MAX_STEPS`, `ANSWER_SCRIPT_TIMEOUT` and `ANSWER_MAX_MB` override the defaults in `hf_analyst/config.py`.
 
 **A free model instead of Claude.** Any Ollama model that can call tools runs the same agent on your own computer, with no API key and no cost. `gpt-oss:20b` (about 14 GB) fits a 16 GB GPU.
 
 ```bash
 ollama pull gpt-oss:20b
-python -m answer --model ollama:gpt-oss:20b "..."
-python -m answer --model claude-opus-5-5,ollama:gpt-oss:20b "..."    # the same question to both
-python -m answer --batch questions.txt --model claude-opus-5-5,ollama:gpt-oss:20b
+python -m hf_analyst --model ollama:gpt-oss:20b "..."
+python -m hf_analyst --model claude-opus-5-5,ollama:gpt-oss:20b "..."    # the same question to both
+python -m hf_analyst --batch questions.txt --model claude-opus-5-5,ollama:gpt-oss:20b
 ```
 
-The tools, run folder and report are the same. The differences are in `answer/local.py`: the model doesn't see its figures (the prompt asks it to print the numbers a figure shows instead), and there is no prompt caching. `--effort` sets gpt-oss's reasoning level, and `ANSWER_OLLAMA_CTX` its context window (default 32,768 tokens). Batch tables have a `model` column, so two models' answers to the same questions sit side by side.
+The tools, run folder and report are the same. The differences are in `hf_analyst/local.py`: the model doesn't see its figures (the prompt asks it to print the numbers a figure shows instead), and there is no prompt caching. `--effort` sets gpt-oss's reasoning level, and `ANSWER_OLLAMA_CTX` its context window (default 32,768 tokens). Batch tables have a `model` column, so two models' answers to the same questions sit side by side.
 
 ## Data and licence
 

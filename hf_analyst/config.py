@@ -26,7 +26,7 @@ MAX_TOKENS = 16000                                      # per model turn
 ANSWERED = "answered"
 NO_FINAL_ANSWER = "the model stopped without calling final_answer"
 STEP_LIMIT = "step limit reached ({} model turns)"
-STOPPED = "stopped by the user"             # the Stop button on python -m answer.web
+STOPPED = "stopped by the user"             # the Stop button on python -m hf_analyst.web
 
 # A model-written script is stopped after this long.
 SCRIPT_TIMEOUT_S = int(os.environ.get("ANSWER_SCRIPT_TIMEOUT", "300"))

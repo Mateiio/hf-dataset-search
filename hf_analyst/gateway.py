@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from answer import config, local
+from hf_analyst import config, local
 
 ROUTES: dict[str, tuple[list[str], bool]] = {
     # name: (models in order, cascade)
@@ -88,7 +88,7 @@ def load_env(path: Path | None = None) -> list[str]:
 
 
 def _claude_client(model: str):
-    from answer.agent import claude_client
+    from hf_analyst.agent import claude_client
     return claude_client(model)
 
 
@@ -98,7 +98,7 @@ def prepare(route: Route, claude_client: Callable = _claude_client,
     for each usable Claude model and None for each usable local one; unusable
     models go into route.skipped with the reason. Raises SystemExit only when
     no model on the route can be used."""
-    from answer.agent import SetupError
+    from hf_analyst.agent import SetupError
     clients = {}
     for m in route.models:
         if local.is_local(m):
@@ -144,7 +144,7 @@ def ask(question: str, route: Route, clients: dict, ask_fn: Callable | None = No
     """Answer one question along the route. Returns (last run, attempts).
     `kw` goes to agent.ask (effort, max_steps, runs_dir, search, batch_id, ...)."""
     if ask_fn is None:
-        from answer.agent import ask as ask_fn
+        from hf_analyst.agent import ask as ask_fn
     attempts = [{"model": m, "outcome": "skipped", "why": why}
                 for m, why in route.skipped.items()]
     run = None
