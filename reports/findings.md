@@ -2,6 +2,17 @@
 
 *How the hybrid search engine over the Environmental Data Initiative works, how it compares with the two searches already in use (the Harvard Forest data archive's and EDI's own portal), and what has been measured so far.*
 
+## Summary
+
+- **Against Harvard Forest's site search, the new engine is better.** It ranks results, reads column names and matches meaning; the site search does none of these (section 3).
+- **Against EDI's portal, it depends on the wording** (106 questions, section 4):
+  - *In the dataset's own words,* EDI's portal and the semantic, hybrid and hybrid-bm25 engines here all find the target almost every time (37–38 of 40).
+  - *In different words,* the semantic engine here was better than EDI's portal: 12 of 40 targets in the top 5, against EDI's 6. The hybrid-bm25 engine was probably better (10 of 40).
+  - *On 26 questions written by people,* no engine was clearly better or worse than EDI's portal.
+- **Different wording is still mostly unsolved.** The best engine misses 28 of 40 such questions.
+- **The hybrid engine needs fixing.** On different wording it found 5 of 40, fewer than the semantic engine alone.
+- **Caveat:** 80 of the 106 questions were written by an AI, and they are reported separately from people's.
+
 ## 1. What it searches
 
 - **10,639** data packages: every current one in EDI's research tier
@@ -82,6 +93,8 @@ This comparison is not clear-cut. EDI's portal runs Apache Solr with relevance r
 
 It is purely lexical, but it is a tuned ranking engine rather than a substring match. Like the Harvard Forest search, it indexes nothing at the column level.
 
+### First probe: eight queries
+
 Eight queries were run through EDI's search API and through each engine here on the same day, over the same 10,639 packages. Each number is the rank of the intended dataset; "–" means it was not in the top 100. Raw results are in `data/edi_vs_ours.json`.
 
 | Query | Target | EDI portal | lexical | bm25 | semantic | hybrid |
@@ -105,6 +118,68 @@ How the eight compare:
 - **Where neither finds the target:** the two pure paraphrases.
 
 Eight queries do not support a conclusion either way. They show that the incumbent is a strong baseline.
+
+### The larger comparison: 106 questions
+
+Measured 7 December 2026 with `python -m edisearch.measure.portal`. Each question has one known target, and each was asked of EDI's portal and of every engine here, over the same 10,639 packages.
+
+**The questions.** They come in three groups, reported separately and never pooled:
+
+| Group | Questions | Written by |
+|---|---:|---|
+| Questions written by people | 26 | People: 17 Harvard Forest benchmark queries (10 in the datasets' own words, 7 in different words), the 6 other queries above, and 3 sentences from citing papers |
+| Own words | 40 | An AI (Claude Opus 5.5). One per dataset, for 40 EDI datasets chosen at random with a fixed seed (not Harvard Forest, at most 4 per site, 28 sites), using the dataset's own terms |
+| Different words | 40 | The same AI. The same 40 datasets, described the way a researcher who has never seen the dataset might ask |
+
+The different-words questions were checked by **word overlap**: the share of a question's content words that appear in the target's title, abstract and keywords. People's 7 different-words questions average 0.33. The AI's average 0.25, and none is above 0.50. How the set was made, and its limits, are in [data/testset_ai.md](../data/testset_ai.md).
+
+**How to read the tables.**
+- *Found:* the target is in the top 5.
+- *Better / worse / same:* per question, whether the engine ranked the target higher than EDI's portal did, lower, or the same (to depth 100).
+- *Chance it's luck:* a two-sided sign test on better against worse. Below 5% is taken as a real difference, 5–10% as probable.
+
+**Questions written by people (26).** EDI's portal found 12.
+
+| Engine | Found | Better | Worse | Same | Chance it's luck | Verdict |
+|---|---:|---:|---:|---:|---:|---|
+| lexical | 8 | 8 | 10 | 8 | 81% | no clear difference |
+| bm25 | 10 | 7 | 7 | 12 | 100% | no clear difference |
+| semantic | 7 | 10 | 10 | 6 | 100% | no clear difference |
+| hybrid | 9 | 10 | 8 | 8 | 81% | no clear difference |
+| hybrid-bm25 | 11 | 10 | 8 | 8 | 81% | no clear difference |
+
+**Own words (40, AI-written).** EDI's portal found 37.
+
+| Engine | Found | Better | Worse | Same | Chance it's luck | Verdict |
+|---|---:|---:|---:|---:|---:|---|
+| lexical | 34 | 2 | 10 | 28 | 4% | worse than EDI |
+| bm25 | 36 | 3 | 10 | 27 | 9% | probably worse than EDI |
+| semantic | 38 | 3 | 1 | 36 | 63% | no clear difference |
+| hybrid | 38 | 3 | 5 | 32 | 73% | no clear difference |
+| hybrid-bm25 | 38 | 3 | 7 | 30 | 34% | no clear difference |
+
+**Different words (40, AI-written).** EDI's portal found 6.
+
+| Engine | Found | Better | Worse | Same | Chance it's luck | Verdict |
+|---|---:|---:|---:|---:|---:|---|
+| lexical | 2 | 6 | 19 | 15 | 1.5% | worse than EDI |
+| bm25 | 2 | 9 | 16 | 15 | 23% | no clear difference |
+| semantic | 12 | 22 | 10 | 8 | 5% | better than EDI (borderline) |
+| hybrid | 5 | 20 | 13 | 7 | 30% | no clear difference |
+| hybrid-bm25 | 10 | 22 | 11 | 7 | 8% | probably better than EDI |
+
+**What this shows:**
+- **Same words:** when a question shares the dataset's words, EDI's portal and the engines that use meaning all do well. The word-only engines here rank the target lower than EDI's tuned Solr ranking.
+- **Different words:** the semantic engine was better than EDI's portal, but it still found only 12 of 40. Rewording alone moves one Alaska dataset from first place in every search (*"effects of mammalian browsing on fine root production floodplain..."*) to outside the top 100 in every search (*"does twig-eating by deer-family animals change below-ground..."*).
+- **The hybrid engine:** it ranked the target above EDI's portal on 20 of the different-words questions, but it put only 5 in the top 5, against the semantic engine's 12. The likely cause is in the fusion (section 2). The lexical engine's top 60 for a reworded question are mostly wrong packages; each gets a second score, and they overtake the target that only the semantic engine found. That mechanism has not yet been confirmed.
+- **The people's questions:** they give the same counts as the earlier run, so the comparison repeats. At n = 26 they separate no engine from EDI's portal.
+
+**Limits of this comparison.**
+- All 80 AI-written questions come from one writer, and that writer read each dataset first.
+- Each question has one target; a near-twin ranked first (the same survey from another year) counts as a miss.
+- The results are strong enough to choose what to improve. They are not a final verdict.
+
+Raw ranks are in `data/portal_compare.json` and the generated report in [portal-comparison.md](portal-comparison.md). Neither is committed; the command above rebuilds both.
 
 | Capability | Harvard Forest search | EDI portal | New engine |
 |---|---|---|---|
@@ -165,7 +240,8 @@ The three usable sentences were scored against all 10,639 packages. No engine pu
 - **Filters:** scope (site) is the only one.
 - **Long-running studies:** each package of a study published as many packages shows up as its own result.
 - **Place:** the meaning engine is weak at telling sites apart, so queries that do not name a site suffer most at full scale.
-- **Evaluation size:** the citation test is at n = 3, which is a demonstration and not a measurement.
+- **Evaluation size:** the citation test is at n = 3, which is a demonstration and not a measurement. The 106-question comparison with EDI's portal is larger, but 80 of its questions were written by an AI (section 4).
+- **Different wording:** the best engine finds the target for 12 of 40 reworded questions, and the hybrid engine for 5.
 
 ## 7. Where the contribution is
 
