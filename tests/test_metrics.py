@@ -214,6 +214,10 @@ def test_one_quality_page_per_question(tmp_path):
     assert "no sentence states" not in review                     # every main result is found in its answer
     assert review.count("The answer says:") == 21                # one per answered saved run
     assert "[ ]" not in review
+    assert review.startswith("# Review: main results and known issues")
+    assert review.count("Printed by [step-") >= 19                # traced to the line a script printed
+    assert "S-K1: hf005's Date column" in review and "in 27% of rows the Date column" in review
+    assert "hf413 Terrestrial LiDAR" in review                    # archive search shown as evidence
     soil = pages[0].read_text(encoding="utf-8")
     for section in ["## 1. Summary", "## 2. Main result of each run", "## 3. Datasets", "## 4. Years",
                     "## 5. Data problems", "## 6. Methods in the scripts",

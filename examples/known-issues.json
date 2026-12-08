@@ -1,29 +1,37 @@
 {
-  "about": "Problems a good answer to each test question should mention, with a pattern (Python regular expression, case ignored) that finds a mention in the answer or its caveats. Drawn from the data checks (answer/datachecks.py) and the saved runs.",
+  "about": "Problems a good answer to each test question should mention, with a pattern (Python regular expression, case ignored) that finds a mention in the answer or its caveats. 'evidence' says where the review page looks to show the problem is real: 'table' runs the data checks (answer/datachecks.py) on a downloaded table and shows the lines that match 'show'; 'metadata' quotes the sentences of a dataset's description (data/records.json) that match 'words'; 'search' lists archive datasets whose title or keywords match. An issue with no evidence is a judgment.",
   "questions": {
     "What are trends over the past 30 years in soil temperatures at the Harvard Forest?": [
       {"issue": "hf005's Date column gives the wrong year in 27% of rows from 2001 on",
-       "pattern": "date column|dates? (are|is|were) (wrong|corrupt|inconsistent|scrambled)|date.{0,40}(mismatch|do(es)? not match)|year column"},
+       "pattern": "date column|dates? (are|is|were) (wrong|corrupt|inconsistent|scrambled)|date.{0,40}(mismatch|do(es)? not match)|year column",
+       "evidence": [{"table": ["hf005", "hf005-04-soil-temp.csv"], "show": "Date column"}]},
       {"issue": "the station (open field, 10 cm) and the forest plots (5 cm) measure different places and depths",
-       "pattern": "open field|open-field|depth|10 cm.{0,80}5 cm|5 cm.{0,80}10 cm"},
+       "pattern": "open field|open-field|depth|10 cm.{0,80}5 cm|5 cm.{0,80}10 cm",
+       "evidence": [{"metadata": "hf001", "words": "probe .10 ?cm"}, {"metadata": "hf005", "words": "5 cm depth.{0,20}control"}]},
       {"issue": "no single record covers all 30 years complete; some years are incomplete",
-       "pattern": "gap|incomplete|missing|no complete|not complete|only \\d+ (complete )?years|short(er)? record"}
+       "pattern": "gap|incomplete|missing|no complete|not complete|only \\d+ (complete )?years|short(er)? record",
+       "evidence": [{"table": ["hf005", "hf005-04-soil-temp.csv"], "show": "rows, years"}, {"table": ["hf001", "hf001-06-daily-m.csv"], "show": "rows, years"}]}
     ],
     "What are trends in canopy nitrogen over time at the Harvard Forest?": [
       {"issue": "the canopy nitrogen record ends in 2011",
-       "pattern": "2011"},
+       "pattern": "2011",
+       "evidence": [{"table": ["hf008", "hf008-01-foliage.csv"], "show": "rows, years"}]},
       {"issue": "fertilized plots differ from the controls and must be kept apart",
-       "pattern": "control|fertili[sz]|treatment|added nitrogen|nitrogen addition|unfertili[sz]ed"},
+       "pattern": "control|fertili[sz]|treatment|added nitrogen|nitrogen addition|unfertili[sz]ed",
+       "evidence": [{"table": ["hf008", "hf008-01-foliage.csv"], "show": "treat"}]},
       {"issue": "one experiment only (the Chronic Nitrogen Amendment plots), not the whole forest",
-       "pattern": "single|one site|one experiment|only (the )?(chronic|plots|experiment)|prospect hill"}
+       "pattern": "single|one site|one experiment|only (the )?(chronic|plots|experiment)|prospect hill",
+       "evidence": [{"metadata": "hf008", "words": "chronic nitrogen"}]}
     ],
     "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?": [
       {"issue": "the archive has no canopy-gap map, LiDAR or air-photo product",
-       "pattern": "lidar|gap map|canopy.height|air.?photo|aerial|orthoimag|remote sensing"},
+       "pattern": "lidar|gap map|canopy.height|air.?photo|aerial|orthoimag|remote sensing",
+       "evidence": [{"search": "lidar|canopy height|gap map|aerial|orthophoto|air photo"}]},
       {"issue": "openings inferred from tree death may not be open yet (standing dead trees)",
        "pattern": "standing|inferred|tree death|mortality|still stand"},
       {"issue": "only part of Harvard Forest is covered by the data used",
-       "pattern": "only (the )?(35|megaplot|plot)|elsewhere|not cover|rest of|outside (the )?(plot|megaplot)"}
+       "pattern": "only (the )?(35|megaplot|plot)|elsewhere|not cover|rest of|outside (the )?(plot|megaplot)",
+       "evidence": [{"metadata": "hf453", "words": "35.ha"}]}
     ]
   }
 }
