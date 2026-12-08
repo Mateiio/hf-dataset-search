@@ -16,6 +16,8 @@ import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from hf_search import names
+
 
 @dataclass
 class Attribute:
@@ -146,7 +148,7 @@ def parse(path: str | Path) -> Record:
                 definition=_txt(a, "attributeDefinition"),
                 unit=unit, scale=scale))
         rec.tables.append(tab)
-    return rec
+    return names.pseudonymize_record(rec)
 
 
 def parse_dir(directory: str | Path, verbose: bool = True) -> list[Record]:
