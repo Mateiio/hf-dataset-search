@@ -45,6 +45,8 @@ from pathlib import Path
 
 import numpy as np
 
+from hf_search.paths import OLLAMA_HOST
+
 ROOT = Path(__file__).resolve().parent.parent
 RECORDS = ROOT / "data" / "records.json"
 EMBEDDINGS = ROOT / "data" / "embeddings.npy"
@@ -145,16 +147,27 @@ def _ranks(score):
     return r
 
 
+OLLAMA_TIMEOUT = 60             # seconds; bge-m3 on a CPU can take more than 5
+_QUERY_VECS: dict = {}          # question -> unit vector, kept for the whole run
+
+
 def _query_vec(question, E, seed_idx):
+    """The question's meaning vector from Ollama's bge-m3; if Ollama cannot be
+    reached, the mean of the top 5 word-match datasets. A question gets the same
+    vector for the rest of the run, so one run never mixes the two."""
+    if question in _QUERY_VECS:
+        return _QUERY_VECS[question]
     try:
-        req = urllib.request.Request("http://localhost:11434/api/embed",
+        req = urllib.request.Request(f"{OLLAMA_HOST}/api/embed",
                                      data=json.dumps({"model": "bge-m3", "input": question}).encode(),
                                      headers={"Content-Type": "application/json"})
-        v = np.array(json.load(urllib.request.urlopen(req, timeout=5))["embeddings"][0])
-        return v / np.linalg.norm(v), "bge-m3 query vector"
+        v = np.array(json.load(urllib.request.urlopen(req, timeout=OLLAMA_TIMEOUT))["embeddings"][0])
+        found = v / np.linalg.norm(v), "bge-m3 query vector"
     except Exception:                                    # noqa: BLE001
         v = E[seed_idx].mean(0)
-        return v / np.linalg.norm(v), "mean of the top 5 word-match datasets (Ollama not running)"
+        found = v / np.linalg.norm(v), "mean of the top 5 word-match datasets (Ollama not running)"
+    _QUERY_VECS[question] = found
+    return found
 
 
 def load_records():
