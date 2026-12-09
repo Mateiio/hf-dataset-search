@@ -1,9 +1,9 @@
 """A results page and scorecard for the answer agent's test questions.
 
-    python -m answer.results runs                        every run in runs/
-    python -m answer.results runs --batch batch-20261205-170202
-    python -m answer.results examples --out reports/results.html
-    python -m answer.results examples --reader          a short page for a researcher: answers first
+    python -m hf_analyst.results runs                        every run in runs/
+    python -m hf_analyst.results runs --batch batch-20261205-170202
+    python -m hf_analyst.results examples --out reports/results.html
+    python -m hf_analyst.results examples --reader          a short page for a researcher: answers first
 
 Reads each run folder's run.json and chart. Any question works: the ones listed in
 examples/test-questions.json come first, with their short labels, then any other
@@ -15,8 +15,8 @@ Whether an answer is right is left to people who know the data.
 """
 import argparse, base64, html, re, statistics, sys
 
-from answer import metrics
-from answer.metrics import load_runs, load_grades, short_label, test_questions  # noqa: F401
+from hf_analyst import metrics
+from hf_analyst.metrics import load_runs, load_grades, short_label, test_questions  # noqa: F401
 from collections import Counter
 from pathlib import Path
 
@@ -37,7 +37,7 @@ stop_word = metrics.how_it_ended
 
 
 def summarize(group, grades):
-    """The numbers the page shows for one group of repeats; every metric comes from answer.metrics."""
+    """The numbers the page shows for one group of repeats; every metric comes from hf_analyst.metrics."""
     m = metrics.summarize(group, grades)
     return dict(
         n=m["runs"], fin=m["finished"], used_core=m["used core dataset"],
@@ -71,7 +71,7 @@ def group_label(r):
 
 
 def scorecard(runs, grades=None):
-    """One row per question, model and batch (see answer.metrics.scorecard)."""
+    """One row per question, model and batch (see hf_analyst.metrics.scorecard)."""
     return metrics.scorecard(runs, grades).to_dict("records")
 
 
@@ -417,7 +417,7 @@ details p{{font-size:15px;margin:8px 0 4px}}
 """
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python -m answer.results", description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(prog="python -m hf_analyst.results", description=__doc__.splitlines()[0])
     ap.add_argument("folders", nargs="+", help="folders that hold run folders, such as runs")
     ap.add_argument("--batch", action="append", default=[], help="only this batch_id (repeatable)")
     ap.add_argument("--out", default="reports/results.html")

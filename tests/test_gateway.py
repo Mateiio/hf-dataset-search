@@ -1,4 +1,4 @@
-"""Offline tests for the model gateway (answer/gateway.py): no API, no Ollama."""
+"""Offline tests for the model gateway (hf_analyst/gateway.py): no API, no Ollama."""
 
 import json
 import os
@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from answer import config, gateway
-from answer.agent import SetupError
+from hf_analyst import config, gateway
+from hf_analyst.agent import SetupError
 
 
 class FakeRun:

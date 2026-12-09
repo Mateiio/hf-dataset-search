@@ -25,7 +25,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from answer.config import CACHE, SCRIPT_TIMEOUT_S
+from hf_analyst.config import CACHE, SCRIPT_TIMEOUT_S
 
 GUARD = Path(__file__).resolve().parent / "guard.py"
 # matplotlib's font cache, kept outside the run folder and the repository
@@ -55,7 +55,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent          # this run's folder: save figures here
 # downloaded tables: DATA / "hf001" / "<file>", in the repository's data/answer-cache
-DATA = next((p / "data" / "answer-cache" for p in OUT.parents if (p / "answer").is_dir()),
+DATA = next((p / "data" / "answer-cache" for p in OUT.parents if (p / "data" / "answer-cache").is_dir()),
             (OUT / {data_rel!r}).resolve())
 # ---- written by the model from here on ----
 '''

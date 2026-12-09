@@ -1,7 +1,7 @@
-"""Offline checks of answer/metrics.py, the one place every metric is computed."""
+"""Offline checks of hf_analyst/metrics.py, the one place every metric is computed."""
 from pathlib import Path
 
-from answer import metrics
+from hf_analyst import metrics
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -155,7 +155,7 @@ def test_key_results_in_run_json_come_first():
 
 
 def _table_run(tmp_path, monkeypatch, csv, scripts, name="hf999-01-t.csv"):
-    from answer import datachecks, fetch
+    from hf_analyst import datachecks, fetch
     cache = tmp_path / "cache"
     (cache / "hf999").mkdir(parents=True)
     (cache / "hf999" / name).write_text(csv, encoding="utf-8")
@@ -170,7 +170,7 @@ def _table_run(tmp_path, monkeypatch, csv, scripts, name="hf999-01-t.csv"):
 
 
 def test_datachecks_find_bad_dates_and_uneven_groups(tmp_path, monkeypatch):
-    from answer import datachecks
+    from hf_analyst import datachecks
     csv = ("Date,Year,treat,v\n2001-02-01,2001,C,1\n2002-01-01,2001,C,2\n"
            "2002-03-01,2002,C,3\n2002-03-02,2002,H,4\n2003-01-01,2003,C,5\n")
     _table_run(tmp_path, monkeypatch, csv, [])
@@ -206,7 +206,7 @@ def test_time_coverage_counts_years_in_the_asked_span(tmp_path, monkeypatch):
 
 
 def test_one_quality_page_per_question(tmp_path):
-    from answer import quality
+    from hf_analyst import quality
     pages = quality.build([ROOT / "examples"], tmp_path)
     assert [p.name for p in pages] == ["soil-temperature-trends.md", "canopy-nitrogen-trends.md",
                                        "recent-canopy-openings.md", "main-results-and-known-issues.md"]

@@ -1,21 +1,21 @@
 """Command line for the answer agent.
 
-    python -m answer "How has soil temperature changed at Harvard Forest?"
-    python -m answer --confirm "..."         approve each script before it runs
-    python -m answer --batch questions.txt   one question per line; writes a CSV
-    python -m answer --batch questions.txt --repeat 5   each question 5 times
-    python -m answer --batch examples/test-questions.json --repeat 5   every test question
-    python -m answer --rerun runs/<folder>   re-run a saved run's scripts, no model
+    python -m hf_analyst "How has soil temperature changed at Harvard Forest?"
+    python -m hf_analyst --confirm "..."         approve each script before it runs
+    python -m hf_analyst --batch questions.txt   one question per line; writes a CSV
+    python -m hf_analyst --batch questions.txt --repeat 5   each question 5 times
+    python -m hf_analyst --batch examples/test-questions.json --repeat 5   every test question
+    python -m hf_analyst --rerun runs/<folder>   re-run a saved run's scripts, no model
 
-    python -m answer --model ollama:gpt-oss:20b "..."               a free local model
-    python -m answer --model claude-opus-5-5,ollama:gpt-oss:20b "..."   both, in turn
+    python -m hf_analyst --model ollama:gpt-oss:20b "..."               a free local model
+    python -m hf_analyst --model claude-opus-5-5,ollama:gpt-oss:20b "..."   both, in turn
 
-    python -m answer --route claude "..."    through the model gateway: opus, falling
-                                             back to sonnet, then haiku (answer/gateway.py)
-    python -m answer --route cheap-first --batch examples/test-questions.json
+    python -m hf_analyst --route claude "..."    through the model gateway: opus, falling
+                                             back to sonnet, then haiku (hf_analyst/gateway.py)
+    python -m hf_analyst --route cheap-first --batch examples/test-questions.json
                                              cascade: haiku first, escalate if no answer
 
-    python -m answer.web                     the same agent on a page in your browser
+    python -m hf_analyst.web                     the same agent on a page in your browser
 
 Claude models need an Anthropic API key in ANTHROPIC_API_KEY (or an
 `ant auth login` profile). A .env file at the repo root (ignored by git) is read
@@ -34,13 +34,13 @@ import sys
 import time
 from pathlib import Path
 
-from answer import config
+from hf_analyst import config
 
 
 def _client_or_exit(model: str):
     """A checked Anthropic client (key and model name; no tokens), or exit
     saying what to fix."""
-    from answer.agent import SetupError, claude_client
+    from hf_analyst.agent import SetupError, claude_client
     try:
         return claude_client(model)
     except SetupError as e:
@@ -59,7 +59,7 @@ def _models(text: str) -> list[str]:
 def _prepare(models: list[str]) -> dict:
     """Check every model before any question is asked. Returns a client for
     each Claude model and None for each local one; exits on a problem."""
-    from answer import local
+    from hf_analyst import local
     clients = {}
     for m in models:
         if local.is_local(m):
@@ -73,7 +73,7 @@ def _prepare(models: list[str]) -> dict:
 
 
 def _show(run) -> None:
-    from answer import local
+    from hf_analyst import local
     final = run.final or {}
     print()
     print(final.get("answer") or f"No answer. The run ended because: {run.stop}.")
@@ -121,12 +121,12 @@ def batch(questions: list[str], args) -> Path:
     CSV row per run. Rounds go question by question, so repeats of one
     question are spread over the whole batch rather than back to back. All
     runs share a batch_id, and each records its repeat number (1..N)."""
-    from answer.agent import ask
-    from answer.report import summary
-    from answer.tools import Search
+    from hf_analyst.agent import ask
+    from hf_analyst.report import summary
+    from hf_analyst.tools import Search
     route = None
     if args.route:
-        from answer import gateway
+        from hf_analyst import gateway
         route = gateway.parse(args.route)
         clients = gateway.prepare(route)
         print(gateway.describe(route), flush=True)
@@ -167,13 +167,13 @@ def batch(questions: list[str], args) -> Path:
 
 
 def _batch_scorecard(runs_dir: Path, batch_id: str) -> None:
-    """Print this batch's scorecard, from answer/metrics.py, and save it as CSV."""
-    from answer import metrics
+    """Print this batch's scorecard, from hf_analyst/metrics.py, and save it as CSV."""
+    from hf_analyst import metrics
     runs = [r for r in metrics.load_runs(runs_dir) if r.get("batch_id") == batch_id]
     if not runs:
         return
     card = metrics.scorecard(runs)
-    print("\nScorecard for this batch (answer/metrics.py):")
+    print("\nScorecard for this batch (hf_analyst/metrics.py):")
     print(card.drop(columns=["when"]).to_string())
     path = runs_dir / f"scorecard-{batch_id}.csv"
     card.to_csv(path, index=False)
@@ -201,7 +201,7 @@ def _moved_script(code: str, run_dir: Path, work: Path) -> str:
     from `work`. The model's code is not touched."""
     import os
     import re
-    from answer.sandbox import MODEL_CODE_MARK
+    from hf_analyst.sandbox import MODEL_CODE_MARK
     header, mark, body = code.partition(MODEL_CODE_MARK)
     if not mark:
         return code
@@ -210,6 +210,9 @@ def _moved_script(code: str, run_dir: Path, work: Path) -> str:
         target = (run_dir / m.group(2)).resolve()
         return f"{m.group(1)}{Path(os.path.relpath(target, work)).as_posix()!r}{m.group(3)}"
     header = re.sub(r"(\(OUT / )'([^']*)'(\)\.resolve\(\))", moved, header)
+    # scripts from before the package was renamed (answer -> hf_analyst) find the
+    # repository by its package folder; find it by the data folder instead
+    header = header.replace('if (p / "answer").is_dir()', 'if (p / "data" / "answer-cache").is_dir()')
     return header + mark + body
 
 
@@ -220,7 +223,7 @@ def rerun(run_dir: Path) -> int:
     folder: files a re-run writes (figures, working files, folders) would change
     the saved run and what the next re-run reads."""
     import shutil
-    from answer import compare, fetch, sandbox
+    from hf_analyst import compare, fetch, sandbox
     info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     manifest = _manifest()
     changed = 0
@@ -288,7 +291,7 @@ def rerun(run_dir: Path) -> int:
     if same > exact:
         print(f"{same - exact} more printed the same apart from: "
               + ", ".join(f"{k} ({n})" for k, n in allowed.items())
-              + ". These differences are allowed; see answer/compare.py.")
+              + ". These differences are allowed; see hf_analyst/compare.py.")
     if missing_table:
         print(f"{missing_table} stopped when the run was made because a table was not downloaded yet, "
               "and run now.")
@@ -302,7 +305,7 @@ def main(argv=None) -> int:
         # UTF-8 even when output goes to a log file on Windows, so degree
         # signs and other non-ASCII text survive.
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    ap = argparse.ArgumentParser(prog="python -m answer", description=__doc__,
+    ap = argparse.ArgumentParser(prog="python -m hf_analyst", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("question", nargs="?", help="the question, in quotes")
     ap.add_argument("--batch", type=Path, help="text file with one question per line, or examples/test-questions.json")
@@ -315,7 +318,7 @@ def main(argv=None) -> int:
                     help="send questions through the model gateway instead of --model: "
                          "a route name (claude, cheap-first, free-first) or models joined "
                          "by '>', e.g. claude-opus-5-5>claude-sonnet-5-5; prefix cascade: to "
-                         "also move on when a model gives no answer (answer/gateway.py)")
+                         "also move on when a model gives no answer (hf_analyst/gateway.py)")
     ap.add_argument("--effort", default=config.EFFORT,
                     choices=["low", "medium", "high", "xhigh", "max"],
                     help="how hard the model thinks; for gpt-oss, low, medium or high "
@@ -330,7 +333,7 @@ def main(argv=None) -> int:
                     help="ask each question this many times (with --batch, or one "
                          "question); the runs share a batch_id and number their repeats")
     args = ap.parse_args(argv)
-    from answer import gateway
+    from hf_analyst import gateway
     gateway.load_env()
     if not _models(args.model):
         ap.error("--model needs at least one model name")
@@ -357,7 +360,7 @@ def main(argv=None) -> int:
         print("Gateway attempts: " + "; ".join(
             f"{a['model']} -> {a['outcome']}" for a in attempts))
         return 0 if run.stop == config.ANSWERED else 1
-    from answer.agent import ask
+    from hf_analyst.agent import ask
     models = _models(args.model)
     clients = _prepare(models)
     answered = 0

@@ -1,7 +1,7 @@
-"""Offline checks of the results page and scorecard (python -m answer.results)."""
+"""Offline checks of the results page and scorecard (python -m hf_analyst.results)."""
 from pathlib import Path
 
-from answer import results
+from hf_analyst import results
 
 ROOT = Path(__file__).resolve().parent.parent
 

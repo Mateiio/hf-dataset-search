@@ -1,7 +1,7 @@
 """The same agent on a free model that runs on this computer, through Ollama.
 
     ollama pull gpt-oss:20b                       # about 14 GB, fits a 16 GB GPU
-    python -m answer --model ollama:gpt-oss:20b "..."
+    python -m hf_analyst --model ollama:gpt-oss:20b "..."
 
 The tools, run folder and report are the same as with Claude; the loop is
 different. It talks to Ollama's own /api/chat endpoint, which takes tool
@@ -28,7 +28,7 @@ import urllib.request
 
 from anthropic.lib.tools import ToolError
 
-from answer import config
+from hf_analyst import config
 from hf_search.paths import OLLAMA_HOST
 
 PREFIX = "ollama:"

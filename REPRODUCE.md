@@ -19,18 +19,18 @@ The saved runs are in [examples/](examples/README.md). Each folder holds the que
 
 | # | Result | Command |
 |---|---|---|
-| 1 | Scorecard (one row per question, model and batch) | `python -m answer.metrics examples` |
-| 2 | One row per run | `python -m answer.metrics examples --runs` |
-| 3 | Full results page | `python -m answer.results examples` writes `reports/results.html` |
-| 4 | Short page for a researcher | `python -m answer.results examples --reader --out reports/for-reader.html` |
+| 1 | Scorecard (one row per question, model and batch) | `python -m hf_analyst.metrics examples` |
+| 2 | One row per run | `python -m hf_analyst.metrics examples --runs` |
+| 3 | Full results page | `python -m hf_analyst.results examples` writes `reports/results.html` |
+| 4 | Short page for a researcher | `python -m hf_analyst.results examples --reader --out reports/for-reader.html` |
 | 5 | Notebooks with their outputs | `jupyter nbconvert --to notebook --execute --inplace notebooks/00-start-here.ipynb` (and the same for the others) |
 
-Every metric is one short function in [answer/metrics.py](answer/metrics.py). `python -c "from answer import metrics; print(metrics.describe())"` lists them, and `metrics.show_code("<name>")` prints the code behind one.
+Every metric is one short function in [hf_analyst/metrics.py](hf_analyst/metrics.py). `python -c "from hf_analyst import metrics; print(metrics.describe())"` lists them, and `metrics.show_code("<name>")` prints the code behind one.
 
 ## 2. The agent's analyses, without the AI model
 
 ```bash
-python -m answer --rerun examples/runs/<folder>
+python -m hf_analyst --rerun examples/runs/<folder>
 ```
 
 This downloads the data tables the run used from the Harvard Forest archive. It runs every script the agent wrote again, without calling any AI model, and says whether each one prints exactly what it printed before. It also checks each downloaded table against the checksum saved when the run was made ([examples/data-manifest.json](examples/data-manifest.json) for the saved runs, `sha256` in `run.json` for new ones). It warns if the archive has changed a table since then.
@@ -54,19 +54,19 @@ Search by meaning needs [Ollama](https://ollama.com) running with `bge-m3`. The 
 The "used the core dataset" and "search found core" metrics compare each run with [examples/ai-judge-grades.json](examples/ai-judge-grades.json). To make those grades again:
 
 ```bash
-python -m answer.judge --dry-run      # how many datasets would be graded; no API calls
-python -m answer.judge                # needs ANTHROPIC_API_KEY; about $2 for the 3 questions at November 2026 list prices
+python -m hf_analyst.judge --dry-run      # how many datasets would be graded; no API calls
+python -m hf_analyst.judge                # needs ANTHROPIC_API_KEY; about $2 for the 3 questions at November 2026 list prices
 ```
 
-[answer/judge.py](answer/judge.py) builds a pool of candidate datasets for each question without the agent's own search. It makes a card for each dataset from its metadata and shuffles the cards in a fixed order. Two models then grade every card with the rubric written in the file. The output keeps every grade, each judge's reason, the models, the rubric and the date.
+[hf_analyst/judge.py](hf_analyst/judge.py) builds a pool of candidate datasets for each question without the agent's own search. It makes a card for each dataset from its metadata and shuffles the cards in a fixed order. Two models then grade every card with the rubric written in the file. The output keeps every grade, each judge's reason, the models, the rubric and the date.
 
 The grades in the repository now were made on 2026-12-04 by the same two models with the same pool, cards and rubric, but in a chat session before this script existed. The file says so. AI models do not give the same grade every time, so grades made again will be close but not identical.
 
 ## 5. New answers from the agent
 
 ```bash
-python -m answer --batch examples/test-questions.json --repeat 5                              # Claude; needs ANTHROPIC_API_KEY
-python -m answer --batch examples/test-questions.json --repeat 3 --model ollama:gpt-oss:20b   # free, needs Ollama
+python -m hf_analyst --batch examples/test-questions.json --repeat 5                              # Claude; needs ANTHROPIC_API_KEY
+python -m hf_analyst --batch examples/test-questions.json --repeat 3 --model ollama:gpt-oss:20b   # free, needs Ollama
 ```
 
 New runs give different answers, because the AI model chooses its own searches and writes its own scripts each time. Measuring that spread is why every question is asked several times. Models also get retired, so the exact model in each `run.json` may stop being available. The saved runs are the record of what each model did. Steps 1 and 2 reproduce everything computed from them.

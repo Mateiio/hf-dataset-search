@@ -693,7 +693,7 @@ async function ask() {
     if (!r.ok) { err.textContent = r.body.error || "Something went wrong."; return; }
     location.hash = "#job=" + r.body.job;
   } catch (e) {
-    err.textContent = "Could not reach the server. Is python -m answer.web still running?";
+    err.textContent = "Could not reach the server. Is python -m hf_analyst.web still running?";
   } finally {
     btn.disabled = false; $("#askLabel").textContent = "Ask";
   }

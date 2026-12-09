@@ -1,11 +1,11 @@
 """Grade Harvard Forest datasets for each test question with two AI judges.
 
 These grades are what the "used the core dataset" metric compares against
-(answer/metrics.py). This file makes them from scratch, so anyone can redo them:
+(hf_analyst/metrics.py). This file makes them from scratch, so anyone can redo them:
 
-    python -m answer.judge --dry-run              show what would be graded, and the cost
-    python -m answer.judge                        grade every question in examples/test-questions.json
-    python -m answer.judge --question "..."       grade one question only (added to the file)
+    python -m hf_analyst.judge --dry-run              show what would be graded, and the cost
+    python -m hf_analyst.judge                        grade every question in examples/test-questions.json
+    python -m hf_analyst.judge --question "..."       grade one question only (added to the file)
 
 Steps, each in its own function below:
 
@@ -265,10 +265,10 @@ def judge_question(question, client, runs_folder=ROOT / "examples", recs=None):
 
 def write(entries, path=OUT):
     data = {
-        "about": "Blind grades of Harvard Forest datasets for each test question, made by python -m answer.judge. "
+        "about": "Blind grades of Harvard Forest datasets for each test question, made by python -m hf_analyst.judge. "
                  "3 core, 2 useful, 1 marginal, 0 not relevant; grades are [judge A, judge B]. A stand-in until "
                  "a person marks the datasets they would accept.",
-        "made_by": {"script": "answer/judge.py", "date": time.strftime("%Y-%m-%d"),
+        "made_by": {"script": "hf_analyst/judge.py", "date": time.strftime("%Y-%m-%d"),
                     "judges": {k: v["model"] for k, v in JUDGES.items()},
                     "rubric_version": RUBRIC_VERSION, "rubric": RUBRIC, "reference_year": REFERENCE_YEAR},
         "questions": entries,
@@ -277,8 +277,8 @@ def write(entries, path=OUT):
 
 
 def main(argv=None):
-    from answer import metrics
-    ap = argparse.ArgumentParser(prog="python -m answer.judge", description="Grade datasets for each test question.")
+    from hf_analyst import metrics
+    ap = argparse.ArgumentParser(prog="python -m hf_analyst.judge", description="Grade datasets for each test question.")
     ap.add_argument("--question", help="grade only this question, keeping the others already in the file")
     ap.add_argument("--runs", default=str(ROOT / "examples"), help="folder of saved runs (default: examples)")
     ap.add_argument("--out", default=str(OUT))
@@ -293,7 +293,7 @@ def main(argv=None):
             print(f"{len(top) + len(extra):4d} datasets to grade ({len(extra)} only from runs; meaning: {how})  {q}")
         print(f"\nEach dataset is graded by {len(JUDGES)} judges: " + ", ".join(j['model'] for j in JUDGES.values()))
         return 0
-    from answer.agent import claude_client
+    from hf_analyst.agent import claude_client
     client = claude_client(JUDGES["A"]["model"])
     old = {}
     if a.question and Path(a.out).exists():

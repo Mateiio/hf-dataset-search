@@ -22,9 +22,9 @@ from unittest import mock
 
 from anthropic.types.beta import BetaMessage
 
-from answer import __main__ as cli
-from answer import agent, compare, fetch, local, report, sandbox, tools
-from answer.__main__ import rerun
+from hf_analyst import __main__ as cli
+from hf_analyst import agent, compare, fetch, local, report, sandbox, tools
+from hf_analyst.__main__ import rerun
 
 ANNUAL = "hf001-02-annual-m.csv"
 
@@ -44,11 +44,11 @@ class CacheCase(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.cache = self.tmp / "cache"
         self.runs = self.tmp / "runs"
-        for target in ("answer.fetch.CACHE", "answer.sandbox.CACHE", "answer.datachecks.CACHE"):
+        for target in ("hf_analyst.fetch.CACHE", "hf_analyst.sandbox.CACHE", "hf_analyst.datachecks.CACHE"):
             p = mock.patch(target, self.cache)
             p.start()
             self.addCleanup(p.stop)
-        from answer import datachecks
+        from hf_analyst import datachecks
         datachecks.profile.cache_clear()
         self.addCleanup(datachecks.profile.cache_clear)
         (self.cache / "hf001").mkdir(parents=True)
@@ -231,7 +231,7 @@ class SandboxTests(CacheCase):
 
     def test_rerun_copy_reaches_the_same_data(self):
         # Scripts from before Dec 5 find DATA by a fixed relative path only.
-        from answer.__main__ import _moved_script
+        from hf_analyst.__main__ import _moved_script
         old = ("OUT = Path(__file__).resolve().parent\n"
                "DATA = (OUT / '../../data/answer-cache').resolve()\n"
                f"{sandbox.MODEL_CODE_MARK}\nx = (OUT / 'keep/this').resolve()\n")
@@ -423,7 +423,7 @@ class WholeRunTests(CacheCase):
         # in a fresh copy: the saved run folder is not changed.
         before = {p.name: p.read_bytes() for p in run.dir.iterdir()}
         with mock.patch("sys.stdout", new=io.StringIO()), \
-                mock.patch("answer.config.RUNS", self.runs):
+                mock.patch("hf_analyst.config.RUNS", self.runs):
             self.assertEqual(rerun(run.dir), 0)
         self.assertEqual({p.name: p.read_bytes() for p in run.dir.iterdir()}, before)
         self.assertTrue((self.runs / "_rerun" / run.dir.name / "fig1.png").exists())
@@ -516,8 +516,8 @@ class FakeOllama:
 class LocalModelTests(CacheCase):
     def ask(self, replies, **kw):
         fake = FakeOllama(replies)
-        with mock.patch("answer.local.chat", side_effect=fake), \
-                mock.patch("answer.local.capabilities", return_value=["completion", "tools"]), \
+        with mock.patch("hf_analyst.local.chat", side_effect=fake), \
+                mock.patch("hf_analyst.local.capabilities", return_value=["completion", "tools"]), \
                 mock.patch("anthropic.Anthropic", side_effect=AssertionError("no Claude here")):
             run = agent.ask("How has soil temperature changed at Harvard Forest?",
                             model="ollama:gpt-oss:20b", runs_dir=self.runs, quiet=True, **kw)
@@ -571,8 +571,8 @@ class LocalModelTests(CacheCase):
     def test_ollama_error_ends_the_run_with_a_report(self):
         err = urllib.error.HTTPError("http://localhost:11434/api/chat", 400, "Bad Request", {},
                                      io.BytesIO(b'{"error":"gemma2 does not support tools"}'))
-        with mock.patch("answer.local.chat", side_effect=err), \
-                mock.patch("answer.local.capabilities", return_value=None):
+        with mock.patch("hf_analyst.local.chat", side_effect=err), \
+                mock.patch("hf_analyst.local.capabilities", return_value=None):
             run = agent.ask("q", model="ollama:gemma2", runs_dir=self.runs, quiet=True)
         self.assertTrue(run.stop.startswith("Ollama error: HTTP 400"))
         self.assertIn("does not support tools", run.stop)
@@ -591,16 +591,16 @@ class LocalModelTests(CacheCase):
             "figures": {"type": "array", "items": {"type": "string"}}}})
 
     def test_problem_says_what_to_do(self):
-        with mock.patch("answer.local._get", side_effect=OSError("refused")):
+        with mock.patch("hf_analyst.local._get", side_effect=OSError("refused")):
             self.assertIn("Ollama isn't running", local.problem("ollama:gpt-oss:20b"))
-        with mock.patch("answer.local._get", return_value={"models": [{"name": "qwen3:14b"}]}):
+        with mock.patch("hf_analyst.local._get", return_value={"models": [{"name": "qwen3:14b"}]}):
             self.assertIn("ollama pull gpt-oss:20b", local.problem("ollama:gpt-oss:20b"))
         have = {"models": [{"name": "gpt-oss:20b"}, {"name": "gemma2:latest"}]}
-        with mock.patch("answer.local._get", return_value=have), \
-                mock.patch("answer.local.capabilities", return_value=["completion"]):
+        with mock.patch("hf_analyst.local._get", return_value=have), \
+                mock.patch("hf_analyst.local.capabilities", return_value=["completion"]):
             self.assertIn("can't call tools", local.problem("ollama:gemma2"))
-        with mock.patch("answer.local._get", return_value=have), \
-                mock.patch("answer.local.capabilities", return_value=["completion", "tools"]):
+        with mock.patch("hf_analyst.local._get", return_value=have), \
+                mock.patch("hf_analyst.local.capabilities", return_value=["completion", "tools"]):
             self.assertIsNone(local.problem("ollama:gpt-oss:20b"))
 
     def test_the_same_question_for_claude_and_a_local_model(self):
@@ -610,9 +610,9 @@ class LocalModelTests(CacheCase):
         argv = ["--batch", str(qfile), "--runs-dir", str(self.runs), "--quiet",
                 "--model", "claude-opus-5-5, ollama:gpt-oss:20b"]
         with mock.patch.object(cli, "_client_or_exit", return_value=FakeClient(TURNS)), \
-                mock.patch("answer.local.problem", return_value=None), \
-                mock.patch("answer.local.capabilities", return_value=None), \
-                mock.patch("answer.local.chat", side_effect=FakeOllama(OLLAMA_TURNS)), \
+                mock.patch("hf_analyst.local.problem", return_value=None), \
+                mock.patch("hf_analyst.local.capabilities", return_value=None), \
+                mock.patch("hf_analyst.local.chat", side_effect=FakeOllama(OLLAMA_TURNS)), \
                 mock.patch("sys.stdout", new=io.StringIO()):
             self.assertEqual(cli.main(argv), 0)
         table = next(self.runs.glob("batch-*.csv"))
@@ -628,7 +628,7 @@ class LocalModelTests(CacheCase):
         argv = ["--repeat", "2", "--runs-dir", str(self.runs), "--quiet",
                 "How has soil temperature changed at Harvard Forest?"]
         with mock.patch.object(cli, "_client_or_exit", return_value=FakeClient(TURNS + TURNS)), \
-                mock.patch("answer.config.code_version", return_value="abc1234"), \
+                mock.patch("hf_analyst.config.code_version", return_value="abc1234"), \
                 mock.patch("sys.stdout", new=io.StringIO()):
             self.assertEqual(cli.main(argv), 0)
         table = next(self.runs.glob("batch-*.csv"))
@@ -645,8 +645,8 @@ class LocalModelTests(CacheCase):
         self.assertTrue((self.runs / f"scorecard-{table.stem}.csv").exists())
 
     def test_a_model_that_cannot_run_stops_before_any_question(self):
-        with mock.patch("answer.local.problem", return_value="Ollama isn't running."), \
-                mock.patch("answer.agent.ask", side_effect=AssertionError("asked")):
+        with mock.patch("hf_analyst.local.problem", return_value="Ollama isn't running."), \
+                mock.patch("hf_analyst.agent.ask", side_effect=AssertionError("asked")):
             with self.assertRaises(SystemExit) as stop:
                 cli.main(["--model", "ollama:gpt-oss:20b", "q"])
         self.assertEqual(str(stop.exception), "Ollama isn't running.")
@@ -657,7 +657,7 @@ if __name__ == "__main__":
 
 
 class CompareTests(unittest.TestCase):
-    """--rerun allows four narrow differences in printed output (answer/compare.py)."""
+    """--rerun allows four narrow differences in printed output (hf_analyst/compare.py)."""
     NAMES = ["20261205-170631-x", None]
 
     def check(self, saved, new, same, allowed=()):
@@ -692,10 +692,10 @@ class CompareTests(unittest.TestCase):
 
 
 class NamesTests(unittest.TestCase):
-    """Protected names are replaced by a code name (answer/names.py), found by fingerprint only."""
+    """Protected names are replaced by a code name (hf_analyst/names.py), found by fingerprint only."""
 
     def setUp(self):
-        from answer import names
+        from hf_analyst import names
         fake = {names.fingerprint(f): "sme_9" for f in ["Jane Quill Doe", "Quill Doe", "J Quill Doe", "Doe"]}
         p = mock.patch.dict(names.PROTECTED, fake, clear=True)
         p.start()
@@ -711,7 +711,7 @@ class NamesTests(unittest.TestCase):
         self.assertEqual(f("Quill Lee and Doelittle stay"), "Quill Lee and Doelittle stay")
 
     def test_no_real_name_is_written_in_the_code(self):
-        source = (Path(__file__).resolve().parent.parent / "answer" / "names.py").read_text(encoding="utf-8")
+        source = (Path(__file__).resolve().parent.parent / "hf_analyst" / "names.py").read_text(encoding="utf-8")
         people = {p.split()[-1] for r in fetch.records().values() for p in r.people if len(p.split()) > 1}
         self.assertGreater(len(people), 100)
         import re

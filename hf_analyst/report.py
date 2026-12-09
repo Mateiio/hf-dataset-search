@@ -14,7 +14,7 @@ import re
 import time
 from pathlib import Path
 
-from answer import config, fetch, local
+from hf_analyst import config, fetch, local
 
 _NUM = r"[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?"
 STRICT = re.compile(r"(?<![\w.])" + _NUM + r"(?![\w])")   # skips hf001, 10cm
@@ -109,8 +109,8 @@ def summary(run) -> dict:
 
 
 def with_metrics(s: dict) -> dict:
-    """The summary plus this run's own metrics, from answer/metrics.py."""
-    from answer import metrics
+    """The summary plus this run's own metrics, from hf_analyst/metrics.py."""
+    from hf_analyst import metrics
     return s | {"metrics": metrics.run_metrics(s)}
 
 
@@ -136,7 +136,7 @@ def write(run) -> Path:
 
     # Years come from the table itself: a dataset's description can claim more years
     # than the table holds (hf008 says 1988 to 2023, its foliage table ends in 2011).
-    from answer import datachecks
+    from hf_analyst import datachecks
     md += ["## Data used", "", "| # | Dataset | Table | Years in the table |", "|---|---|---|---|"]
     used = [t for t in s["tables"] if t["dataset"] in s["datasets"]] or s["tables"]
     for i, t in enumerate(used, 1):
@@ -173,7 +173,7 @@ def write(run) -> Path:
     md.append("")
 
     m = s["metrics"]
-    md += ["## Metrics", "", "Worked out by answer/metrics.py when the run ended.", "",
+    md += ["## Metrics", "", "Worked out by hf_analyst/metrics.py when the run ended.", "",
            "| # | Metric | Value |", "|---|---|---|",
            f"| 1 | Finished | {'yes' if m['finished'] else 'no'} ({m['how_it_ended']}) |",
            f"| 2 | Datasets analyzed | {', '.join(m['datasets_analyzed']) or 'none'} |",
@@ -197,7 +197,7 @@ def write(run) -> Path:
         md += [f"- Tokens: {t['input']:,} input, {t['cache_read']:,} read from cache, "
                f"{t['cache_write']:,} written to cache, {t['output']:,} output",
                f"- Estimated cost: {_money(s['est_cost_usd'])} (list prices in "
-               "answer/config.py; check current pricing)"]
+               "hf_analyst/config.py; check current pricing)"]
     if s["reminders"]:
         md.append(f"- Reminders to call final_answer: {s['reminders']}")
     md += [f"- Ended: {s['stop']}", ""]
