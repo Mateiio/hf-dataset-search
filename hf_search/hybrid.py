@@ -35,7 +35,11 @@ RRF_K = 20
 
 
 class HybridIndex:
-    def __init__(self, semantic=None, lexical=None, records=None, verbose=False):
+    def __init__(self, semantic=None, lexical=None, records=None, verbose=False,
+                 lex_weight: float = 1.0):
+        # lex_weight scales the lexical half. 1.0 is plain RRF, as in the
+        # original Harvard Forest engine; edisearch.index.store sets EDI's own.
+        self.lex_weight = lex_weight
         self.records = records if records is not None else corpus.load()
         self.sem = semantic or SemanticIndex.load(self.records)
         self.lex = lexical or LexicalIndex(self.records, verbose=verbose)
@@ -57,7 +61,7 @@ class HybridIndex:
                 if d in sem_rank:
                     s += 1.0 / (RRF_K + sem_rank[d])
                 if d in lex_rank:
-                    s += 1.0 / (RRF_K + lex_rank[d])
+                    s += self.lex_weight / (RRF_K + lex_rank[d])
                 fused[d] = s
             ranked = sorted(fused.items(), key=lambda x: -x[1])
 
@@ -71,12 +75,12 @@ class HybridIndex:
 
             if trace.on:
                 in_both = sum(1 for d in fused if d in sem_rank and d in lex_rank)
-                st.fact("formula", f"score = 1/({RRF_K}+rank_sem) + 1/({RRF_K}+rank_lex)")
+                st.fact("formula", f"score = 1/({RRF_K}+rank_sem) + {self.lex_weight}/({RRF_K}+rank_lex)")
                 st.fact("RRF_K", RRF_K)
                 st.fact("candidates fused",
                         f"{len(fused)} ({len(sem_rank)} semantic, "
                         f"{len(lex_rank)} lexical, {in_both} in both)")
-                st.fact("max possible score", round(2.0 / RRF_K, 4))
+                st.fact("max possible score", round((1.0 + self.lex_weight) / RRF_K, 4))
                 st.note("Ranks, not scores, so a 0.58 cosine and a 0.12 TF-IDF "
                         "never have to be compared. Every dataset has a semantic "
                         f"rank (all {len(sem_rank)} are scored); only the lexical top 60 "
@@ -91,7 +95,7 @@ class HybridIndex:
                         (sr + 1) if sr is not None else "-",
                         round(1.0 / (RRF_K + sr), 4) if sr is not None else 0,
                         (lr + 1) if lr is not None else "-",
-                        round(1.0 / (RRF_K + lr), 4) if lr is not None else 0,
+                        round(self.lex_weight / (RRF_K + lr), 4) if lr is not None else 0,
                         round(s, 4),
                     ])
                 st.table("How the final ranking was produced",
