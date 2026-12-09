@@ -13,6 +13,7 @@ to the run's transcript.jsonl, so a run can be read back step by step.
 from __future__ import annotations
 
 import base64
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -205,6 +206,25 @@ def check_final(run, answer: str, datasets: list[str], figures: list[str]) -> li
                                else "no PNG files there yet")
                             + '; save figures with plt.savefig(OUT / "<name>.png"))')
     return problems
+
+
+TRENDS = ("up", "down", "no clear change")
+PER_TIME = re.compile(r"\bper\s+(\d+\s+)?(year|yr|decade|century|day|month|season)s?\b"
+                      r"|/\s*(\d+\s*)?(year|yr|y|decade|century|day|month)s?\b"
+                      r"|\b(yr|y|a)\s*(-1|⁻¹)|\ba (year|decade)\b", re.I)
+
+
+def check_main(inp: dict) -> list[str]:
+    """Problems with the main result's fields, or an empty list: a trend
+    (direction up, down or no clear change) needs a unit with a time in it."""
+    if inp.get("main_value") is None or inp.get("direction") not in TRENDS:
+        return []
+    unit = (inp.get("main_unit") or "").strip()
+    if PER_TIME.search(unit):
+        return []
+    return [f"main_unit {unit!r} has no time in it, but direction {inp['direction']!r} "
+            "says the main result is a trend; give the rate with its time, for example "
+            "\"°C per decade\" or \"% nitrogen per year\""]
 
 
 def final_record(run, inp: dict) -> dict:
@@ -414,7 +434,7 @@ def make_tools(run, search: Search) -> list:
             figures: File names of the figures in OUT that show the answer, best first.
             caveats: Short statements of the answer's limits: gaps, short records, one site only, and so on.
             main_value: The single number that answers the question best, as printed by a script, for example 0.41 or 3.
-            main_unit: Its unit, for example "°C per decade" or "openings of 0.1 ha or more".
+            main_unit: Its unit, for example "°C per decade" or "openings of 0.1 ha or more". For a trend, give the time: "per year" or "per decade".
             main_measure: What it measures, in a few words, for example "soil temperature at 10 cm, linear trend of annual means".
             main_dataset: Id of the dataset it comes from, for example "hf001"; join several with "+".
             main_years: First and last year of the data behind it, for example [2002, 2025].
@@ -424,7 +444,7 @@ def make_tools(run, search: Search) -> list:
                "figures": figures, "caveats": caveats,
                "main_value": main_value, "main_unit": main_unit, "main_measure": main_measure,
                "main_dataset": main_dataset, "main_years": main_years, "direction": direction}
-        problems = check_final(run, answer, datasets, figures or [])
+        problems = check_final(run, answer, datasets, figures or []) + check_main(inp)
         if problems:
             raise refused("final_answer", inp, ToolError(
                 "Not recorded: " + "; ".join(problems) + ". Fix and call "

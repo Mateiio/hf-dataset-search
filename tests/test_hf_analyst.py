@@ -191,6 +191,18 @@ class SandboxTests(CacheCase):
         (self.tmp / "outside.png").write_bytes(b"x")
         self.assertTrue(tools.check_final(run, "An answer.", ["hf001"], ["../outside.png"]))
 
+    def test_a_trend_needs_a_time_in_its_unit(self):
+        # A Claude run gave canopy nitrogen's trend as "%", with no time (run 20261205).
+        def check(unit, direction="up"):
+            return tools.check_main({"main_value": 0.1, "main_unit": unit, "direction": direction})
+        for unit in ["°C per decade", "% nitrogen per year", "mm yr-1", "g/m2/yr",
+                     "kg ha⁻¹ yr⁻¹", "% per 10 years"]:
+            self.assertEqual(check(unit), [], unit)
+        for unit in ["%", "°C", "annual mean °C", ""]:
+            self.assertIn("has no time in it", check(unit, "no clear change")[0], unit)
+        self.assertEqual(check("openings of 0.1 ha or more", "found"), [])
+        self.assertEqual(tools.check_main({"main_unit": "%", "direction": "up"}), [])
+
     def test_script_cannot_look_outside_its_run_and_data(self):
         # gpt-oss:20b listed the runs folder with os.listdir('..') (run 235510, step 12).
         run_dir = self.tmp / "runs" / "this-run"
