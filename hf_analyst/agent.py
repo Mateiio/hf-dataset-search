@@ -1,4 +1,4 @@
-"""The agent loop: a model plus the five tools, until it calls final_answer.
+"""The agent loop: a model plus the six tools, until it calls final_answer.
 
 With Claude, the loop is the Anthropic SDK's tool runner. Claude decides which
 tool to call next; the runner calls it here and sends the result back. The

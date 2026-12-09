@@ -31,7 +31,10 @@ pd.read_csv(DATA / "hf001" / "<file name>") and save a figure with \
 plt.savefig(OUT / "<name>.png"). pandas, numpy, scipy, statsmodels and \
 matplotlib are installed. There is no network access, and \
 scripts must not start other programs or delete files. Print every number you \
-will report, with a label.
+will report, with a label. For a trend over the years in one column, call \
+trend_over_years: it writes and runs the standard script (completeness rule, \
+linear trend allowing for autocorrelation, Theil-Sen, Mann-Kendall, figure). \
+Check the rule and the years it left out, and use run_python for anything else.
 5. Check before you conclude: units, missing-value codes (NA, -9999, and flag \
 columns such as f.airt), gaps in the record, how many observations stand behind \
 each number, and whether one odd year, plot or instrument change drives the \

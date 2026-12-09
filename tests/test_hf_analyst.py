@@ -295,6 +295,77 @@ class DescribeTests(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+# ---------------------------------------------------------------- trend tool
+
+def synthetic_plots() -> str:
+    """A table like hf005 and hf008 in one: two plots per treatment, 2000 to
+    2009; the controls warm exactly 0.1 a year, the heated plots sit 5 higher
+    and flat; plot c2 is missing in 2005; the Date column gives the wrong year
+    in 2003 (as hf005's does from 2001 on)."""
+    rows = ["Date,Year,Month,treat,plot,temp"]
+    for y in range(2000, 2010):
+        for treat, plot in [("control", "c1"), ("control", "c2"), ("heated", "h1"), ("heated", "h2")]:
+            if (plot, y) == ("c2", 2005):
+                continue
+            v = 10 + 0.1 * (y - 2000) if treat == "control" else 15
+            date_year = 2013 if y == 2003 else y
+            rows.append(f"{date_year}-07-01,{y},7,{treat},{plot},{v + (0.2 if plot.endswith('2') else 0):.2f}")
+    return "\n".join(rows) + "\n"
+
+
+class TrendToolTests(CacheCase):
+    def setUp(self):
+        super().setUp()
+        from types import SimpleNamespace
+        from hf_search import corpus
+        (self.cache / "hf005").mkdir()
+        (self.cache / "hf005" / "hf005-04-soil-temp.csv").write_text(synthetic_plots(), encoding="utf-8")
+        self.run = agent.Run.create("How has soil temperature changed?", runs_dir=self.runs, quiet=True)
+        self.tools = {t.name: t for t in tools.make_tools(self.run, SimpleNamespace(records=corpus.load()))}
+
+    def trend(self, **args):
+        return self.tools["trend_over_years"].call(args)[0]["text"]
+
+    def test_the_saved_script_finds_the_slope_and_counts_as_a_trend_method(self):
+        text = self.trend(dataset_id="HF001", filename=ANNUAL, value_column="s10t",
+                          date_column="date", unit="°C")
+        self.assertIn("slope 0.05 °C per year = 0.5 °C per decade", text)
+        self.assertIn("Direction: up", text)
+        self.assertIn("Incomplete years left out: none", text)
+        self.assertIn("trend-hf001-s10t.png", text)
+        code = (self.run.dir / "step-01.py").read_text(encoding="utf-8")
+        self.assertIn("Written by the trend_over_years tool", code)
+        from hf_analyst import metrics
+        import re
+        for check, pattern in metrics.SCRIPT_CHECKS.items():
+            self.assertTrue(re.search(pattern, code, re.I), check)
+        self.assertEqual([d for d, _, _ in self.run.loaded], ["hf001"])
+        entry = json.loads((self.run.dir / "transcript.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual((entry["name"], entry["step"], entry["status"]), ("trend_over_years", 1, "ok"))
+
+    def test_rows_groups_years_and_dropped_years(self):
+        text = self.trend(dataset_id="hf005", filename="hf005-04-soil-temp.csv", value_column="temp",
+                          year_column="Year", date_column="Date", month_column="Month",
+                          keep={"treat": ["control"]}, group_column="plot", unit="°C")
+        self.assertIn("Kept rows where treat is one of ['control']: 19 rows", text)
+        self.assertIn("Date gives a different year in 10.5% of rows (2 of 19)", text)
+        self.assertIn("Incomplete years left out: [2005]", text)
+        self.assertIn("slope 0.1 °C per year = 1 °C per decade", text)
+        self.assertNotIn("all 12 months", text)          # one month a year: no month rule
+
+    def test_bad_choices_are_refused_before_anything_runs(self):
+        from anthropic.lib.tools import ToolError
+        for args, message in [
+                ({"value_column": "nope", "year_column": "Year"}, "No column 'nope'"),
+                ({"value_column": "temp"}, "Give year_column or date_column"),
+                ({"value_column": "temp", "year_column": "Year", "months": [6]}, "months needs"),
+                ({"value_column": "temp", "year_column": "Year", "keep": {"site": ["a"]}}, "No column 'site'")]:
+            with self.assertRaises(ToolError) as e:
+                self.trend(dataset_id="hf005", filename="hf005-04-soil-temp.csv", **args)
+            self.assertIn(message, str(e.exception))
+        self.assertEqual(self.run.scripts, [])
+
+
 # ---------------------------------------------------------------- whole run
 
 ANALYSIS = """\
@@ -402,7 +473,7 @@ class WholeRunTests(CacheCase):
         self.assertEqual(kw["thinking"]["type"], "adaptive")
         self.assertEqual([t.name for t in kw["tools"]], ["search_datasets", "describe_dataset",
                                                           "load_table", "run_python",
-                                                          "final_answer"])
+                                                          "trend_over_years", "final_answer"])
         results = dict((n, r) for n, r in client.results if n != "run_python")
         self.assertIn("hf001", results["describe_dataset"])
         refused = [r for n, r in client.results if n == "run_python"][0]
@@ -547,7 +618,7 @@ class LocalModelTests(CacheCase):
         self.assertEqual((first["model"], first["think"]), ("gpt-oss:20b", "high"))
         self.assertEqual([t["function"]["name"] for t in first["tools"]],
                          ["search_datasets", "describe_dataset", "load_table",
-                          "run_python", "final_answer"])
+                          "run_python", "trend_over_years", "final_answer"])
         self.assertNotIn("anyOf", json.dumps(first["tools"]))
         system = first["messages"][0]["content"]
         self.assertIn("You won't see the image", system)

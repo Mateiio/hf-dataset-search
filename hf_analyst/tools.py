@@ -1,9 +1,10 @@
-"""The five tools Claude can call during a run.
+"""The six tools Claude can call during a run.
 
     search_datasets   find datasets with the hf_search engine
     describe_dataset  title, years, place, methods, tables and their columns
     load_table        download one table and show its first rows and columns
     run_python        run an analysis script (see sandbox.py)
+    trend_over_years  write and run the standard trend script (see trend.py)
     final_answer      the answer, the datasets it rests on, figures, caveats
 
 Each tool logs what it was asked and what it returned (or why it refused)
@@ -21,7 +22,7 @@ import pandas as pd
 from anthropic import beta_tool
 from anthropic.lib.tools import ToolError
 
-from hf_analyst import fetch, names, sandbox
+from hf_analyst import fetch, names, sandbox, trend
 from hf_search import corpus, ollama
 from hf_search.lexical import LexicalIndex
 
@@ -376,16 +377,98 @@ def make_tools(run, search: Search) -> list:
         Args:
             code: The Python code. Print every number you will report, with a label.
         """
-        not_if_stopped("run_python", {"code": code})
+        return execute("run_python", {"code": code}, code)
+
+    @beta_tool
+    def trend_over_years(dataset_id: str, filename: str, value_column: str,
+                         year_column: str | None = None, date_column: str | None = None,
+                         month_column: str | None = None, unit: str | None = None,
+                         keep: dict[str, list[str]] | None = None,
+                         group_column: str | None = None, months: list[int] | None = None,
+                         first_year: int | None = None, last_year: int | None = None,
+                         min_fraction: float = 0.8) -> list:
+        """Fit a trend over the years to one column of one table, the standard way.
+
+        Writes and runs a saved script (like run_python) that: keeps the rows you
+        choose; takes the year from year_column (or the date) and prints how often
+        a date column disagrees with it; averages each year (with group_column,
+        each group first, then the groups); leaves out incomplete years by a
+        printed rule; fits a linear trend with a 95% interval that allows for
+        autocorrelation (Newey-West), a Theil-Sen slope and a Mann-Kendall test;
+        prints slopes per year and per decade, the direction, and saves a figure.
+        Prefer a daily or monthly table to an annual one: only then can it tell
+        which years are incomplete. Use run_python for anything this does not cover.
+
+        Args:
+            dataset_id: The dataset id, for example "hf001".
+            filename: The table's file name exactly as describe_dataset lists it.
+            value_column: The column to follow over the years, for example "s10t".
+            year_column: The column that holds the year. Prefer it to a date column when the table has both.
+            date_column: The column that holds the date, used for the year when there is no year column, and for months.
+            month_column: The column that holds the month (1 to 12), if there is one; else months come from the date.
+            unit: The value's unit, for example "°C" or "% N", for the printed slopes and the figure.
+            keep: Rows to keep, by column and values, for example {"treatment": ["control"]}. Keep fertilized, warmed or other treated plots apart from the controls.
+            group_column: Plots, stations or species to average separately before averaging them together, for example "plot".
+            months: Months to keep, for example [6, 7, 8] for summer. Needs a date or month column.
+            first_year: First year to use.
+            last_year: Last year to use.
+            min_fraction: A year counts as complete if it has at least this share of the median rows per year (and all months, and this share of the groups). Default 0.8.
+        """
+        inp = {"dataset_id": dataset_id, "filename": filename, "value_column": value_column,
+               "year_column": year_column, "date_column": date_column,
+               "month_column": month_column, "unit": unit, "keep": keep,
+               "group_column": group_column, "months": months, "first_year": first_year,
+               "last_year": last_year, "min_fraction": min_fraction}
+        inp = {k: v for k, v in inp.items() if v is not None}
+        not_if_stopped("trend_over_years", inp)
+        try:
+            rec = lookup(dataset_id)
+            inp["dataset_id"] = rec.id
+            try:
+                _, table = fetch.find_table(rec.id, filename)
+                path = fetch.fetch(rec.id, filename)
+            except fetch.FetchError as e:
+                raise ToolError(str(e)) from e
+            inp["filename"] = table.filename
+            columns = list(pd.read_csv(path, nrows=0).columns)
+            named = [value_column, year_column, date_column, month_column, group_column,
+                     *(keep or {})]
+            unknown = [c for c in named if c is not None and c not in columns]
+            if unknown:
+                raise ToolError(f"No column {', '.join(map(repr, unknown))} in {table.filename}. "
+                                f"Its columns: {', '.join(columns)}")
+            if not (year_column or date_column):
+                raise ToolError("Give year_column or date_column, so the years are known.")
+            if months and not (date_column or month_column):
+                raise ToolError("months needs date_column or month_column.")
+            if months and any(not 1 <= m <= 12 for m in months):
+                raise ToolError("months are numbers from 1 to 12.")
+            if not 0 < min_fraction <= 1:
+                raise ToolError("min_fraction is a share between 0 and 1, for example 0.8.")
+        except ToolError as e:
+            raise refused("trend_over_years", inp, e) from None
+        if (rec.id, table.filename) not in [(d, f) for d, f, _ in run.loaded]:
+            run.loaded.append((rec.id, table.filename, path.stat().st_size))
+        code = trend.script(rec.id, table.filename, value_column, year_column=year_column,
+                            date_column=date_column, month_column=month_column, unit=unit,
+                            keep=keep, group_column=group_column, months=months,
+                            first_year=first_year, last_year=last_year,
+                            min_fraction=min_fraction)
+        return execute("trend_over_years", inp, code)
+
+    def execute(name: str, inp: dict, code: str) -> list:
+        """Check, run and save one script; what the model sees of it."""
+        not_if_stopped(name, inp)
+        logged = inp if "code" in inp else {**inp, "code": code}
         problems = sandbox.check(code)
         if problems:
-            run.log("tool", name="run_python", input={"code": code}, refused=problems)
+            run.log("tool", name=name, input=logged, refused=problems)
             raise ToolError("This script was not run because it " + "; ".join(problems)
                             + ". Scripts may only read tables under DATA and write "
                             "files to OUT.")
         step = len(run.scripts) + 1
         if run.confirm and not run.approve(code, step):
-            run.log("tool", name="run_python", input={"code": code}, declined=True)
+            run.log("tool", name=name, input=logged, declined=True)
             raise ToolError("The person running this tool declined to run this "
                             "script. Explain what you want to compute, or try "
                             "another approach.")
@@ -404,14 +487,14 @@ def make_tools(run, search: Search) -> list:
         if res.stderr.strip():
             text.append("--- errors and warnings ---\n" + _trim(res.stderr)[-4000:])
         blocks: list = [{"type": "text", "text": "\n".join(text)}]
-        for name in [n for n in res.new_files if n.lower().endswith(".png")][:MAX_IMAGES]:
-            data = (run.dir / name).read_bytes()
+        for png in [n for n in res.new_files if n.lower().endswith(".png")][:MAX_IMAGES]:
+            data = (run.dir / png).read_bytes()
             if len(data) <= MAX_IMAGE_BYTES:
-                blocks.append({"type": "text", "text": f"{name}:"})
+                blocks.append({"type": "text", "text": f"{png}:"})
                 blocks.append({"type": "image", "source": {
                     "type": "base64", "media_type": "image/png",
                     "data": base64.standard_b64encode(data).decode("ascii")}})
-        run.log("tool", name="run_python", input={"code": code}, step=step,
+        run.log("tool", name=name, input=logged, step=step,
                 status=status, seconds=round(res.seconds, 2), new_files=res.new_files,
                 result=blocks[0]["text"])
         return blocks
@@ -453,4 +536,5 @@ def make_tools(run, search: Search) -> list:
         run.log("tool", name="final_answer", input=inp, result="recorded")
         return "Recorded. The run is over; no reply is needed."
 
-    return [search_datasets, describe_dataset, load_table, run_python, final_answer]
+    return [search_datasets, describe_dataset, load_table, run_python, trend_over_years,
+            final_answer]
