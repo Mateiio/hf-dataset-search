@@ -11,7 +11,7 @@ read as spaces. To protect a new name, add the fingerprints of its forms:
     python -m hf_search.names "First Last"    prints the fingerprints to add
     python -m hf_search.names --scrub         applies the list to the shipped data files
 
-Keep PROTECTED the same as in `answer/names.py` (the agent's copy).
+Keep PROTECTED the same as in `hf_analyst/names.py` (the agent's copy).
 """
 from __future__ import annotations
 

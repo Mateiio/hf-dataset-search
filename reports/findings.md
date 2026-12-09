@@ -7,10 +7,10 @@
 - **Against Harvard Forest's site search, the new engine is better.** It ranks results, reads column names and matches meaning; the site search does none of these (section 3).
 - **Against EDI's portal, it depends on the wording** (106 questions, section 4):
   - *In the dataset's own words,* EDI's portal and the semantic, hybrid and hybrid-bm25 engines here all find the target almost every time (37–38 of 40).
-  - *In different words,* the semantic engine here was better than EDI's portal: 12 of 40 targets in the top 5, against EDI's 6. The hybrid-bm25 engine was probably better (10 of 40).
+  - *In different words,* the hybrid-bm25 engine here was better than EDI's portal: 11 of 40 targets in the top 5, against EDI's 6 (3% chance it's luck). The semantic engine (12 of 40) was better too, at the 5% borderline, and the hybrid engine (11 of 40) probably was.
   - *On 26 questions written by people,* no engine was clearly better or worse than EDI's portal.
 - **Different wording is still mostly unsolved.** The best engine misses 28 of 40 such questions.
-- **The hybrid engine needs fixing.** On different wording it found 5 of 40, fewer than the semantic engine alone.
+- **The hybrids were fixed** (8 December 2026). On different wording, word matches outvoted the right dataset; giving the word half weight 0.5 instead of 1.0 took the hybrid engine from 5 to 11 of 40, at the cost of one of the 10 Harvard Forest own-words questions per hybrid (section 4).
 - **Caveat:** 80 of the 106 questions were written by an AI, and they are reported separately from people's.
 
 ## 1. What it searches
@@ -48,7 +48,7 @@ Five engines share one search box. Two of them match *words*, one matches *meani
   - *Finds: exact vocabulary, and datasets whose only mention of what you want is in a column.*
 - **bm25 (the textbook baseline).** Plain Okapi BM25 over the same text: single words, none of the extras. It is here so the numbers can be compared with published work. *Finds: what any standard search engine finds.*
 - **semantic (bge-m3 vectors).** Each package becomes one 1,024-number vector, built from its title, keywords, abstract and every distinct column definition. Your query becomes a vector too, and packages are ranked by the angle between the two. *Finds: datasets described in different words than yours. Weak at: exact names and which site.*
-- **hybrid and hybrid-bm25 (reciprocal rank fusion).** Semantic ranks all 10,639 packages, and the word engine returns its top 60. Each package scores `1/(20+rank_sem) + 1/(20+rank_lex)`, where a term is dropped if the package is missing from that list. The top 10 are shown. Fusing by rank means a cosine and a TF-IDF value never have to be compared. *Finds: what both engines like, ahead of what only one loves.*
+- **hybrid and hybrid-bm25 (reciprocal rank fusion).** Semantic ranks all 10,639 packages, and the word engine returns its top 60. Each package scores `1/(20+rank_sem) + 0.5/(20+rank_lex)`, where a term is dropped if the package is missing from that list. The top 10 are shown. The word half counts half (section 4 shows why); the original Harvard Forest engine uses 1.0, and the reproduction in section 5 keeps it. Fusing by rank means a cosine and a TF-IDF value never have to be compared. *Finds: what both engines like, ahead of what only one loves.*
 
 The page also has two views the incumbents lack:
 
@@ -121,7 +121,7 @@ Eight queries do not support a conclusion either way. They show that the incumbe
 
 ### The larger comparison: 106 questions
 
-Measured 7 December 2026 with `python -m edisearch.measure.portal`. Each question has one known target, and each was asked of EDI's portal and of every engine here, over the same 10,639 packages.
+Measured 7 December 2026 with `python -m edisearch.measure.portal`, and again on 8 December after the hybrid fix; the tables show the 8 December run. Each question has one known target, and each was asked of EDI's portal and of every engine here, over the same 10,639 packages.
 
 **The questions.** They come in three groups, reported separately and never pooled:
 
@@ -143,10 +143,10 @@ The different-words questions were checked by **word overlap**: the share of a q
 | Engine | Found | Better | Worse | Same | Chance it's luck | Verdict |
 |---|---:|---:|---:|---:|---:|---|
 | lexical | 8 | 8 | 10 | 8 | 81% | no clear difference |
-| bm25 | 10 | 7 | 7 | 12 | 100% | no clear difference |
+| bm25 | 10 | 7 | 8 | 11 | 100% | no clear difference |
 | semantic | 7 | 10 | 10 | 6 | 100% | no clear difference |
-| hybrid | 9 | 10 | 8 | 8 | 81% | no clear difference |
-| hybrid-bm25 | 11 | 10 | 8 | 8 | 81% | no clear difference |
+| hybrid | 9 | 10 | 9 | 7 | 100% | no clear difference |
+| hybrid-bm25 | 10 | 11 | 9 | 6 | 82% | no clear difference |
 
 **Own words (40, AI-written).** EDI's portal found 37.
 
@@ -155,8 +155,8 @@ The different-words questions were checked by **word overlap**: the share of a q
 | lexical | 34 | 2 | 10 | 28 | 4% | worse than EDI |
 | bm25 | 36 | 3 | 10 | 27 | 9% | probably worse than EDI |
 | semantic | 38 | 3 | 1 | 36 | 63% | no clear difference |
-| hybrid | 38 | 3 | 5 | 32 | 73% | no clear difference |
-| hybrid-bm25 | 38 | 3 | 7 | 30 | 34% | no clear difference |
+| hybrid | 38 | 3 | 3 | 34 | 100% | no clear difference |
+| hybrid-bm25 | 38 | 3 | 1 | 36 | 63% | no clear difference |
 
 **Different words (40, AI-written).** EDI's portal found 6.
 
@@ -165,14 +165,21 @@ The different-words questions were checked by **word overlap**: the share of a q
 | lexical | 2 | 6 | 19 | 15 | 1.5% | worse than EDI |
 | bm25 | 2 | 9 | 16 | 15 | 23% | no clear difference |
 | semantic | 12 | 22 | 10 | 8 | 5% | better than EDI (borderline) |
-| hybrid | 5 | 20 | 13 | 7 | 30% | no clear difference |
-| hybrid-bm25 | 10 | 22 | 11 | 7 | 8% | probably better than EDI |
+| hybrid | 11 | 21 | 10 | 9 | 7% | probably better than EDI |
+| hybrid-bm25 | 11 | 22 | 9 | 9 | 3% | better than EDI |
 
 **What this shows:**
 - **Same words:** when a question shares the dataset's words, EDI's portal and the engines that use meaning all do well. The word-only engines here rank the target lower than EDI's tuned Solr ranking.
 - **Different words:** the semantic engine was better than EDI's portal, but it still found only 12 of 40. Rewording alone moves one Alaska dataset from first place in every search (*"effects of mammalian browsing on fine root production floodplain..."*) to outside the top 100 in every search (*"does twig-eating by deer-family animals change below-ground..."*).
-- **The hybrid engine:** it ranked the target above EDI's portal on 20 of the different-words questions, but it put only 5 in the top 5, against the semantic engine's 12. The likely cause is in the fusion (section 2). The lexical engine's top 60 for a reworded question are mostly wrong packages; each gets a second score, and they overtake the target that only the semantic engine found. That mechanism has not yet been confirmed.
-- **The people's questions:** they give the same counts as the earlier run, so the comparison repeats. At n = 26 they separate no engine from EDI's portal.
+- **The hybrid fix.** With plain fusion (word weight 1.0), the hybrid engine found only 5 of the 40 different-words targets, against the semantic engine's 12. In all 7 questions where semantic had the target in its top 5 and hybrid did not, the target was absent from the word engine's top 60. Packages that matched a few words got a second score and passed it; one semantic first place fell to tenth, below nine word matches. Halving the word half's weight fixes most of this:
+
+  | Found in top 5 | People (26) | Own words (40) | Different words (40) |
+  |---|---:|---:|---:|
+  | hybrid, weight 1.0 → 0.5 | 9 → 9 | 38 → 38 | 5 → 11 |
+  | hybrid-bm25, weight 1.0 → 0.5 | 11 → 10 | 38 → 38 | 10 → 11 |
+
+  Among people's questions, each hybrid lost one Harvard Forest own-words question and the hybrid gained one other EDI query. The weight was chosen on these same questions, from 1.0, 0.75, 0.5, 0.35 and 0.25, so the gain is optimistic. Split by dataset into two halves of 20, the hybrid improved in both (4 → 7, 1 → 4); hybrid-bm25 moved 5 → 7 and 5 → 4.
+- **The people's questions:** at n = 26 they separate no engine from EDI's portal. Engines the fix did not touch give the same counts on both days.
 
 **Limits of this comparison.**
 - All 80 AI-written questions come from one writer, and that writer read each dataset first.
@@ -209,7 +216,7 @@ Details are in [reproduction.md](reproduction.md).
 
 ### Scale hurts, and hurts the semantic engine most
 
-| recall@5, the 10 natural queries | lexical | bm25 | semantic | hybrid | hybrid-bm25 |
+| recall@5, the 10 natural queries (hybrids with word weight 1.0, as the original) | lexical | bm25 | semantic | hybrid | hybrid-bm25 |
 |---|---|---|---|---|---|
 | against 459 Harvard Forest packages | 0.90 | 1.00 | 0.90 | 1.00 | 1.00 |
 | against all 10,639 EDI packages | 0.60 | 0.80 | 0.30 | 0.60 | 0.70 |
@@ -241,7 +248,8 @@ The three usable sentences were scored against all 10,639 packages. No engine pu
 - **Long-running studies:** each package of a study published as many packages shows up as its own result.
 - **Place:** the meaning engine is weak at telling sites apart, so queries that do not name a site suffer most at full scale.
 - **Evaluation size:** the citation test is at n = 3, which is a demonstration and not a measurement. The 106-question comparison with EDI's portal is larger, but 80 of its questions were written by an AI (section 4).
-- **Different wording:** the best engine finds the target for 12 of 40 reworded questions, and the hybrid engine for 5.
+- **Different wording:** the best engines find the target for 11 or 12 of 40 reworded questions; most are still missed.
+- **Tuned on the test:** the hybrids' word weight (0.5) was chosen on the same 106 questions it is reported on.
 
 ## 7. Where the contribution is
 

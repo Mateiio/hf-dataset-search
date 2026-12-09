@@ -50,11 +50,13 @@ def run(verbose: bool = True) -> dict:
     to_edi = edi_targets(edi_records)
 
     engines = {f"archive/{m}": hf_engine(m, hf_records) for m in HF_MODES}
-    engines.update({f"edi/{m}": store.get_engine(m, edi_records) for m in store.MODES})
+    # Like for like with the original engine: plain RRF (lex_weight 1.0), not
+    # the weight EDI's own search uses (store.LEX_WEIGHT).
+    engines.update({f"edi/{m}": store.get_engine(m, edi_records, lex_weight=1.0) for m in store.MODES})
     # the same queries against everything harvested, if more than one scope is
     all_records = store.load_records()
     if len(all_records) > len(edi_records):
-        engines.update({f"all/{m}": store.get_engine(m, all_records) for m in store.MODES})
+        engines.update({f"all/{m}": store.get_engine(m, all_records, lex_weight=1.0) for m in store.MODES})
 
     rows = []
     for text, want, family in queries:

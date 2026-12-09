@@ -39,15 +39,8 @@ class NamesTests(unittest.TestCase):
         self.assertEqual(out, {"a": ["sme_9", 3], "b": "Testing person"})
 
     def test_same_list_as_the_agent_copy(self):
-        import subprocess
-        agent = subprocess.run(["git", "show", "agent-metrics:answer/names.py"],
-                               capture_output=True, text=True)
-        if agent.returncode:
-            self.skipTest("agent-metrics branch not available")
-        ns = {}
-        exec(compile(agent.stdout, "answer/names.py", "exec"), ns)
-        self.assertEqual(ns["PROTECTED"], names.PROTECTED)
-
+        from hf_analyst import names as agent_names
+        self.assertEqual(agent_names.PROTECTED, names.PROTECTED)
 
 if __name__ == "__main__":
     unittest.main()

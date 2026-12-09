@@ -69,8 +69,8 @@ def _load_engines(verbose: bool = True) -> None:
     bm25 = BM25Index(_RECORDS)
     _ENGINES.update({
         "lexical": lex, "bm25": bm25, "semantic": sem,
-        "hybrid": HybridIndex(semantic=sem, lexical=lex, records=_RECORDS),
-        "hybrid-bm25": HybridIndex(semantic=sem, lexical=bm25, records=_RECORDS),
+        "hybrid": HybridIndex(semantic=sem, lexical=lex, records=_RECORDS, lex_weight=store.LEX_WEIGHT),
+        "hybrid-bm25": HybridIndex(semantic=sem, lexical=bm25, records=_RECORDS, lex_weight=store.LEX_WEIGHT),
     })
     if verbose:
         print(f"loaded {len(_RECORDS):,} packages in {len(_SCOPES)} scopes and "

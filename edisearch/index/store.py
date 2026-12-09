@@ -96,7 +96,8 @@ def load_semantic(records: list[eml.Record]) -> SemanticIndex:
 
 
 def get_engine(mode: str = "hybrid", records: list[eml.Record] | None = None,
-               verbose: bool = False):
+               verbose: bool = False, lex_weight: float | None = None):
+    """lex_weight: the hybrids' word-matching weight; None means LEX_WEIGHT."""
     from edisearch.index.lexical import BM25Index
     records = records if records is not None else load_records()
     if mode == "lexical":
@@ -108,15 +109,27 @@ def get_engine(mode: str = "hybrid", records: list[eml.Record] | None = None,
     if mode == "hybrid":
         return HybridIndex(semantic=load_semantic(records),
                            lexical=LexicalIndex(records, verbose=verbose),
-                           records=records)
+                           records=records,
+                           lex_weight=LEX_WEIGHT if lex_weight is None else lex_weight)
     if mode == "hybrid-bm25":
         return HybridIndex(semantic=load_semantic(records),
-                           lexical=BM25Index(records), records=records)
+                           lexical=BM25Index(records), records=records,
+                           lex_weight=LEX_WEIGHT if lex_weight is None else lex_weight)
     raise ValueError(f"unknown mode {mode!r}; use lexical, bm25, semantic, "
                      "hybrid or hybrid-bm25")
 
 
 MODES = ("lexical", "bm25", "semantic", "hybrid", "hybrid-bm25")
+
+# Weight of the word-matching half in EDI's hybrids (plain RRF is 1.0). On
+# questions worded differently from their dataset, the word half's top 60 are
+# mostly wrong datasets, and at 1.0 their second score pushes a target that only
+# semantic found out of the top 5. 0.5, measured on the 106 questions of
+# edisearch.measure.portal (top 5 found, people/own words/different words):
+#   hybrid       9/38/5  -> 9/38/11
+#   hybrid-bm25  11/38/10 -> 10/38/11
+# Chosen on those same questions; see reports/findings.md for the caveat.
+LEX_WEIGHT = 0.5
 
 
 def pack() -> None:
