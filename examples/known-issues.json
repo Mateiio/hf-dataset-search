@@ -24,9 +24,9 @@
        "evidence": [{"metadata": "hf008", "words": "chronic nitrogen"}]}
     ],
     "Where at Harvard Forest are there recent (<10 years) openings of at least 0.1 ha in the forest canopy?": [
-      {"issue": "the archive has no canopy-gap map, LiDAR or air-photo product",
-       "pattern": "lidar|gap map|canopy.height|air.?photo|aerial|orthoimag|remote sensing",
-       "evidence": [{"search": "lidar|canopy height|gap map|aerial|orthophoto|air photo"}]},
+      {"issue": "no recent map of canopy openings covers Harvard Forest: the archive's LiDAR and aerial data are older than 10 years (hf123, hf294) or ground-based scans of one 35-ha plot (hf413)",
+       "pattern": "lidar|gap map|canopy.height|air.?photo|aerial|orthoimag|remote sensing|no (recent )?(map|survey)",
+       "evidence": [{"search": "lidar|canopy height|gap map|aerial|orthophoto|air photo"}, {"metadata": "hf413", "words": "terrestrial|scan"}]},
       {"issue": "openings inferred from tree death may not be open yet (standing dead trees)",
        "pattern": "standing|inferred|tree death|mortality|still stand"},
       {"issue": "only part of Harvard Forest is covered by the data used",
