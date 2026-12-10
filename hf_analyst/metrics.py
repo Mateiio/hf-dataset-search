@@ -217,9 +217,17 @@ def relevant_not_seen(run, grades: Grades | None = None) -> list[str] | None:
 def numbers_traced(run) -> tuple[int, int]:
     """Numbers traced: (numbers in the answer found in what the scripts printed,
     all numbers in the answer). The agent's report.py does the matching when the
-    run ends; it allows rounding and ignores sign."""
-    found = len(run.get("numbers_found") or [])
-    return found, found + len(run.get("numbers_not_found") or [])
+    run ends; it allows rounding and ignores sign. Numbers the question gives
+    ("0.1 ha", "10 years") are left out, also for runs saved before report.py
+    left them out itself."""
+    from hf_analyst.report import _numbers, question_numbers
+    asked = question_numbers(run.get("question") or "")
+
+    def given(n):
+        return any(abs(v) in asked for _, v, _ in _numbers(n, strict=False))
+    found = [n for n in run.get("numbers_found") or [] if not given(n)]
+    missing = [n for n in run.get("numbers_not_found") or [] if not given(n)]
+    return len(found), len(found) + len(missing)
 
 
 def scripts_failed(run) -> int:
@@ -296,11 +304,27 @@ def _most_common_share(values):
     return Counter(values).most_common(1)[0][1], len(values)
 
 
+def norm_unit(unit: str) -> str:
+    """A unit in one spelling, so that "% N per decade", "%N per decade" and
+    "% nitrogen (dry mass) per decade" compare equal."""
+    u = re.sub(r"\([^)]*\)", "", (unit or "").lower())
+    u = re.sub(r"\bnitrogen\b", "n", u).replace("°", "").replace("deg", "")
+    return re.sub(r"\s+", "", u)
+
+
+def lead_dataset(headline: dict) -> str:
+    """The dataset a main result rests on first: the first of "hf005+hf001"."""
+    return re.split(r"[+,;&\s]+", (headline.get("dataset") or "").strip().lower())[0]
+
+
 def same_headline(runs, key_results=None):
-    """Same main result: how many repeats lead with the same figure (same dataset and
-    measure), out of the repeats that handed in an answer. (count, of)."""
+    """Same main result: how many repeats lead with the same figure, that is the same
+    lead dataset and the same unit (spelled alike), out of the repeats that handed in
+    an answer. (count, of). The model's own words for the measure are not compared:
+    they differ from run to run even when the figure is the same."""
     heads = [key_result(r, key_results) for r in runs]
-    return _most_common_share([(h["headline"]["dataset"], h["headline"]["what"]) if h else None for h in heads])
+    return _most_common_share([(lead_dataset(h["headline"]), norm_unit(h["headline"]["unit"]))
+                               if h else None for h in heads])
 
 
 def same_direction(runs, key_results=None):
@@ -317,7 +341,7 @@ def same_verdict(runs, key_results=None):
 def headline_range(runs, key_results=None):
     """Range of the main result across repeats: (lowest, highest, unit), when all share a unit."""
     heads = [h["headline"] for h in (key_result(r, key_results) for r in runs) if h]
-    if not heads or len({h["unit"] for h in heads}) > 1:
+    if not heads or len({norm_unit(h["unit"]) for h in heads}) > 1:
         return None
     vals = [h["value"] for h in heads]
     return min(vals), max(vals), heads[0]["unit"]

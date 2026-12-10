@@ -36,6 +36,16 @@ def test_numbers_traced_and_scripts_failed():
     assert metrics.scripts_failed(r) == 1
 
 
+def test_numbers_the_question_gives_are_not_counted():
+    # Openings answers repeat "0.1 ha" and "10 years" from the question (batch 20261210).
+    q = "Where are there recent (<10 years) openings of at least 0.1 ha?"
+    r = run(question=q, numbers_found=["7", "10"], numbers_not_found=["0.1", "2016"])
+    assert metrics.numbers_traced(r) == (1, 2)
+    from hf_analyst import report
+    found, missing = report.trace_numbers("Openings of 0.1 ha since 2016: 7 of them.", ["7"], q)
+    assert (found, missing) == (["7"], ["2016"])
+
+
 def test_data_agreement():
     a, b, ab = run(datasets=["a"]), run(datasets=["b"]), run(datasets=["a", "b"])
     assert metrics.data_agreement([a, a]) == 1.0
@@ -140,6 +150,24 @@ def test_repeats_agree_on_main_result():
     assert metrics.headline_range(rs, KEY) == (0.4, 0.9, "C/dec")
     assert metrics.estimate_ranges(rs, KEY) == {"plots": (0.9, 0.93, 2)}
     assert metrics.same_headline([_r("no-answer")], KEY) is None
+
+
+def test_same_main_result_ignores_wording_and_unit_spelling():
+    # Batch 20261210-094736: the model words its measure differently each run, and
+    # spells the unit "% N", "%N" or "% N (dry mass)"; hf005+hf001 leads with hf005.
+    def run(dataset, unit, what, value=0.095):
+        return {"key_results": {"headline": {"value": value, "unit": unit, "what": what,
+                                             "dataset": dataset, "years": [1988, 2011]},
+                                "direction": "no clear change"}}
+    nitrogen = [run("hf008", "% N per decade", "foliar N, control plots, OLS"),
+                run("hf008", "%N per decade", "canopy nitrogen trend in controls"),
+                run("hf008", "% N (dry mass) per decade", "foliar N of control stands"),
+                run("hf069", "% N (dry mass) per decade", "foliar N, 2006 to 2018", -0.367)]
+    assert metrics.same_headline(nitrogen) == (3, 4)
+    assert metrics.headline_range(nitrogen) == (-0.367, 0.095, "% N per decade")
+    soil = [run("hf005+hf001", "°C per decade", "a"), run("hf005", "°C per decade", "b"),
+            run("hf001", "°C per decade", "c")]
+    assert metrics.same_headline(soil) == (2, 3)
 
 
 def test_years_asked_and_analyzed():
