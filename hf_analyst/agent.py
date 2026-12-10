@@ -27,6 +27,7 @@ Settings used on every Claude request:
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -134,11 +135,21 @@ class SetupError(RuntimeError):
     """A model can't be used yet; the message says what to do."""
 
 
+def new_client() -> anthropic.Anthropic:
+    """An Anthropic client. A key that is not scoped to a workspace needs the
+    workspace id with every request: set ANTHROPIC_WORKSPACE_ID (in .env) and
+    it is sent as the anthropic-workspace-id header."""
+    workspace = os.environ.get("ANTHROPIC_WORKSPACE_ID", "").strip()
+    if workspace:
+        return anthropic.Anthropic(default_headers={"anthropic-workspace-id": workspace})
+    return anthropic.Anthropic()
+
+
 def claude_client(model: str) -> anthropic.Anthropic:
     """An Anthropic client, checked against the API: the key and the model
     name (no tokens are used). Raises SetupError saying what to fix."""
     try:
-        client = anthropic.Anthropic()
+        client = new_client()
         client.models.retrieve(model)
         return client
     except anthropic.AuthenticationError:
@@ -151,8 +162,11 @@ def claude_client(model: str) -> anthropic.Anthropic:
         raise SetupError("Could not reach the Anthropic API. Check the internet "
                          "connection.")
     except anthropic.APIStatusError as e:
+        hint = (" Set ANTHROPIC_WORKSPACE_ID in .env to the key's workspace id "
+                "(wrkspc_..., from the Anthropic Console)."
+                if "workspace" in str(e.message) and not os.environ.get("ANTHROPIC_WORKSPACE_ID") else "")
         raise SetupError(f"The Anthropic API answered with an error: {e.status_code} "
-                         f"{e.message}")
+                         f"{e.message}{hint}")
     except TypeError:                                # the SDK found no key at all
         raise SetupError("No Anthropic API key found. Set ANTHROPIC_API_KEY to a key from "
                          "https://console.anthropic.com in the window that starts this, "
@@ -203,7 +217,7 @@ def ask(question: str, *, model: str = config.MODEL, effort: str = config.EFFORT
     if on_this_computer:
         last_text = local.run_loop(run, tools, system, question, max_steps)
     else:
-        last_text = _claude_loop(run, tools, system, question, client or anthropic.Anthropic())
+        last_text = _claude_loop(run, tools, system, question, client or new_client())
     if run.final is None and last_text and run.stop == config.NO_FINAL_ANSWER:
         # Keep what the model last wrote, so the report shows something.
         run.final = final_record(run, {"answer": last_text})

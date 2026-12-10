@@ -191,6 +191,16 @@ class SandboxTests(CacheCase):
         (self.tmp / "outside.png").write_bytes(b"x")
         self.assertTrue(tools.check_final(run, "An answer.", ["hf001"], ["../outside.png"]))
 
+    def test_workspace_id_is_sent_as_a_header(self):
+        # A key not scoped to a workspace is refused without this header (Dec 10).
+        with mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "sk-test",
+                                            "ANTHROPIC_WORKSPACE_ID": "wrkspc_test"}):
+            self.assertEqual(agent.new_client().default_headers["anthropic-workspace-id"],
+                             "wrkspc_test")
+        with mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "sk-test",
+                                            "ANTHROPIC_WORKSPACE_ID": ""}):
+            self.assertNotIn("anthropic-workspace-id", agent.new_client().default_headers)
+
     def test_a_trend_needs_a_time_in_its_unit(self):
         # A Claude run gave canopy nitrogen's trend as "%", with no time (run 20261205).
         def check(unit, direction="up"):
