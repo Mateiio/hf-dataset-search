@@ -2,6 +2,13 @@
 
     python -m edisearch.measure.testset --show     the sampled datasets, to write questions for
     python -m edisearch.measure.testset --check    how many of each question's words its dataset uses
+    ... --set heldout                              the same for the held-out set
+
+Two sets, made the same way:
+- first: 40 datasets, seed 20261206, `data/testset_ai.jsonl`. The hybrid
+  searches' word weight (edisearch.index.store.LEX_WEIGHT) was tuned on it.
+- heldout: 40 other datasets, seed 20261209, none of the first set's series,
+  `data/testset_heldout.jsonl`. Written after the tuning, to check it.
 
 The 17 hand-written Harvard Forest queries have only 7 in different words, too
 few to tell searches apart. This set adds N datasets from the rest of EDI, chosen
@@ -49,6 +56,8 @@ MIN_ABSTRACT = 200
 # be at least as different: none above 0.50.
 DIFFERENT_MAX = 0.50
 QUESTIONS = DATA / "testset_ai.jsonl"
+SETS = {"first": (SEED, QUESTIONS),
+        "heldout": (20261209, DATA / "testset_heldout.jsonl")}
 WRITTEN_BY = "Claude Opus 5.5 (AI)"
 
 _STOP = set("""a an and are as at be by can data dataset datasets do does for from has have how
@@ -63,15 +72,17 @@ def series(pid: str) -> str:
     return ".".join(parts[:-1]) if len(parts) >= 3 and parts[-1].isdigit() else pid
 
 
-def sample() -> list:
-    """The N datasets of the test set, the same every time."""
+def sample(which: str = "first") -> list:
+    """The N datasets of a test set, the same every time."""
+    seed = SETS[which][0]
+    skip = {series(r.id) for r in sample("first")} if which != "first" else set()
     records = store.load_records()
     scope_of = store._CACHE_SCOPES
     pool = sorted((r for r in records
                    if scope_of.get(r.id) != "knb-lter-hfr" and len(r.abstract) >= MIN_ABSTRACT),
                   key=lambda r: r.id)
-    random.Random(SEED).shuffle(pool)
-    chosen, per_scope, seen = [], {}, set()
+    random.Random(seed).shuffle(pool)
+    chosen, per_scope, seen = [], {}, set(skip)
     for r in pool:
         s = scope_of.get(r.id)
         if per_scope.get(s, 0) >= PER_SCOPE or series(r.id) in seen:
@@ -104,14 +115,15 @@ def overlap(question: str, record) -> float:
     return len(q & doc) / len(q)
 
 
-def load_questions() -> list[dict]:
-    if not QUESTIONS.exists():
+def load_questions(which: str = "first") -> list[dict]:
+    path = SETS[which][1]
+    if not path.exists():
         return []
-    return [json.loads(l) for l in QUESTIONS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def show() -> None:
-    for i, r in enumerate(sample(), 1):
+def show(which: str = "first") -> None:
+    for i, r in enumerate(sample(which), 1):
         print(f"### {i}. {series(r.id)}  [{store._CACHE_SCOPES.get(r.id)}]")
         print(f"TITLE: {r.title}")
         print(f"KEYWORDS: {', '.join(r.keywords[:15])}")
@@ -119,10 +131,10 @@ def show() -> None:
         print()
 
 
-def check() -> int:
+def check(which: str = "first") -> int:
     by_series = {series(r.id): r for r in store.load_records()}
-    wanted = [series(r.id) for r in sample()]
-    qs = {q["dataset"]: q for q in load_questions()}
+    wanted = [series(r.id) for r in sample(which)]
+    qs = {q["dataset"]: q for q in load_questions(which)}
     missing = [s for s in wanted if s not in qs]
     flagged = 0
     totals = {"own_words": [], "different_words": []}
@@ -155,11 +167,12 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--set", default="first", choices=list(SETS))
     a = ap.parse_args(argv)
     if a.show:
-        show()
+        show(a.set)
         return 0
-    return check()
+    return check(a.set)
 
 
 if __name__ == "__main__":

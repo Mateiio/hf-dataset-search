@@ -13,6 +13,8 @@ The set grows by itself as more citation sentences are judged.
 Queries written by an AI, reported as their own kinds, never mixed with the above:
 - 40 random EDI datasets, each asked for in its own words and in different words
   (data/testset_ai.jsonl; see edisearch.measure.testset)
+- 40 other random EDI datasets, the same way, written after the hybrid weight was
+  tuned on the first 40 (data/testset_heldout.jsonl): the held-out check
 
 For each query the rank of the target dataset (any revision; first match of
 several targets) is recorded for EDI's search and for each engine here, down
@@ -88,6 +90,9 @@ def queries() -> list[dict]:
     for q in testset.load_questions():
         add(q["own_words"], {q["dataset"]}, "ai own words")
         add(q["different_words"], {q["dataset"]}, "ai different words")
+    for q in testset.load_questions("heldout"):
+        add(q["own_words"], {q["dataset"]}, "ai heldout own words")
+        add(q["different_words"], {q["dataset"]}, "ai heldout different words")
     return list(out.values())
 
 
@@ -189,6 +194,8 @@ SOURCE_LABELS = {
     "citation sentence": "Sentences from papers citing a dataset",
     "ai own words": "40 random EDI datasets, in their own words (AI-written)",
     "ai different words": "40 random EDI datasets, in different words (AI-written)",
+    "ai heldout own words": "40 held-out EDI datasets, in their own words (AI-written)",
+    "ai heldout different words": "40 held-out EDI datasets, in different words (AI-written)",
 }
 
 
@@ -216,7 +223,8 @@ def author_groups(rows: list[dict]) -> list[tuple[str, list[dict]]]:
     AI-written questions are never mixed with the others."""
     people = [r for r in rows if not r["source"].startswith("ai ")]
     out = [("Questions written by people", people)]
-    for source in ("ai different words", "ai own words"):
+    for source in ("ai different words", "ai own words",
+                   "ai heldout different words", "ai heldout own words"):
         group = [r for r in rows if r["source"] == source]
         if group:
             out.append((SOURCE_LABELS[source], group))

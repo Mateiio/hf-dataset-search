@@ -76,6 +76,13 @@ class AuthorGroupTests(unittest.TestCase):
         self.assertEqual(len(groups["Questions written by people"]), 2)
         self.assertEqual([len(g) for g in groups.values()], [2, 1, 1])
 
+    def test_heldout_questions_are_their_own_groups(self):
+        rows = [{"source": "citation sentence"}, {"source": "ai different words"},
+                {"source": "ai heldout different words"}, {"source": "ai heldout own words"}]
+        groups = dict(portal.author_groups(rows))
+        self.assertEqual([len(g) for g in groups.values()], [1, 1, 1, 1])
+        self.assertIn(portal.SOURCE_LABELS["ai heldout different words"], groups)
+
 
 class TestsetTests(unittest.TestCase):
     def test_overlap_counts_content_words_found_in_the_dataset(self):
@@ -93,6 +100,18 @@ class TestsetTests(unittest.TestCase):
         have = {q["dataset"]: q for q in testset.load_questions()}
         self.assertEqual(len(wanted), testset.N)
         self.assertEqual(set(have), wanted)
+        for q in have.values():
+            self.assertTrue(q["own_words"] and q["different_words"])
+            self.assertIn("AI", q["written_by"])
+
+    def test_heldout_set_is_complete_and_shares_no_dataset_with_the_first(self):
+        from edisearch.measure import testset
+        first = {testset.series(r.id) for r in testset.sample()}
+        held = {testset.series(r.id) for r in testset.sample("heldout")}
+        self.assertEqual(len(held), testset.N)
+        self.assertFalse(first & held)
+        have = {q["dataset"]: q for q in testset.load_questions("heldout")}
+        self.assertEqual(set(have), held)
         for q in have.values():
             self.assertTrue(q["own_words"] and q["different_words"])
             self.assertIn("AI", q["written_by"])

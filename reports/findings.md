@@ -8,9 +8,10 @@
 - **Against EDI's portal, it depends on the wording** (106 questions, section 4):
   - *In the dataset's own words,* EDI's portal and the semantic, hybrid and hybrid-bm25 engines here all find the target almost every time (37–38 of 40).
   - *In different words,* the hybrid-bm25 engine here was better than EDI's portal: 11 of 40 targets in the top 5, against EDI's 6 (3% chance it's luck). The semantic engine (12 of 40) was better too, at the 5% borderline, and the hybrid engine (11 of 40) probably was.
+  - *On 40 fresh datasets* (questions written after the settings were fixed), EDI found 10 of 40 reworded targets and hybrid-bm25 15: no clear difference (p = 0.20). With the question rewritten by Claude Haiku and appended, hybrid-bm25 found 22, better than EDI (p < 0.001).
   - *On 26 questions written by people,* no engine was clearly better or worse than EDI's portal.
-- **Different wording is still mostly unsolved.** The best engine misses 28 of 40 such questions.
-- **The hybrids were fixed** (8 December 2026). On different wording, word matches outvoted the right dataset; giving the word half weight 0.5 instead of 1.0 took the hybrid engine from 5 to 11 of 40, at the cost of one of the 10 Harvard Forest own-words questions per hybrid (section 4).
+- **Rewriting the question helps most.** Having Claude Haiku rewrite a question into dataset vocabulary, appended to the question, took hybrid-bm25 from 15 to 22 of 40 reworded questions on a held-out set (p = 0.016), with no loss on own-words questions. On the 26 people's questions it made no clear difference; Sonnet did better there (15 of 26, against EDI's 12), but that was not the pre-chosen test (section 4).
+- **The hybrids were fixed** (8 December 2026; checked on 40 new datasets on 9 December: 13 → 15 found, target ranked higher in 21 questions and lower in 3). On different wording, word matches outvoted the right dataset; giving the word half weight 0.5 instead of 1.0 took the hybrid engine from 5 to 11 of 40, at the cost of one of the 10 Harvard Forest own-words questions per hybrid (section 4).
 - **Caveat:** 80 of the 106 questions were written by an AI, and they are reported separately from people's.
 
 ## 1. What it searches
@@ -179,6 +180,17 @@ The different-words questions were checked by **word overlap**: the share of a q
   | hybrid-bm25, weight 1.0 → 0.5 | 11 → 10 | 38 → 38 | 10 → 11 |
 
   Among people's questions, each hybrid lost one Harvard Forest own-words question and the hybrid gained one other EDI query. The weight was chosen on these same questions, from 1.0, 0.75, 0.5, 0.35 and 0.25, so the gain is optimistic. Split by dataset into two halves of 20, the hybrid improved in both (4 → 7, 1 → 4); hybrid-bm25 moved 5 → 7 and 5 → 4.
+- **Checked on new questions.** 40 more datasets (seed 20261209, none of the first 40), with questions written afterwards by a separate AI writer that saw no search results ([data/testset_heldout.md](../data/testset_heldout.md)). Different words, found in the top 5, word weight 1.0 → 0.5: hybrid 13 → 15 (target higher in 21 questions, lower in 3, p < 0.001), hybrid-bm25 13 → 15 (17 / 4, p = 0.007); own words 38 → 38. The fix is real but smaller than the +6 first measured. EDI's portal on these questions (10 December): different words 10 of 40 found, own words 39. Against it, hybrid-bm25 found 15 (target higher in 19 questions, lower in 11, p = 0.20) and semantic 13 (20 / 10, p = 0.10): no clear difference, where the first set showed one. With a Haiku rewrite appended (below), hybrid-bm25 found 22 against EDI's 10 (29 higher / 8 lower, p < 0.001).
+- **Rewriting the question** (`python -m edisearch.measure.rewrite`). A model rewrites the question into the words a dataset record would use (variables, methods, organisms, habitat, kind of study; places and years kept). One instruction, written once. Developed on the first 40, primary test fixed in advance (Haiku, rewrite appended to the question, hybrid-bm25), then run once on the held-out 40 and on the people's 26. Found in the top 5 by hybrid-bm25:
+
+  | Questions | No rewriting | Haiku, appended | Higher / lower (p) | Sonnet, appended | Higher / lower (p) |
+  |---|---:|---:|---|---:|---|
+  | First set, different words (development) | 11 | 22 | 26 / 4 (< 0.001) | 24 | 28 / 7 (0.001) |
+  | Held-out, different words (test) | 15 | 22 | 22 / 8 (0.016) | 25 | 21 / 6 (0.006) |
+  | Held-out, own words | 38 | 38 | 4 / 3 (1.00) | 36 | 4 / 8 (0.39) |
+  | People's questions | 10 | 9 | 13 / 9 (0.52) | 15 | 13 / 4 (0.049) |
+
+  Searching with the rewrite alone, without the question, loses exact names: with Sonnet, held-out own-words questions fell from 38 to 29–30 found. The Sonnet result on people's questions is one of 15 combinations looked at, so it is a lead to confirm. All rewrites used about 86,000 input and 27,000 output tokens.
 - **The people's questions:** at n = 26 they separate no engine from EDI's portal. Engines the fix did not touch give the same counts on both days.
 
 **Limits of this comparison.**
@@ -248,8 +260,8 @@ The three usable sentences were scored against all 10,639 packages. No engine pu
 - **Long-running studies:** each package of a study published as many packages shows up as its own result.
 - **Place:** the meaning engine is weak at telling sites apart, so queries that do not name a site suffer most at full scale.
 - **Evaluation size:** the citation test is at n = 3, which is a demonstration and not a measurement. The 106-question comparison with EDI's portal is larger, but 80 of its questions were written by an AI (section 4).
-- **Different wording:** the best engines find the target for 11 or 12 of 40 reworded questions; most are still missed.
-- **Tuned on the test:** the hybrids' word weight (0.5) was chosen on the same 106 questions it is reported on.
+- **Different wording:** without rewriting, the best engines find the target for 11–15 of 40 reworded questions; with a Haiku rewrite appended, 22. The rewrites, like the questions, come from Claude models.
+- **Tuned on the test:** the hybrids' word weight (0.5) was chosen on the first 106 questions; on 40 new datasets it still helps, but less.
 
 ## 7. Where the contribution is
 
