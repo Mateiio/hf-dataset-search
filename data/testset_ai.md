@@ -23,7 +23,7 @@ In `edisearch/measure/testset.py`:
 2. Leave out Harvard Forest (`knb-lter-hfr`, already tested by the 17 hand-written questions) and datasets whose abstract is shorter than 200 characters.
 3. Sort by id, shuffle with seed `20261206`, and take datasets in that order, at most 4 per site and one per dataset series, until there are 40.
 
-Result: 40 datasets from 28 sites. Two are near-twins: `knb-lter-gce.781` and `knb-lter-gce.651` are the same river logger in 2020 and 2016.
+Result: 40 datasets from 18 sites. Two are near-twins: `knb-lter-gce.781` and `knb-lter-gce.651` are the same river logger in 2020 and 2016.
 
 ## Step 2. Write two questions per dataset (AI)
 

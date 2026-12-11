@@ -1,10 +1,10 @@
-"""Figures and PDF for reports/paper.md.
+"""Figures and PDF for reports/paper_hs_search.md.
 
-    python -m edisearch.measure.paper            figures -> reports/figures/, PDF -> reports/paper.pdf
+    python -m edisearch.measure.paper            figures -> reports/figures/, PDF -> reports/paper_hs_search.pdf
 
-Reads data/portal_compare.json (from `python -m edisearch.measure.portal`) and
-runs/tier3/paper_weights.json, which it builds on first use (both hybrids at
-word weight 1.0 and 0.5 on both AI-written sets; needs Ollama). The agent
+Reads data/portal_compare.json (from `python -m edisearch.measure.portal`), the
+word-weight ranks of edisearch.measure.weight (built on first use; needs Ollama)
+and the rewrite ranks of edisearch.measure.rewrite. The agent
 figure uses the counts in AGENT, from the agent's quality pages
 (`python -m hf_analyst.quality examples`, 8 December 2026). The paper's figure
 lines (`![Figure N...](figures/...)`) are kept as written; the PDF is the
@@ -30,8 +30,7 @@ from edisearch.paths import REPORTS, ROOT  # noqa: E402
 
 DATA = ROOT / "data"
 FIG = REPORTS / "figures"
-WEIGHTS = ROOT / "runs" / "tier3" / "paper_weights.json"
-PAPER = REPORTS / "paper.md"
+PAPER = REPORTS / "paper_hs_search.md"
 
 # reference palette, light mode (categorical slots 1-3), validated
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
@@ -99,26 +98,15 @@ def fig_portal(res) -> Path:
 
 
 def weights() -> dict:
-    if WEIGHTS.exists():
-        return json.loads(WEIGHTS.read_text(encoding="utf-8"))
-    from edisearch.index import store
-    from edisearch.measure import portal, testset
-    records = store.load_records()
+    """{"set|mode|weight": {"own_words": found, "different_words": found}} for the
+    AI-written sets, from edisearch.measure.weight (cached ranks; needs Ollama once)."""
+    from edisearch.measure import weight
     out = {}
-    for which in ("first", "heldout"):
-        qs = testset.load_questions(which)
-        for mode in ("hybrid", "hybrid-bm25"):
-            for w in (1.0, 0.5):
-                eng = store.get_engine(mode, records, lex_weight=w)
-                n = {"own_words": 0, "different_words": 0}
-                for q in qs:
-                    for kind in n:
-                        ranked = [portal.series(h.dataset) for h in eng.search(q[kind], k=5)]
-                        n[kind] += q["dataset"] in ranked
-                out[f"{which}|{mode}|{w}"] = n
-                print(which, mode, w, n, flush=True)
-    WEIGHTS.parent.mkdir(parents=True, exist_ok=True)
-    WEIGHTS.write_text(json.dumps(out, indent=1), encoding="utf-8")
+    for r in weight.table(weight.ranks()):
+        if r["set"] == "people":
+            continue
+        for w in weight.WEIGHTS:
+            out.setdefault(f"{r['set']}|{r['engine']}|{w}", {})[r["kind"]] = r[f"found at {w}"]
     return out
 
 
@@ -189,18 +177,14 @@ REWRITE_SERIES = [("none|alone", "No rewriting", BLUE),
 
 
 def fig_rewrite() -> Path | None:
-    """Targets in the top 5 with hybrid-bm25, from `python -m edisearch.measure.rewrite`."""
-    from edisearch.measure import portal, testset
+    """Targets in the top 5 with hybrid-bm25, from edisearch.measure.rewrite."""
+    from edisearch.measure import rewrite
     groups = []
     for which, kind, label in REWRITE_SETS:
-        path = ROOT / "runs" / "tier3" / f"rewrite-ranks-{which}.json"
-        if not path.exists():
-            continue
-        ranks = json.loads(path.read_text(encoding="utf-8"))
-        if which == "people":
-            texts = [q["query"] for q in portal.queries() if not q["source"].startswith("ai ")]
-        else:
-            texts = [q[kind] for q in testset.load_questions(which)]
+        its = rewrite.items(which)
+        rw = rewrite.rewrites(which, [t for t, _, _ in its])
+        ranks = rewrite.search_ranks(which, its, rw)
+        texts = [t for t, _, k in its if k == kind]
         groups.append((label, ranks, texts))
     if not groups:
         return None
@@ -210,7 +194,7 @@ def fig_rewrite() -> Path | None:
     for i, (key, label, color) in enumerate(REWRITE_SERIES):
         xs, ys, ns = [], [], []
         for g, (_, ranks, texts) in enumerate(groups):
-            n = sum(1 for t in texts if (ranks.get(f"{key}|hybrid-bm25|{t}") or 999) <= 5)
+            n = sum(1 for t in texts if (ranks.get((*key.split("|"), "hybrid-bm25", t)) or 999) <= 5)
             xs.append(g + (i - 1) * (w + 0.02))
             ys.append(100 * n / len(texts))
             ns.append(f"{n}/{len(texts)}")
@@ -236,12 +220,16 @@ h1 { font-size: 16pt; line-height: 1.25; margin: 0 0 6pt; }
 h2 { font-size: 12.5pt; margin: 16pt 0 4pt; }
 h3 { font-size: 11pt; margin: 12pt 0 3pt; }
 p, li { text-align: justify; }
-table { border-collapse: collapse; margin: 6pt 0 10pt; font-size: 8.6pt; width: 100%; page-break-inside: avoid; }
+table { border-collapse: collapse; margin: 6pt 0 10pt; font-size: 8.6pt; width: 100%; }
+tr { break-inside: avoid; }
 th, td { border-bottom: 1px solid #ddd; padding: 2.5pt 4pt; vertical-align: top; text-align: left; }
 th { border-bottom: 1.5px solid #888; }
 img { max-width: 86%; display: block; margin: 8pt auto 2pt; }
 p.caption { font-size: 9pt; color: #444; text-align: left; margin-top: 0; }
 code { font-size: 9pt; }
+.back { font-size: 8.6pt; line-height: 1.25; }
+.back li { text-align: left; }
+.back h2 { font-size: 11pt; margin: 10pt 0 3pt; }
 """
 
 
@@ -256,7 +244,11 @@ def pdf() -> Path:
         prev = line
     html = markdown.markdown("\n".join(lines), extensions=["tables"])
     html = html.replace("<p><em>Figure", '<p class="caption"><em>Figure')
-    page = REPORTS / "paper.html"
+    # Acknowledgements and references in smaller type, as in most papers.
+    if "<h2>Acknowledgements</h2>" in html:
+        html = html.replace("<h2>Acknowledgements</h2>",
+                            '<div class="back"><h2>Acknowledgements</h2>') + "</div>"
+    page = REPORTS / "paper_hs_search.html"
     page.write_text(f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style>"
                     f"</head><body>{html}</body></html>", encoding="utf-8")
     edge = shutil.which("msedge") or next(
@@ -264,8 +256,8 @@ def pdf() -> Path:
                      r"C:\Program Files\Microsoft\Edge\Application\msedge.exe") if Path(p).exists()),
         None)
     if not edge:
-        raise SystemExit("Microsoft Edge not found; open reports/paper.html and print to PDF")
-    out = REPORTS / "paper.pdf"
+        raise SystemExit("Microsoft Edge not found; open reports/paper_hs_search.html and print to PDF")
+    out = REPORTS / "paper_hs_search.pdf"
     subprocess.run([edge, "--headless", "--disable-gpu", "--no-pdf-header-footer",
                     f"--print-to-pdf={out}", page.resolve().as_uri()], check=True,
                    capture_output=True, timeout=120)

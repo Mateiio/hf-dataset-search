@@ -161,20 +161,22 @@ def check() -> int:
 
 def run(methods: list[str]) -> dict:
     records = store.load_records()
-    usable = []
+    engines = {}
     for m in methods:                       # meaning search needs Ollama with bge-m3
         try:
-            engine_ranked(m, "forest soil temperature", records)
-            usable.append(m)
+            engines[m] = store.get_engine(m, records)
+            engines[m].search("forest soil temperature", k=5)
         except Exception as e:              # noqa: BLE001
             print(f"skipping {m}: {e}", flush=True)
-    methods[:] = usable
+            engines.pop(m, None)
+    methods[:] = list(engines)
     rows = []
     for q in queries():
         ranked, hits = portal_ranked(q["query"])
         ranks = {"edi_portal": rank_in(ranked, q["targets"])}
-        for m in methods:
-            ranks[m] = rank_in(engine_ranked(m, q["query"], records), q["targets"])
+        for m, eng in engines.items():
+            ranks[m] = rank_in([series(h.dataset) for h in eng.search(q["query"], k=DEPTH)],
+                               q["targets"])
         rows.append({**q, "edi_hits": hits, "ranks": ranks})
         print(f"{ranks}  {q['query'][:60]}", flush=True)
     result = {"date": date.today().isoformat(), "packages": len(records),
@@ -185,6 +187,45 @@ def run(methods: list[str]) -> dict:
     OUT_JSON.write_text(json.dumps(result, indent=1), encoding="utf-8")
     _write_md(result, methods)
     return result
+
+
+def load(refresh: bool = False) -> dict:
+    """The saved comparison (data/portal_compare.json) if it covers every current
+    question, otherwise a new run (needs the EDI key and Ollama; about 10 minutes)."""
+    if OUT_JSON.exists() and not refresh:
+        res = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        if {r["query"] for r in res["rows"]} == {q["query"] for q in queries()}:
+            return res
+    return run(list(store.MODES))
+
+
+def verdict(higher: int, lower: int) -> str:
+    """The words used in the paper for a paired comparison with EDI."""
+    p = sign_test(higher, lower)
+    if p > 0.10:
+        return "no clear difference"
+    side = "better" if higher > lower else "worse"
+    return f"{side} than EDI" if p <= 0.05 else f"probably {side}"
+
+
+def table(res: dict) -> list[dict]:
+    """One row per group of questions and search: found in the top 5, and
+    questions ranked higher / lower / the same as EDI ranked them."""
+    methods = [m for m in res["rows"][0]["ranks"] if m != "edi_portal"]
+    out = []
+    for name, group in author_groups(res["rows"]):
+        edi = [r["ranks"]["edi_portal"] or DEPTH + 1 for r in group]
+        out.append({"group": name, "n": len(group), "search": "EDI portal",
+                    "found": sum(x <= 5 for x in edi)})
+        for m in methods:
+            ours = [r["ranks"][m] or DEPTH + 1 for r in group]
+            up = sum(a < b for a, b in zip(ours, edi))
+            dn = sum(a > b for a, b in zip(ours, edi))
+            out.append({"group": name, "n": len(group), "search": m,
+                        "found": sum(x <= 5 for x in ours), "higher": up, "lower": dn,
+                        "same": len(group) - up - dn, "p": round(sign_test(up, dn), 4),
+                        "verdict": verdict(up, dn)})
+    return out
 
 
 SOURCE_LABELS = {

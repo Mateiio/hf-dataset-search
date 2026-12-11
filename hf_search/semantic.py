@@ -28,6 +28,20 @@ from hf_search.paths import (EMBEDDING_IDS, EMBEDDINGS, EMBED_MODEL, OLLAMA_HOST
 from hf_search.trace import NULL
 
 
+# Query vectors already computed in this process. bge-m3 gives the same vector for
+# the same text every time (checked), so a measurement that sends one question to
+# several engines asks Ollama once, not once per engine.
+_QUERY_VECTORS: dict[str, np.ndarray] = {}
+
+
+def _embed_once(text: str) -> np.ndarray:
+    if text not in _QUERY_VECTORS:
+        if len(_QUERY_VECTORS) >= 20000:
+            _QUERY_VECTORS.clear()
+        _QUERY_VECTORS[text] = np.asarray(ollama.embed([text])[0], dtype="float32")
+    return _QUERY_VECTORS[text].copy()
+
+
 @dataclass
 class _Store:
     ids: list
@@ -75,7 +89,7 @@ class SemanticIndex:
                 return np.zeros(self.V.shape[1], dtype="float32")
             t0 = time.perf_counter()
             try:
-                q = np.asarray(ollama.embed([text])[0], dtype="float32")
+                q = _embed_once(text)
             except ollama.OllamaUnavailable:
                 raise
             except Exception as e:                        # noqa: BLE001

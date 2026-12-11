@@ -45,7 +45,13 @@ If the archive changes a table, the published version of the same dataset in the
 python -m hf_search.benchmark                 # recall@5 on the 17 hand-written queries (needs Ollama for meaning search)
 python -m edisearch.measure.reproduce         # -> reports/reproduction.md
 python -m edisearch.measure.run && python -m edisearch.measure.report   # -> reports/evaluation.md
+python -m edisearch.measure.portal            # ours vs EDI's portal on 186 questions (needs the EDI key) -> data/portal_compare.json
+python -m edisearch.measure.weight            # the hybrids' word weight, 1.0 against 0.5
+python -m edisearch.measure.rewrite --set heldout   # question rewriting, from the saved rewrites in data/rewrites/
+python -m edisearch.measure.paper             # the paper's figures and reports/paper_hs_search.pdf
 ```
+
+All of these, and a check of every number the paper states, run in order in [notebooks/06-hf-search-e2e.ipynb](notebooks/06-hf-search-e2e.ipynb).
 
 Search by meaning needs [Ollama](https://ollama.com) running with `bge-m3`. The dataset vectors ship in `data/`, so only the query is embedded. Rebuilding the corpora themselves is under "Rebuilding the data" in the [README](README.md).
 

@@ -63,7 +63,11 @@ class HybridIndex:
                 if d in lex_rank:
                     s += self.lex_weight / (RRF_K + lex_rank[d])
                 fused[d] = s
-            ranked = sorted(fused.items(), key=lambda x: -x[1])
+            # Equal scores do happen (two rank pairs can sum to the same float). Break
+            # ties by semantic rank, then id: set order changes with every Python
+            # process, and without this the same query ranked differently run to run.
+            ranked = sorted(fused.items(),
+                            key=lambda x: (-x[1], sem_rank.get(x[0], len(sem_rank)), x[0]))
 
             out = []
             for d, s in ranked[:k]:

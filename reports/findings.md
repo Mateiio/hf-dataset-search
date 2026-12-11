@@ -7,7 +7,7 @@
 - **Against Harvard Forest's site search, the new engine is better.** It ranks results, reads column names and matches meaning; the site search does none of these (section 3).
 - **Against EDI's portal, it depends on the wording** (106 questions, section 4):
   - *In the dataset's own words,* EDI's portal and the semantic, hybrid and hybrid-bm25 engines here all find the target almost every time (37–38 of 40).
-  - *In different words,* the hybrid-bm25 engine here was better than EDI's portal: 11 of 40 targets in the top 5, against EDI's 6 (3% chance it's luck). The semantic engine (12 of 40) was better too, at the 5% borderline, and the hybrid engine (11 of 40) probably was.
+  - *In different words,* the hybrid-bm25 engine here was better than EDI's portal: 11 of 40 targets in the top 5, against EDI's 6 (3% chance it's luck). The semantic and hybrid engines (12 and 11 of 40, both p = 0.07) probably were.
   - *On 40 fresh datasets* (questions written after the settings were fixed), EDI found 10 of 40 reworded targets and hybrid-bm25 15: no clear difference (p = 0.20). With the question rewritten by Claude Haiku and appended, hybrid-bm25 found 22, better than EDI (p < 0.001).
   - *On 26 questions written by people,* no engine was clearly better or worse than EDI's portal.
 - **Rewriting the question helps most.** Having Claude Haiku rewrite a question into dataset vocabulary, appended to the question, took hybrid-bm25 from 15 to 22 of 40 reworded questions on a held-out set (p = 0.016), with no loss on own-words questions. On the 26 people's questions it made no clear difference; Sonnet did better there (15 of 26, against EDI's 12), but that was not the pre-chosen test (section 4).
@@ -122,14 +122,14 @@ Eight queries do not support a conclusion either way. They show that the incumbe
 
 ### The larger comparison: 106 questions
 
-Measured 7 December 2026 with `python -m edisearch.measure.portal`, and again on 8 December after the hybrid fix; the tables show the 8 December run. Each question has one known target, and each was asked of EDI's portal and of every engine here, over the same 10,639 packages.
+Measured 7 December 2026 with `python -m edisearch.measure.portal`, and again on 8 December after the hybrid fix; the tables show the run of 11 December, which queried EDI's portal again (since the earlier runs, EDI moved 2 first-set targets by one place: 64 → 63 and 5 → 4). Each question has one known target, and each was asked of EDI's portal and of every engine here, over the same 10,639 packages.
 
 **The questions.** They come in three groups, reported separately and never pooled:
 
 | Group | Questions | Written by |
 |---|---:|---|
 | Questions written by people | 26 | People: 17 Harvard Forest benchmark queries (10 in the datasets' own words, 7 in different words), the 6 other queries above, and 3 sentences from citing papers |
-| Own words | 40 | An AI (Claude Opus 5.5). One per dataset, for 40 EDI datasets chosen at random with a fixed seed (not Harvard Forest, at most 4 per site, 28 sites), using the dataset's own terms |
+| Own words | 40 | An AI (Claude Opus 5.5). One per dataset, for 40 EDI datasets chosen at random with a fixed seed (not Harvard Forest, at most 4 per site, 18 sites), using the dataset's own terms |
 | Different words | 40 | The same AI. The same 40 datasets, described the way a researcher who has never seen the dataset might ask |
 
 The different-words questions were checked by **word overlap**: the share of a question's content words that appear in the target's title, abstract and keywords. People's 7 different-words questions average 0.33. The AI's average 0.25, and none is above 0.50. How the set was made, and its limits, are in [data/testset_ai.md](../data/testset_ai.md).
@@ -163,15 +163,15 @@ The different-words questions were checked by **word overlap**: the share of a q
 
 | Engine | Found | Better | Worse | Same | Chance it's luck | Verdict |
 |---|---:|---:|---:|---:|---:|---|
-| lexical | 2 | 6 | 19 | 15 | 1.5% | worse than EDI |
+| lexical | 2 | 5 | 19 | 16 | 0.7% | worse than EDI |
 | bm25 | 2 | 9 | 16 | 15 | 23% | no clear difference |
-| semantic | 12 | 22 | 10 | 8 | 5% | better than EDI (borderline) |
+| semantic | 12 | 21 | 10 | 9 | 7% | probably better than EDI |
 | hybrid | 11 | 21 | 10 | 9 | 7% | probably better than EDI |
 | hybrid-bm25 | 11 | 22 | 9 | 9 | 3% | better than EDI |
 
 **What this shows:**
 - **Same words:** when a question shares the dataset's words, EDI's portal and the engines that use meaning all do well. The word-only engines here rank the target lower than EDI's tuned Solr ranking.
-- **Different words:** the semantic engine was better than EDI's portal, but it still found only 12 of 40. Rewording alone moves one Alaska dataset from first place in every search (*"effects of mammalian browsing on fine root production floodplain..."*) to outside the top 100 in every search (*"does twig-eating by deer-family animals change below-ground..."*).
+- **Different words:** the semantic engine was probably better than EDI's portal, but it still found only 12 of 40. Rewording alone moves one Alaska dataset from first place in every search (*"effects of mammalian browsing on fine root production floodplain..."*) to outside the top 100 in every search (*"does twig-eating by deer-family animals change below-ground..."*).
 - **The hybrid fix.** With plain fusion (word weight 1.0), the hybrid engine found only 5 of the 40 different-words targets, against the semantic engine's 12. In all 7 questions where semantic had the target in its top 5 and hybrid did not, the target was absent from the word engine's top 60. Packages that matched a few words got a second score and passed it; one semantic first place fell to tenth, below nine word matches. Halving the word half's weight fixes most of this:
 
   | Found in top 5 | People (26) | Own words (40) | Different words (40) |
@@ -180,7 +180,7 @@ The different-words questions were checked by **word overlap**: the share of a q
   | hybrid-bm25, weight 1.0 → 0.5 | 11 → 10 | 38 → 38 | 10 → 11 |
 
   Among people's questions, each hybrid lost one Harvard Forest own-words question and the hybrid gained one other EDI query. The weight was chosen on these same questions, from 1.0, 0.75, 0.5, 0.35 and 0.25, so the gain is optimistic. Split by dataset into two halves of 20, the hybrid improved in both (4 → 7, 1 → 4); hybrid-bm25 moved 5 → 7 and 5 → 4.
-- **Checked on new questions.** 40 more datasets (seed 20261209, none of the first 40), with questions written afterwards by a separate AI writer that saw no search results ([data/testset_heldout.md](../data/testset_heldout.md)). Different words, found in the top 5, word weight 1.0 → 0.5: hybrid 13 → 15 (target higher in 21 questions, lower in 3, p < 0.001), hybrid-bm25 13 → 15 (17 / 4, p = 0.007); own words 38 → 38. The fix is real but smaller than the +6 first measured. EDI's portal on these questions (10 December): different words 10 of 40 found, own words 39. Against it, hybrid-bm25 found 15 (target higher in 19 questions, lower in 11, p = 0.20) and semantic 13 (20 / 10, p = 0.10): no clear difference, where the first set showed one. With a Haiku rewrite appended (below), hybrid-bm25 found 22 against EDI's 10 (29 higher / 8 lower, p < 0.001).
+- **Checked on new questions.** 40 more datasets (seed 20261209, none of the first 40), with questions written afterwards by a separate AI writer that saw no search results ([data/testset_heldout.md](../data/testset_heldout.md)). Different words, found in the top 5, word weight 1.0 → 0.5: hybrid 13 → 15 (target higher in 21 questions, lower in 3, p < 0.001), hybrid-bm25 13 → 15 (16 / 4, p = 0.012); own words 38 → 38. The fix is real but smaller than the +6 first measured. EDI's portal on these questions (11 December): different words 10 of 40 found, own words 39. Against it, hybrid-bm25 found 15 (target higher in 19 questions, lower in 11, p = 0.20) and semantic 13 (20 / 10, p = 0.10): no clear difference, where the first set showed one. With a Haiku rewrite appended (below), hybrid-bm25 found 22 against EDI's 10 (29 higher / 8 lower, p < 0.001).
 - **Rewriting the question** (`python -m edisearch.measure.rewrite`). A model rewrites the question into the words a dataset record would use (variables, methods, organisms, habitat, kind of study; places and years kept). One instruction, written once. Developed on the first 40, primary test fixed in advance (Haiku, rewrite appended to the question, hybrid-bm25), then run once on the held-out 40 and on the people's 26. Found in the top 5 by hybrid-bm25:
 
   | Questions | No rewriting | Haiku, appended | Higher / lower (p) | Sonnet, appended | Higher / lower (p) |
