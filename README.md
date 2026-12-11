@@ -27,10 +27,11 @@ How to run it is under [The answer agent](#the-answer-agent) below.
 
 ## Quick start
 
-Needs Python 3.10+ and [Ollama](https://ollama.com), which turns your query into a vector. Everything else is in the clone.
+Needs Python 3.12+ and [Ollama](https://ollama.com), which turns your query into a vector. Everything else is in the clone. The three packages (`hf_search`, `hf_analyst`, `edisearch`) install together from `pyproject.toml`, in editable mode, so they keep using `data/`, `runs/` and `examples/` in the clone.
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv                   # then activate it, or call .venv/bin/python (Windows: .venv\Scripts\python)
+pip install -e ".[notebooks]"          # add -c requirements-lock.txt for the exact versions the saved runs were checked with
 ollama pull bge-m3                     # 1.1 GB, one time
 
 python -m edisearch.serve.server       # all of EDI     -> http://localhost:8001
@@ -150,7 +151,7 @@ python -m hf_search.semantic --build     # re-embed, ~40 s
 The search engines return datasets. The answer agent returns an answer: given a research question about Harvard Forest, it finds the datasets that can answer it, downloads the tables it needs, analyzes them, and reports what the data show, with a chart and the datasets it used.
 
 ```bash
-pip install -r requirements.txt
+pip install -e .                        # see Quick start
 export ANTHROPIC_API_KEY=...            # for Claude. Windows: set ANTHROPIC_API_KEY=...
 
 python -m hf_analyst "How has soil temperature at Harvard Forest changed since 2002?"

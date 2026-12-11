@@ -1,0 +1,35 @@
+# One installable project with three packages:
+#   hf_search    search over the Harvard Forest archive
+#   hf_analyst   the analysis agent (answers questions from the data)
+#   edisearch    search over all of EDI
+#
+# Install for work in this clone (data/, runs/ and examples/ stay in the repo,
+# where the packages look for them):
+#   python -m venv .venv
+#   .venv\Scripts\python -m pip install -e ".[notebooks]"        (Windows)
+#   .venv/bin/python -m pip install -e ".[notebooks]"            (Linux, macOS)
+# For the exact versions the saved runs were checked with, add
+#   -c requirements-lock.txt
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hf-dataset-search"
+version = "0.1.0"
+description = "Search the Harvard Forest and EDI data archives, and answer research questions from the data with an AI agent"
+readme = "README.md"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+# to run the notebooks and the tests
+notebooks = ["ipykernel>=6", "nbconvert>=7", "nbformat>=5", "pytest>=8"]
+
+[tool.setuptools.dynamic]
+# one list of dependencies, kept in requirements.txt
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+include = ["hf_search*", "hf_analyst*", "edisearch*"]
