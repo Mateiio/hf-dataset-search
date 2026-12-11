@@ -1,0 +1,187 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261210-095711-what-are-trends-over-the-past-opus-5-5",
+  "asked": "2026-12-10 09:57",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "1937721",
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows-11",
+    "anthropic": "2.14.0",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.9.1"
+  },
+  "batch_id": "batch-20261210-094736",
+  "repeat": 4,
+  "stop": "answered",
+  "can_answer": "partly",
+  "answer": "The most reliable soil temperature record shows warming of about 0.4 \u00b0C per decade. At the Fisher Met Station (10 cm depth, open field), annual mean soil temperature rose 0.41 \u00b0C per decade from 2002 to 2025 (95% CI 0.25 to 0.57, Newey-West p < 0.001; Theil-Sen 0.45 \u00b0C per decade; Mann-Kendall p = 0.0003; 24 complete years). That is about 0.95 \u00b0C over the record and matches the 0.41 \u00b0C per decade rise in air temperature (hf300) over the same years. The only series that covers about 30 years is the mean of the 6 unheated control plots in the Prospect Hill soil warming experiment (5 cm depth, under forest, 1992 to 2023, 24 complete years). It gives a steeper 0.93 \u00b0C per decade (95% CI 0.64 to 1.22, p < 0.001), but I don't trust that number. These plots' gap above air temperature shifts in steps: about 1.0 \u00b0C in 1992 to 1998, 3.2 \u00b0C in 2011 to 2016 and 1.7 \u00b0C in 2017 to 2023. At the Fisher station the same gap stays steady at 2.6 to 2.8 \u00b0C, which points to sensor or calibration changes in the plots rather than real warming. Since 2006 the plots show no significant trend (0.30 \u00b0C per decade, p = 0.33). So a defensible answer is that Harvard Forest soils warmed by roughly 0.4 \u00b0C per decade over the last 24 years, in step with the air. A clean 30-year soil figure isn't available from these data.",
+  "datasets": [
+    "hf001",
+    "hf005",
+    "hf300"
+  ],
+  "figures": [
+    "soil_temp_trends.png",
+    "trend-hf001-s10t.png",
+    "trend-hf005-avg.cont.png"
+  ],
+  "caveats": [
+    "The consistent Fisher Met Station record covers 24 years (2002 to 2025), not 30. It is one probe under an open field, and the probe was replaced in 2003 and again in 2005.",
+    "The hf005 control-plot series (1992 to 2023) is the only roughly 30-year record. It is missing 8 years (1994, 1999 to 2001, 2003 to 2005, 2012), and its gap above air temperature shifts in steps, which suggests sensor or calibration changes. So its 0.93 \u00b0C per decade trend is probably too high.",
+    "The date column in hf005 is garbled for about 3,100 rows, so I took years and months from its Year and Month columns.",
+    "The two records are at different depths (5 cm vs 10 cm) and different cover (forest vs open field), so they cannot be joined into one series."
+  ],
+  "key_results": {
+    "headline": {
+      "value": 0.413,
+      "unit": "\u00b0C per decade",
+      "what": "soil temperature at 10 cm (Fisher Met Station), linear trend of annual means",
+      "dataset": "hf001",
+      "years": [
+        2002,
+        2025
+      ]
+    },
+    "direction": "up",
+    "verdict": null,
+    "estimates": {}
+  },
+  "tables": [
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262,
+      "sha256": "446e1abbfdb717725b92325553d610b3ffd0aca7ebe3f6371486115f80729ca4"
+    },
+    {
+      "dataset": "hf001",
+      "file": "hf001-06-daily-m.csv",
+      "bytes": 1209795,
+      "sha256": "48108052cc451d882ccd4479eabf5b9fd39e0c1046354e12d4aa0efa6ec47004"
+    },
+    {
+      "dataset": "hf001",
+      "file": "hf001-01-station-log.csv",
+      "bytes": 22906,
+      "sha256": "28d7117e9e993fd1339ff2ec66f93eb3c20b95dd556c37da364b782a2befb075"
+    },
+    {
+      "dataset": "hf300",
+      "file": "hf300-01-annual-m.csv",
+      "bytes": 2149,
+      "sha256": "b6f3268d7184fac875e123c80411ac974d3a0694399e8ca6a70816cee9faa9fa"
+    }
+  ],
+  "tables_read_by_scripts": [],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 2.13
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 2.82
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 4.05
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 22.66
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 29.5
+    },
+    {
+      "file": "step-06.py",
+      "ok": false,
+      "seconds": 9.48
+    },
+    {
+      "file": "step-07.py",
+      "ok": true,
+      "seconds": 59.48
+    }
+  ],
+  "tool_calls": 18,
+  "reminders": 0,
+  "model_turns": 12,
+  "seconds": 199.1,
+  "tokens": {
+    "input": 26,
+    "output": 7545,
+    "cache_write": 35589,
+    "cache_read": 251459
+  },
+  "est_cost_usd": 0.3792,
+  "numbers_found": [
+    "0.4",
+    "10",
+    "0.41",
+    "2002",
+    "2025",
+    "95",
+    "0.25",
+    "0.57",
+    "0.45",
+    "0.0003",
+    "24",
+    "0.95",
+    "0.41",
+    "30",
+    "6",
+    "5",
+    "1992",
+    "2023",
+    "24",
+    "0.93",
+    "95",
+    "0.64",
+    "1.22",
+    "1.0",
+    "1992",
+    "1998",
+    "3.2",
+    "2011",
+    "2016",
+    "1.7",
+    "2017",
+    "2023",
+    "2.6",
+    "2.8",
+    "2006",
+    "0.30",
+    "0.33",
+    "0.4",
+    "24",
+    "30"
+  ],
+  "numbers_not_found": [],
+  "metrics": {
+    "finished": true,
+    "how_it_ended": "answered",
+    "datasets_analyzed": [
+      "hf001",
+      "hf005",
+      "hf300"
+    ],
+    "numbers_traced": "40 of 40",
+    "scripts_failed": 1,
+    "seconds": 199.1,
+    "cost_usd": 0.3792
+  }
+}

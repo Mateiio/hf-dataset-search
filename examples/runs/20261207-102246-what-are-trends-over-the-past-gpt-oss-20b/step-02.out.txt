@@ -1,0 +1,21 @@
+Annual mean avg.cont (1996-2023):
+   Year   avg.cont
+5  1996   8.640799
+6  1997   7.746334
+7  1998   9.466290
+8  1999  10.551315
+9  2000   8.541568
+    Year   avg.cont
+28  2019   9.737755
+29  2020  10.680268
+30  2021  10.830136
+31  2022  10.398780
+32  2023  10.702815
+Slope per year: 0.11002 °C/year
+Slope per decade: 1.10025 °C/decade
+Intercept: -211.04725 °C
+R-squared: 0.37392
+p-value: 5.45739e-04
+Std error: 0.02792 °C/year
+Number of years: 28
+Figure saved to C:\crtUsers\george\pers\matei\repos\hf-dataset-search\runs\20261207-102246-what-are-trends-over-the-past-gpt-oss-20b\soil_temp_trend.png

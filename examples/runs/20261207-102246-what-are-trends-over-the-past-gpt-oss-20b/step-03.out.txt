@@ -1,0 +1,6 @@
+annual length 28
+np.polyfit slope 0.11002452274662419
+linregress slope 0.11002452274662337
+diff 2.0620164830938705
+years difference 27
+slope per year from diff 0.07637098085532854

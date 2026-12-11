@@ -1,0 +1,4 @@
+hf300 air temp, all yrs 1992-2023: n=32 1992-2023; OLS 0.429 C/dec (CI 0.253 to 0.604, p=0.0000); TS 0.435; MK p=0.001
+hf300 air temp, same yrs as hf005 control: n=20 1992-2023; OLS 0.467 C/dec (CI 0.297 to 0.637, p=0.0000); TS 0.561; MK p=0.000
+hf300 air temp 1996-2025: n=30 1996-2025; OLS 0.305 C/dec (CI 0.113 to 0.498, p=0.0019); TS 0.308; MK p=0.016
+hf005 control mean 1992-1998 vs 2013-2023: 8.59 10.8

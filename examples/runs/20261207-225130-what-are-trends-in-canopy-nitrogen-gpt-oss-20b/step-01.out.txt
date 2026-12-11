@@ -1,0 +1,55 @@
+Weighted mean av_n per year:
+    year     wmean
+0   1988  1.651400
+1   1989  1.917940
+2   1990  1.945939
+3   1991  1.936324
+4   1992  2.053235
+5   1993  1.972206
+6   1994  2.067353
+7   1995  2.014265
+8   1996  2.238507
+9   1997  2.080984
+10  1998  2.060159
+11  1999  1.969392
+12  2002  1.829888
+13  2005  2.060429
+14  2006  2.118824
+15  2007  1.998824
+16  2008  2.006735
+17  2009  2.197265
+18  2010  2.195455
+19  2011  1.970000
+Regression summary:
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                  wmean   R-squared:                       0.201
+Model:                            OLS   Adj. R-squared:                  0.157
+Method:                 Least Squares   F-statistic:                     4.530
+Date:                Mon, 07 Dec 2026   Prob (F-statistic):             0.0474
+Time:                        22:56:31   Log-Likelihood:                 14.841
+No. Observations:                  20   AIC:                            -25.68
+Df Residuals:                      18   BIC:                            -23.69
+Df Model:                           1                                         
+Covariance Type:            nonrobust                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const        -13.4945      7.287     -1.852      0.081     -28.803       1.814
+year           0.0078      0.004      2.128      0.047       0.000       0.015
+==============================================================================
+Omnibus:                        2.375   Durbin-Watson:                   1.355
+Prob(Omnibus):                  0.305   Jarque-Bera (JB):                0.948
+Skew:                          -0.467   Prob(JB):                        0.622
+Kurtosis:                       3.517   Cond. No.                     5.36e+05
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 5.36e+05. This might indicate that there are
+strong multicollinearity or other numerical problems.
+Slope: 0.00776 %N per year
+Intercept: -13.49447
+R^2: 0.20107
+p-value for slope: 0.047375
+Figure saved to C:\crtUsers\george\pers\matei\repos\hf-dataset-search\runs\20261207-225130-what-are-trends-in-canopy-nitrogen-gpt-oss-20b\canopy_n_trend.png

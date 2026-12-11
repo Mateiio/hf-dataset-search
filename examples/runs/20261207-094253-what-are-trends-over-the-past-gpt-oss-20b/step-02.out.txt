@@ -1,0 +1,12 @@
+Reading file: C:\crtUsers\george\pers\matei\repos\hf-dataset-search\data\answer-cache\hf001\hf001-06-daily-m.csv
+Columns count: 46
+Columns sample: ['date', 'jd', 'airt', 'f.airt', 'airtmax', 'f.airtmax', 'airtmin', 'f.airtmin', 'rh', 'f.rh']
+First 5 rows:
+         date  jd  airt f.airt  ...  s10tmax f.s10tmax  s10tmin f.s10tmin
+0  2001-02-11  42 -10.7    NaN  ...      NaN         M      NaN         M
+1  2001-02-12  43  -9.8    NaN  ...      NaN         M      NaN         M
+2  2001-02-13  44  -2.0    NaN  ...      NaN         M      NaN         M
+3  2001-02-14  45  -0.5    NaN  ...      NaN         M      NaN         M
+4  2001-02-15  46  -0.4    NaN  ...      NaN         M      NaN         M
+
+[5 rows x 46 columns]

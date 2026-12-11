@@ -598,6 +598,12 @@ VERDICT_RULES = [
 ]
 
 
+def verdict_word(good: list, bad: list) -> str:
+    """One word for a verdict: "mostly good" if the good points are more than twice
+    the problems, "mixed" if at least as many, else "mostly poor"."""
+    return "mostly good" if len(good) > 2 * len(bad) else "mixed" if len(good) >= len(bad) else "mostly poor"
+
+
 def verdict(group, grades: Grades | None = None) -> tuple[list[str], list[str]]:
     """What is good and what is not for one group of repeats, by the plain rules in
     VERDICT_RULES. Returns (good, problems), each a list of short sentences."""
@@ -675,7 +681,8 @@ GROUP_METRICS = [data_agreement]
 
 # ---------------------------------------------------------------- tables
 
-def _label(run):
+def batch_label(run):
+    """(model, when) for a run's batch, as the pages show it: ("Claude Opus 5.5", "Dec 5, 5:02 PM")."""
     m = run.get("model") or "?"
     model = "Claude Opus 5.5" if "opus" in m else ("gpt-oss:20b (local)" if "gpt-oss" in m else m)
     b = run["_batch"]
@@ -694,7 +701,7 @@ def per_run(runs, grades: Grades | None = None):
     for r in sorted(runs, key=lambda r: (r["_q"], r["_batch"], r.get("repeat") or 0)):
         found, total = numbers_traced(r)
         rows.append({
-            "question": short_label(r["question"]), "model": _label(r)[0], "batch": r["_batch"],
+            "question": short_label(r["question"]), "model": batch_label(r)[0], "batch": r["_batch"],
             "repeat": r.get("repeat"), "finished": finished(r),
             "search found core": search_found_core(r, grades),
             "used core dataset": used_core_dataset(r, grades),
@@ -825,7 +832,7 @@ def scorecard(runs, grades: Grades | None = None):
     grades = load_grades() if grades is None else grades
     rows = []
     for (_, _, batch), g in group_runs(runs).items():
-        model, when = _label(g[0])
+        model, when = batch_label(g[0])
         s = summarize(g, grades)
         rows.append({
             "question": short_label(g[0]["question"]), "model": model, "when": when,

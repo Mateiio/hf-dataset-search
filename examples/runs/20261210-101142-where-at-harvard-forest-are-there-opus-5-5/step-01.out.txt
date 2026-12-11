@@ -1,0 +1,4 @@
+bird survey sites: ['HP1', 'LH1', 'LH2', 'LH3', 'UH1', 'UH2', 'UH3'] n sites 7
+survey years: [np.int64(2014), np.int64(2015)]
+veg sites: ['HP1', 'LH1', 'LH2', 'LH3', 'UH1', 'UH2', 'UH3']
+columns: ['survey.id', 'year', 'site.id', 'rep', 'date', 'time', 'datetime', 'obs', 'sky', 'wind', 'species', 'sex', 'detect', 'distance', 'u.5N', 'location', 'inout'] ['site.id', 'substrate.1', 'height.1', 'substrate.2', 'height.2', 'substrate.3', 'height.3', 'substrate.4', 'height.4']

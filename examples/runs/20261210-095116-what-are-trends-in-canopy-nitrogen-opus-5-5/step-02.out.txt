@@ -1,0 +1,37 @@
+   treat    sp  nyrs    y0    y1  meanN  OLS_dec     lo     hi  p_OLS  TS_dec   tau   p_MK
+0     HC  ACRU    17  1988  2011   1.70   -0.028 -0.072  0.015  0.198  -0.022 -0.21  0.247
+1     HC  BELE    13  1988  2007   2.28    0.120 -0.049  0.288  0.164   0.061  0.20  0.357
+2     HC  QUVE    20  1988  2011   2.27    0.095  0.008  0.182  0.033   0.100  0.32  0.051
+3     HH  ACRU    14  1988  2009   2.10    0.140 -0.071  0.350  0.193   0.200  0.48  0.018
+4     HH  BELE    10  1988  1997   2.76    0.565  0.085  1.045  0.021   0.320  0.38  0.156
+5     HH  QUVE    17  1988  2010   2.73    0.270  0.049  0.490  0.016   0.318  0.61  0.001
+6     HL  ACRU    15  1988  2009   1.82    0.073 -0.036  0.182  0.189   0.112  0.50  0.010
+7     HL  BELE    11  1988  1998   2.50    0.472  0.176  0.768  0.002   0.378  0.55  0.019
+8     HL  QUVE    17  1988  2010   2.43    0.208  0.082  0.333  0.001   0.250  0.55  0.002
+9    HNS  ACRU    13  1988  2002   1.91    0.077 -0.009  0.162  0.078   0.100  0.21  0.327
+10   HNS  BELE    11  1988  1998   2.44    0.316  0.036  0.596  0.027   0.233  0.38  0.121
+11   HNS  QUVE    16  1988  2010   2.34    0.147  0.006  0.289  0.042   0.175  0.31  0.095
+12    PC  PIRE    19  1988  2010   1.11    0.027 -0.020  0.074  0.259   0.024  0.13  0.447
+13    PH  PIRE    16  1988  2010   1.66   -0.071 -0.388  0.245  0.658   0.080  0.12  0.528
+14    PL  PIRE    16  1988  2009   1.46    0.193  0.109  0.278  0.000   0.234  0.68  0.000
+15   PNS  PIRE    16  1988  2010   1.40    0.084 -0.042  0.210  0.192   0.147  0.34  0.065
+
+Controls excluding 1988:
+HC ACRU 16 TS %/dec -0.036 tau -0.31 p 0.103
+HC BELE 12 TS %/dec 0.008 tau 0.05 p 0.836
+HC QUVE 19 TS %/dec 0.07 tau 0.25 p 0.132
+PC PIRE 18 TS %/dec 0.01 tau 0.06 p 0.765
+
+Mean %N by treat/species, and difference from control (matched years):
+ACRU HH n yrs 14 mean diff %N 0.394 1988 diff 0.01
+ACRU HL n yrs 14 mean diff %N 0.102 1988 diff -0.03
+ACRU HNS n yrs 13 mean diff %N 0.193 1988 diff 0.12
+BELE HH n yrs 10 mean diff %N 0.501 1988 diff 0.39
+BELE HL n yrs 11 mean diff %N 0.227 1988 diff 0.24
+BELE HNS n yrs 11 mean diff %N 0.169 1988 diff 0.29
+QUVE HH n yrs 17 mean diff %N 0.463 1988 diff 0.01
+QUVE HL n yrs 17 mean diff %N 0.162 1988 diff 0.06
+QUVE HNS n yrs 16 mean diff %N 0.088 1988 diff -0.12
+PIRE PH n yrs 16 mean diff %N 0.557 1988 diff 0.194
+PIRE PL n yrs 16 mean diff %N 0.363 1988 diff 0.179
+PIRE PNS n yrs 16 mean diff %N 0.295 1988 diff 0.139

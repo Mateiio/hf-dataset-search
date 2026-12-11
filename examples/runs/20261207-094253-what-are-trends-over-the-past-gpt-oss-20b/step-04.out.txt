@@ -1,0 +1,19 @@
+Annual mean soil temperature table:
+   year       s10t
+0  2001  15.484255
+1  2002  10.735616
+2  2003  10.367036
+3  2004  10.665301
+4  2005  10.727624
+    year       s10t
+21  2022  11.647671
+22  2023  11.779452
+23  2024  12.018579
+24  2025  11.350137
+25  2026  12.666766
+Slope (°C/year): 0.008383130932551953
+Slope per decade (°C/decade): 0.08383130932551953
+Intercept: -5.538636769599552
+p-value for slope: 0.7527549410229707
+R-squared: 0.004212692911394954
+Figure saved to C:\crtUsers\george\pers\matei\repos\hf-dataset-search\runs\20261207-094253-what-are-trends-over-the-past-gpt-oss-20b\soil_temp_trend.png

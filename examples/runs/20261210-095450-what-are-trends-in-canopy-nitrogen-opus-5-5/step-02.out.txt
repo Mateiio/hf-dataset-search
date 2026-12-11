@@ -1,0 +1,22 @@
+rm: n_years=15 1998-2018 OLS slope=-0.131 %N/decade 95%CI[-0.342,0.079] p=0.2219; TheilSen=-0.386/decade; Kendall tau=-0.49 p=0.0114; mean first=1.69 last=1.59
+ro: n_years=15 1998-2018 OLS slope=-0.258 %N/decade 95%CI[-0.450,-0.065] p=0.0087; TheilSen=-0.391/decade; Kendall tau=-0.50 p=0.0083; mean first=2.22 last=1.85
+hem: n_years=14 2000-2018 OLS slope=-0.003 %N/decade 95%CI[-0.075,0.069] p=0.9363; TheilSen=0.018/decade; Kendall tau=0.05 p=0.8299; mean first=1.24 last=1.27
+beech: n_years=14 2000-2018 OLS slope=-0.222 %N/decade 95%CI[-0.406,-0.038] p=0.0181; TheilSen=-0.318/decade; Kendall tau=-0.56 p=0.0046; mean first=2.13 last=1.86
+yb: n_years=15 1998-2018 OLS slope=0.135 %N/decade 95%CI[-0.130,0.400] p=0.3184; TheilSen=-0.084/decade; Kendall tau=-0.14 p=0.4951; mean first=1.50 last=2.10
+wp: n_years=15 1998-2018 OLS slope=-0.085 %N/decade 95%CI[-0.142,-0.029] p=0.0032; TheilSen=-0.084/decade; Kendall tau=-0.33 p=0.0926; mean first=1.32 last=1.25
+bo: n_years=14 2000-2018 OLS slope=-0.351 %N/decade 95%CI[-0.636,-0.066] p=0.0159; TheilSen=-0.547/decade; Kendall tau=-0.58 p=0.0030; mean first=2.31 last=1.94
+bb: n_years=14 2000-2018 OLS slope=-0.122 %N/decade 95%CI[-0.308,0.064] p=0.1979; TheilSen=-0.139/decade; Kendall tau=-0.32 p=0.1268; mean first=2.18 last=2.09
+species FE tree-level 1998-2018: slope=-0.151 %N/decade CI [-0.31100463  0.00897232] p=0.06431 ntrees-obs=2009
+species FE tree-level 2006-2018: slope=-0.344 %N/decade CI [-0.41779806 -0.27040224] p=5.631e-20 ntrees-obs=1827
+
+--- errors ---
+Traceback (most recent call last):
+  File "C:\crtUsers\george\pers\matei\repos\hf-dataset-search-agent\hf_analyst\guard.py", line 106, in <module>
+  File "C:\crtUsers\george\pers\matei\repos\hf-dataset-search-agent\hf_analyst\guard.py", line 102, in main
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\crtUsers\george\pers\matei\repos\hf-dataset-search-agent\runs\20261210-095450-what-are-trends-in-canopy-nitrogen-opus-5-5\step-02.py", line 33, in <module>
+    tt=t[t.year>=2006]; tt=tt.assign(tree=tt.plot+'_'+tt.tag.astype(str)+'_'+tt.species)
+                                          ~~~~~~~^~~~
+TypeError: unsupported operand type(s) for +: 'PlotAccessor' and 'str'

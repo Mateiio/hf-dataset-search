@@ -1,0 +1,4 @@
+Slope per year: 0.01172149881782237
+p-value: 0.012080363347831025
+R^2: 0.30196908838460856
+Figure path: C:\crtUsers\george\pers\matei\repos\hf-dataset-search\runs\20261207-225130-what-are-trends-in-canopy-nitrogen-gpt-oss-20b\canopy_n_trend_control.png

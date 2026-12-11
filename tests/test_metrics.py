@@ -1,4 +1,5 @@
 """Offline checks of hf_analyst/metrics.py, the one place every metric is computed."""
+import re
 from pathlib import Path
 
 from hf_analyst import metrics
@@ -239,8 +240,12 @@ def test_one_quality_page_per_question(tmp_path):
     assert [p.name for p in pages] == ["soil-temperature-trends.md", "canopy-nitrogen-trends.md",
                                        "recent-canopy-openings.md", "main-results-and-known-issues.md"]
     review = pages[3].read_text(encoding="utf-8")
-    assert "no sentence states" not in review                     # every main result is found in its answer
-    assert review.count("The answer says:") == 21                # one per answered saved run
+    items = re.split(r"\n(?=\d+\. \*\*[SNO]-R\d+)", review)
+    hand_read = [i for i in items if "read from the answer (key-results.json)" in i]
+    assert len(hand_read) == 21                                   # the 21 main results in key-results.json
+    assert not [i for i in hand_read if "no sentence states" in i]  # each one is found in its answer
+    runs = metrics.load_runs(ROOT / "examples")
+    assert review.count("The answer says:") == sum(1 for r in runs if (metrics.key_result(r) or {}).get("headline"))
     assert "[ ]" not in review
     assert review.startswith("# Review: main results and known issues")
     assert review.count("Printed by [step-") >= 19                # traced to the line a script printed

@@ -1,0 +1,34 @@
+      anom    raw  nplots      t
+Year                            
+1992 -1.88   8.14       6   8.14
+1993 -1.37   8.65       6   8.65
+1995 -1.11   9.11       4   8.91
+1996 -1.40   8.61       6   8.61
+1997 -2.19   7.82       6   7.82
+1998 -0.60   9.41       6   9.41
+2006  0.52  10.43       3  10.53
+2007 -0.74   9.28       6   9.28
+2008 -0.15   9.86       6   9.86
+2009 -0.28   9.73       6   9.73
+2011  1.50  11.39       3  11.51
+2013  1.15  11.16       6  11.16
+2014  0.82  10.84       6  10.84
+2015  1.95  11.96       6  11.96
+2016  2.06  12.08       6  12.08
+2017  0.49  10.52       5  10.50
+2018  0.50  10.53       5  10.51
+2019 -0.33   9.68       6   9.68
+2020  0.64  10.65       6  10.65
+2021  0.43  10.31       5  10.44
+2022  0.26  10.14       5  10.28
+2023  0.64  10.66       6  10.66
+years with <4 control plots: [2006, 2011]
+Control plots 5cm, all complete yrs: n=20 yrs 1992-2023; OLS 0.862 C/decade (95% CI 0.574 to 1.150, p=0.000); Theil-Sen 0.735 C/decade; MK tau=0.49 p=0.002; mean 9.96 C
+Control plots 5cm, 1994-2023: n=18 yrs 1995-2023; OLS 0.838 C/decade (95% CI 0.494 to 1.183, p=0.000); Theil-Sen 0.663 C/decade; MK tau=0.41 p=0.017; mean 10.13 C
+Control 1996-2023: n=17 yrs 1996-2023; OLS 0.861 C/decade (95% CI 0.469 to 1.253, p=0.000); Theil-Sen 0.660 C/decade; MK tau=0.37 p=0.042; mean 10.21 C
+Disturbance-control plots, all yrs: n=20 yrs 1992-2023; OLS 0.828 C/decade (95% CI 0.530 to 1.125, p=0.000); Theil-Sen 0.840 C/decade; MK tau=0.49 p=0.002; mean 9.81 C
+Disturbance-control 1994-2023: n=18 yrs 1996-2023; OLS 0.793 C/decade (95% CI 0.408 to 1.179, p=0.000); Theil-Sen 0.900 C/decade; MK tau=0.40 p=0.021; mean 9.98 C
+Control summer JJA anomaly 1994-2023: n=26 yrs 1994-2023; OLS 0.466 C/decade (95% CI 0.102 to 0.829, p=0.012); Theil-Sen 0.350 C/decade; MK tau=0.26 p=0.070; mean 0.08 C
+Control winter DJF anomaly 1994-2023: n=26 yrs 1994-2023; OLS 1.273 C/decade (95% CI 0.845 to 1.702, p=0.000); Theil-Sen 1.237 C/decade; MK tau=0.54 p=0.000; mean 0.12 C
+Control spring MAM anomaly 1994-2023: n=26 yrs 1994-2023; OLS 0.749 C/decade (95% CI 0.404 to 1.095, p=0.000); Theil-Sen 0.629 C/decade; MK tau=0.40 p=0.004; mean 0.11 C
+Control fall SON anomaly 1994-2023: n=23 yrs 1995-2023; OLS 1.261 C/decade (95% CI 0.822 to 1.701, p=0.000); Theil-Sen 1.210 C/decade; MK tau=0.49 p=0.001; mean 0.21 C
