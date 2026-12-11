@@ -10,6 +10,8 @@
 #   .venv/bin/python -m pip install -e ".[notebooks]"            (Linux, macOS)
 # For the exact versions the saved runs were checked with, add
 #   -c requirements-lock.txt
+# Editable (-e) only: a plain `pip install .` copies the packages into
+# site-packages, where they cannot find data/, runs/ and examples/.
 
 [build-system]
 requires = ["setuptools>=68"]
