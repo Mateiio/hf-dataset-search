@@ -215,7 +215,9 @@ Other measured properties:
 
 ## Acknowledgements
 
-We thank sme_1, a Harvard Forest scientist, for the three test questions and for guidance on the Harvard Forest data. Software and parts of this text were developed with the assistance of Claude (Anthropic), an AI model; the AI-written test questions are identified as such throughout.
+We thank sme_1, a Harvard Forest scientist, for the three test questions and for guidance on the Harvard Forest data.
+
+**Author contributions and use of AI.** The author designed the study, developed the search engines and the analysis agent, and made the research, data and modelling decisions. Claude Code, Anthropic's coding assistant running Claude Opus 5.5, was used under the author's direction to write and revise parts of the code and tests, run analyses, produce figures, and help draft and edit the text. Every number in the paper is produced by the code and data in the repository. The author reviewed the code, results and text, and takes full responsibility for the content. The AI-written test questions are identified as such throughout.
 
 ## References
 
