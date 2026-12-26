@@ -1,7 +1,11 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv*/
 venv/
+# made by pip install -e .
+*.egg-info/
+build/
 .env
 
 # Raw EML is refetched by harvest.py, not committed (31 MB).
