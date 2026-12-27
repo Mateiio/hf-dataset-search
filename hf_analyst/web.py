@@ -119,6 +119,8 @@ def call_label(name: str, inp) -> str:
         return f"Downloading {a.get('filename', 'a table')}"
     if name == "run_python":
         return "Running a script"
+    if name == "trend_over_years":
+        return f"Fitting a trend to {a.get('value_column', 'a column')} over the years"
     if name == "final_answer":
         return "Writing up the answer"
     return f"Asking for a tool named {name}"
@@ -209,7 +211,7 @@ class Steps:
                 ev.update(mb=float(m[3]), rows=int(m[4].replace(",", "")),
                           columns=int(m[5].replace(",", "")))
             return ev
-        if name == "run_python":
+        if name in ("run_python", "trend_over_years"):
             status = e.get("status") or ""
             ev = {"type": "script", "t": t, "step": e.get("step"), "status": status,
                   "ok": status == "ok", "seconds": e.get("seconds"),

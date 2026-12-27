@@ -1,0 +1,16 @@
+   year       mean  count
+0  2003  12.656715    834
+1  2004   8.608123   1444
+2  2005   9.514091   1457
+3  2006   9.721235   1377
+4  2007   8.741704   1444
+    year       mean  count
+15  2018   9.446955   8758
+16  2019   9.032570   8208
+17  2020   9.892987   8742
+18  2021  10.432553   8759
+19  2022  11.712846   7891
+
+--- errors ---
+C:\crtUsers\george\pers\matei\repos\hf-dataset-search-agent\runs\20261207-002739-what-are-trends-over-the-past-gpt-oss-20b\step-10.py:15: DtypeWarning: Columns (0: p7.av, 1: p10.av) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(file, parse_dates=['datetime'])

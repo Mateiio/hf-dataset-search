@@ -53,6 +53,18 @@ The tables are downloaded again from the Harvard Forest archive on the first rer
 
 The same folder also holds a second batch, `batch-20261205-234658`: each question 3 times with the free local model `ollama:gpt-oss:20b`, starting at 11:46 PM ET, with hybrid search because Ollama was running. Of its 9 runs, 2 handed in an answer; the others hit the 25-turn step limit (4), stopped without handing in (2) or ended on an Ollama error (1). Each run's `run.json` says how it ended.
 
+## More runs, 7 to 10 December 2026
+
+[runs/](runs/) also holds three later batches. Every run of each batch is kept, except the 4 runs of batch `batch-20261207-002739` that ended on an Ollama outage; they were asked again in `batch-20261207-225130`.
+
+| Batch | Model | Runs | Code version | Search |
+|---|---|---:|---|---|
+| `batch-20261207-002739` | `ollama:gpt-oss:20b` | 5 | 2cf101b | hybrid |
+| `batch-20261207-225130` | `ollama:gpt-oss:20b` | 4 | de122d5 | hybrid |
+| `batch-20261210-094736` | `claude-opus-5-5` | 15 | 1937721 | hybrid |
+
+The 10 December batch is the first with the `trend_over_years` tool and the trend unit check in `final_answer`. It was made with `python -m hf_analyst --batch examples/test-questions.json --repeat 5`. [notebooks/05-hf-analyst-e2e.ipynb](../notebooks/05-hf-analyst-e2e.ipynb) rebuilds every measure from these folders.
+
 ## Adding a test question
 
 Add it to [test-questions.json](test-questions.json) with a short label and where it came from, run `python -m answer --batch examples/test-questions.json --repeat 5`, and copy the new run folders from `runs/` into [runs/](runs/) here. Notebook 0 and `python -m answer.results examples` pick it up. Its "used the core dataset" column shows "not graded" until the question has dataset grades in [ai-judge-grades.json](ai-judge-grades.json).

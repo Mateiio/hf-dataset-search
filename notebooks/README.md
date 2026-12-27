@@ -15,8 +15,10 @@ Start with notebook 0. The others explain how the parts work, and each opens wit
 | 2 | [All of EDI, and a test built from citations](02-edi-search-and-evaluation.ipynb) | How search was extended to the wider EDI repository (background) |
 | 3 | [How the answer agent works](03-answer-agent.ipynb) | What the AI model is allowed to do, and how each answer can be checked |
 | 4 | [Reading one run, step by step](04-reading-a-run.ipynb) | How to check any single answer: its data, every step, its scripts and checks |
+| 5 | [Analysis agent, end to end](05-hf-analyst-e2e.ipynb) | Rebuilds every agent result from scratch (setup, data, tools, saved runs, re-run check, quality measures, review pages, status), each claim next to the cell that computes it |
+| 6 | [Search, end to end](06-hf-search-e2e.ipynb) | Rebuilds every search result from scratch (setup, data, engines, Harvard Forest benchmark, EDI portal comparison, word weight, question rewriting), with each claim in the paper next to the cell that computes it |
 
-GitHub shows the notebooks with their results, so you can read them without running anything. To run them yourself: `pip install -r requirements.txt`, then open them in Jupyter or VS Code. They work offline from the saved runs in [examples/](../examples/README.md).
+GitHub shows notebooks 0 to 4 with their results, so you can read them without running anything. Notebooks 5 and 6 are saved without results: run them to see the current state. To run them yourself: `pip install -e ".[notebooks]"` (see each notebook's Setup section), then open them in Jupyter, VS Code or VSCodium. They work offline from the saved runs in [examples/](../examples/README.md).
 
 ## Words used
 

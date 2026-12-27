@@ -1,0 +1,10 @@
+Columns: ['sitename', 'year', 'species', 'subplot', 'treetag', 'treatment', 'tissue', 'exch.ca', 'exch.k', 'exch.mg', 'exch.mn', 'exch.p', 'exch.al', 'exch.fe', 'exch.na', 'exch.zn', 'tot.chloro', 'chloro.a', 'chloro.b', 'chloro.a.b', 'sol.proteins', 'put', 'spd', 'spm', 'spd.put', 'asp', 'glu', 'gln', 'ser', 'arg', 'thr', 'gly', 'arg.thr', 'arg.thr.gly', 'ala', 'pro', 'gaba', 'val', 'met', 'ile', 'leu', 'trp', 'phe', 'ile.leu', 'leu.trp', 'trp.phe', 'cys', 'orn', 'lys', 'his']
+N columns ['sitename', 'treatment', 'exch.mn', 'exch.na', 'exch.zn', 'sol.proteins', 'gln', 'orn']
+             sitename  year species subplot  ... cys orn lys  his
+0  HF Chronic N plots  1995    PIRE      A4  ... NaN NaN NaN  NaN
+1  HF Chronic N plots  1995    PIRE      B2  ... NaN NaN NaN  NaN
+2  HF Chronic N plots  1995    PIRE      B2  ... NaN NaN NaN  NaN
+3  HF Chronic N plots  1995    PIRE      B2  ... NaN NaN NaN  NaN
+4  HF Chronic N plots  1995    PIRE      B3  ... NaN NaN NaN  NaN
+
+[5 rows x 50 columns]

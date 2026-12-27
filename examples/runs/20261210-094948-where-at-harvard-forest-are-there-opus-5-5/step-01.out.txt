@@ -1,0 +1,18 @@
+bird columns: ['survey.id', 'year', 'site.id', 'rep', 'date', 'time', 'datetime', 'obs', 'sky', 'wind', 'species', 'sex', 'detect', 'distance', 'u.5N', 'location', 'inout']
+veg columns: ['site.id', 'substrate.1', 'height.1', 'substrate.2', 'height.2', 'substrate.3', 'height.3', 'substrate.4', 'height.4']
+sites by year:
+ year
+2014                        [LH1, LH2, LH3]
+2015    [HP1, LH1, LH2, LH3, UH1, UH2, UH3]
+Name: site.id, dtype: object
+survey years range: 2014 2015
+veg points per site:
+ site.id
+HP1    20
+LH1    20
+LH2    20
+LH3    20
+UH1    20
+UH2    20
+UH3    20
+Name: count, dtype: int64

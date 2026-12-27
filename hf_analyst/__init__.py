@@ -15,7 +15,8 @@ Where things are, in the order a run uses them:
     agent.py     ask(): makes the run folder and drives Claude's tool loop
     local.py     the same loop for a free model through Ollama
     prompt.py    the system prompt: how to work, rules for the answer
-    tools.py     the five tools the model can call, and final_answer's checks
+    tools.py     the six tools the model can call, and final_answer's checks
+    trend.py     the standard trend-over-years script the trend tool runs
     fetch.py     downloads a data table from the archive, once, into a cache
     sandbox.py   saves and runs each model-written script, with a time limit
     report.py    writes answer.md and run.json; checks the answer's numbers

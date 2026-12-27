@@ -28,6 +28,23 @@ def test_pool_is_fixed_and_finds_the_soil_records():
     assert {"hf001", "hf005"} <= set(top)
 
 
+def test_pool_does_not_change_when_ollama_answers_late(monkeypatch):
+    """A slow or missing Ollama on one call must not change the pool on the next."""
+    calls = []
+
+    def flaky(req, timeout):
+        calls.append(timeout)
+        if len(calls) == 1:
+            raise TimeoutError("Ollama took too long")
+        raise AssertionError("asked Ollama again for the same question")
+
+    monkeypatch.setattr(judge, "_QUERY_VECS", {})
+    monkeypatch.setattr(judge.urllib.request, "urlopen", flaky)
+    first, how = judge.pool(Q)
+    assert judge.pool(Q) == (first, how) and calls == [judge.OLLAMA_TIMEOUT]
+    assert judge.OLLAMA_TIMEOUT >= 30
+
+
 def test_blind_order_does_not_follow_the_pool():
     ids = ["hf001", "hf002", "hf003", "hf004", "hf005"]
     assert judge.blind_order(Q, ids) == judge.blind_order(Q, list(reversed(ids)))

@@ -1,0 +1,112 @@
+{
+  "question": "What are trends in canopy nitrogen over time at the Harvard Forest?",
+  "run_dir": "20261207-225130-what-are-trends-in-canopy-nitrogen-gpt-oss-20b",
+  "asked": "2026-12-07 22:51",
+  "model": "ollama:gpt-oss:20b",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "de122d5",
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows-11",
+    "anthropic": "2.14.0",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.9.1"
+  },
+  "batch_id": "batch-20261207-225130",
+  "repeat": 1,
+  "stop": "answered",
+  "can_answer": "yes",
+  "answer": "Across the control plots of the chronic nitrogen\u2010addition experiment, the weighted mean foliar nitrogen in the upper canopy rose from 1.54\u202f%\u202fN in 1988 to 1.97\u202f%\u202fN in 2011. A simple linear regression of the weighted mean versus year gives a slope of 0.0117\u202f%\u202fN\u202fper\u202fyear (p\u202f=\u202f0.012, R\u00b2\u202f=\u202f0.302) over 1988\u20132011, indicating a statistically significant upward trend. The analysis used the foliar chemistry table (hf008\u201101\u2011foliage.csv) from dataset\u202fhf008, weighting each year\u2019s mean by the number of samples, and fitting an ordinary least\u2011squares model. Thus, canopy nitrogen has increased by about 0.12\u202f% per decade during this period.",
+  "datasets": [
+    "hf008"
+  ],
+  "figures": [
+    "canopy_n_trend_control.png"
+  ],
+  "caveats": [
+    "Data cover 1988\u20132011 with gaps in 2000\u20132001 and 2003\u20132004; the trend is based on control plots only, so treatment\u2010related effects are excluded; only a subset of canopy species were sampled (hardwood and pine controls)."
+  ],
+  "key_results": {
+    "headline": {
+      "value": 0.01172149881782237,
+      "unit": "% nitrogen per year",
+      "what": "foliar nitrogen (weighted mean in control plots)",
+      "dataset": "hf008",
+      "years": [
+        1988,
+        2011
+      ]
+    },
+    "direction": "up",
+    "verdict": null,
+    "estimates": {}
+  },
+  "tables": [
+    {
+      "dataset": "hf008",
+      "file": "hf008-01-foliage.csv",
+      "bytes": 11632,
+      "sha256": "2cc408ad5ea19b3418db7df60e5b19b0dc076f9227c2bc493b848d0229aa7ea8"
+    }
+  ],
+  "tables_read_by_scripts": [],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 13.92
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 3.72
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 4.01
+    }
+  ],
+  "tool_calls": 8,
+  "reminders": 1,
+  "model_turns": 9,
+  "seconds": 652.1,
+  "tokens": {
+    "input": 62229,
+    "output": 5574,
+    "cache_write": 0,
+    "cache_read": 0
+  },
+  "est_cost_usd": 0.0,
+  "numbers_found": [
+    "1.54",
+    "1988",
+    "1.97",
+    "2011",
+    "0.0117",
+    "0.012",
+    "0.302",
+    "1988",
+    "2011",
+    "01"
+  ],
+  "numbers_not_found": [
+    "0.12"
+  ],
+  "metrics": {
+    "finished": true,
+    "how_it_ended": "answered",
+    "datasets_analyzed": [
+      "hf008"
+    ],
+    "numbers_traced": "10 of 11",
+    "scripts_failed": 0,
+    "seconds": 652.1,
+    "cost_usd": 0.0
+  }
+}

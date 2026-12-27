@@ -36,11 +36,21 @@ def _numbers(text: str, strict: bool) -> list[tuple[str, float, int]]:
     return out
 
 
-def trace_numbers(answer: str, outputs: list[str]) -> tuple[list[str], list[str]]:
-    """Numbers in the answer that are, and are not, in the scripts' output."""
+def question_numbers(question: str) -> set[float]:
+    """Numbers the question itself gives ("0.1 ha", "10 years"): an answer may
+    repeat them without a script printing them."""
+    return {abs(v) for _, v, _ in _numbers(question or "", strict=False)}
+
+
+def trace_numbers(answer: str, outputs: list[str], question: str = "") -> tuple[list[str], list[str]]:
+    """Numbers in the answer that are, and are not, in the scripts' output.
+    Numbers the question gives are in neither list."""
     printed = {abs(v) for text in outputs for _, v, _ in _numbers(text, strict=False)}
+    asked = question_numbers(question)
     found, missing = [], []
     for raw, value, decimals in _numbers(answer, strict=True):
+        if abs(value) in asked:
+            continue
         a = abs(value)
         tol = 0.5 * 10 ** -decimals + 1e-9
         ok = any(abs(p - a) <= tol or abs(p * 100 - a) <= tol for p in printed)
@@ -74,7 +84,7 @@ def _script_tables(run) -> list[dict]:
 def summary(run) -> dict:
     """Everything a batch table or a later script needs, as plain data."""
     final = run.final or {}
-    found, missing = trace_numbers(final.get("answer", ""), run.outputs)
+    found, missing = trace_numbers(final.get("answer", ""), run.outputs, run.question)
     return {
         "question": run.question,
         "run_dir": run.dir.name,

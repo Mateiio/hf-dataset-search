@@ -1,0 +1,125 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261207-094253-what-are-trends-over-the-past-gpt-oss-20b",
+  "asked": "2026-12-07 09:42",
+  "model": "ollama:gpt-oss:20b",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "2cf101b",
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows-11",
+    "anthropic": "2.14.0",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.9.1"
+  },
+  "batch_id": "batch-20261207-002739",
+  "repeat": 2,
+  "stop": "answered",
+  "can_answer": "yes",
+  "answer": "Across 2001\u20112026, the annual mean soil temperature at 10\u202fcm at the Fisher Meteorological Station has risen only 0.083\u202f\u00b0C per decade, a slope of 0.0084\u202f\u00b0C per year. The trend is not statistically significant (p\u202f=\u202f0.753, R\u00b2\u202f=\u202f0.004). The data cover 26\u202fyears from 2001 to 2026 and are derived from the daily soil temperature records in hf001\u201106\u2011daily\u2011m.csv, aggregated to annual means and fitted with a linear regression.",
+  "datasets": [
+    "hf001"
+  ],
+  "figures": [
+    "soil_temp_trend.png"
+  ],
+  "caveats": [
+    "record only 26\u202fyears (not full 30\u202fyears)",
+    "trend not significant (p>0.05)",
+    "data come from one station (Fisher Meteorological Station)",
+    "soil temperature measured at 10\u202fcm depth"
+  ],
+  "key_results": {
+    "headline": {
+      "value": 0.08383130932551953,
+      "unit": "\u00b0C per decade",
+      "what": "average annual soil temperature at 10\u202fcm",
+      "dataset": "hf001",
+      "years": [
+        2001,
+        2026
+      ]
+    },
+    "direction": "no clear change",
+    "verdict": null,
+    "estimates": {}
+  },
+  "tables": [],
+  "tables_read_by_scripts": [
+    {
+      "dataset": "hf001",
+      "file": "hf001-06-daily-m.csv",
+      "bytes": 1209795,
+      "sha256": "48108052cc451d882ccd4479eabf5b9fd39e0c1046354e12d4aa0efa6ec47004"
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 3.19
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 1.02
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 0.97
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 8.76
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 1.05
+    }
+  ],
+  "tool_calls": 20,
+  "reminders": 0,
+  "model_turns": 20,
+  "seconds": 857.7,
+  "tokens": {
+    "input": 248776,
+    "output": 6152,
+    "cache_write": 0,
+    "cache_read": 0
+  },
+  "est_cost_usd": 0.0,
+  "numbers_found": [
+    "2001",
+    "2026",
+    "10",
+    "0.0084",
+    "0.753",
+    "0.004",
+    "26",
+    "2001",
+    "2026",
+    "06"
+  ],
+  "numbers_not_found": [
+    "0.083"
+  ],
+  "metrics": {
+    "finished": true,
+    "how_it_ended": "answered",
+    "datasets_analyzed": [
+      "hf001"
+    ],
+    "numbers_traced": "10 of 11",
+    "scripts_failed": 0,
+    "seconds": 857.7,
+    "cost_usd": 0.0
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261210-095235-what-are-trends-over-the-past-opus-5-5",
+  "asked": "2026-12-10 09:52",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "1937721",
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows-11",
+    "anthropic": "2.14.0",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.9.1"
+  },
+  "batch_id": "batch-20261210-094736",
+  "repeat": 3,
+  "stop": "answered",
+  "can_answer": "yes",
+  "answer": "Over roughly the past 30 years, Harvard Forest soils have warmed. The longest record comes from the six unheated control plots of the Prospect Hill soil-warming experiment (hf005, 5 cm depth, forest). Their annual means rose by 0.86 \u00b0C per decade (95% CI 0.57 to 1.15, p < 0.001; Theil-Sen 0.74 \u00b0C per decade; Mann-Kendall p = 0.002), going from 8.59 \u00b0C in 1992-1998 to 10.8 \u00b0C in 2013-2023. This is a linear trend fitted to annual means, but only 20 of the years 1992-2023 had complete data. The Fisher Met Station (hf001, 10 cm depth, open field) has a full record for 2002-2025 and shows a smaller, steadier rise of 0.41 \u00b0C per decade (95% CI 0.25 to 0.57, p < 0.001), about 0.95 \u00b0C over 24 years. In the control plots, warming was fastest in winter (1.27 \u00b0C per decade) and fall (1.26 \u00b0C per decade) and slowest in summer (0.47 \u00b0C per decade), all for 1994-2023. For comparison, air temperature (hf300) rose 0.43 \u00b0C per decade over 1992-2023.",
+  "datasets": [
+    "hf005",
+    "hf001",
+    "hf300"
+  ],
+  "figures": [
+    "soil_temp_trends.png",
+    "trend-hf001-s10t.png"
+  ],
+  "caveats": [
+    "The forest control-plot record (hf005) is missing whole years: 1994, 1999-2005, 2010 and 2012 lacked all 12 months with at least 20 days and were left out, so the 30-year trend rests heavily on a cool 1990s compared with a warmer period after 2007.",
+    "Within 2007-2023 alone, the control-plot trend is not significant (0.44 \u00b0C per decade, p = 0.26). The large forest warming, about twice the air-temperature trend, may partly reflect sensor or site changes that these data cannot rule out.",
+    "Year values were taken from the Year and Month columns of hf005 because the Date column there appears to be mis-encoded (day and month swapped after 2001).",
+    "The two records differ in depth (5 cm vs 10 cm) and setting (forest floor vs open field), and both come from the Prospect Hill tract only. The hf005 record ends in 2023."
+  ],
+  "key_results": {
+    "headline": {
+      "value": 0.86,
+      "unit": "\u00b0C per decade",
+      "what": "soil temperature at 5 cm in the Prospect Hill control plots, linear trend of annual means",
+      "dataset": "hf005+hf001",
+      "years": [
+        1992,
+        2023
+      ]
+    },
+    "direction": "up",
+    "verdict": null,
+    "estimates": {}
+  },
+  "tables": [
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262,
+      "sha256": "446e1abbfdb717725b92325553d610b3ffd0aca7ebe3f6371486115f80729ca4"
+    },
+    {
+      "dataset": "hf001",
+      "file": "hf001-06-daily-m.csv",
+      "bytes": 1209795,
+      "sha256": "48108052cc451d882ccd4479eabf5b9fd39e0c1046354e12d4aa0efa6ec47004"
+    }
+  ],
+  "tables_read_by_scripts": [
+    {
+      "dataset": "hf300",
+      "file": "hf300-01-annual-m.csv",
+      "bytes": 2149,
+      "sha256": "b6f3268d7184fac875e123c80411ac974d3a0694399e8ca6a70816cee9faa9fa"
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 3.48
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 2.34
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 7.12
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 7.71
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 17.48
+    },
+    {
+      "file": "step-06.py",
+      "ok": true,
+      "seconds": 17.04
+    },
+    {
+      "file": "step-07.py",
+      "ok": true,
+      "seconds": 10.99
+    }
+  ],
+  "tool_calls": 16,
+  "reminders": 0,
+  "model_turns": 12,
+  "seconds": 135.7,
+  "tokens": {
+    "input": 26,
+    "output": 7996,
+    "cache_write": 28496,
+    "cache_read": 224254
+  },
+  "est_cost_usd": 0.3474,
+  "numbers_found": [
+    "30",
+    "5",
+    "0.86",
+    "95",
+    "0.57",
+    "1.15",
+    "0.74",
+    "0.002",
+    "8.59",
+    "1992",
+    "1998",
+    "10.8",
+    "2013",
+    "2023",
+    "20",
+    "1992",
+    "2023",
+    "10",
+    "2002",
+    "2025",
+    "0.41",
+    "95",
+    "0.25",
+    "0.57",
+    "0.95",
+    "24",
+    "1.27",
+    "1.26",
+    "0.47",
+    "1994",
+    "2023",
+    "0.43",
+    "1992",
+    "2023"
+  ],
+  "numbers_not_found": [],
+  "metrics": {
+    "finished": true,
+    "how_it_ended": "answered",
+    "datasets_analyzed": [
+      "hf001",
+      "hf005"
+    ],
+    "numbers_traced": "34 of 34",
+    "scripts_failed": 0,
+    "seconds": 135.7,
+    "cost_usd": 0.3474
+  }
+}

@@ -1,0 +1,4 @@
+Fisher air temp 2002-2025: 0.41 C/dec (95% 0.13 to 0.68) p=0.00341
+Fisher soil 10cm 2002-2025: 0.41 C/dec (95% 0.25 to 0.57) p=3.98e-07
+hf005 control 5cm 1992-2023: 0.93 C/dec (95% 0.64 to 1.22) p=3.7e-10
+hf005 control mean complete yrs 1992-2002: 8.56  2013-2023: 10.88

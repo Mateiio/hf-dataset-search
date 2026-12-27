@@ -1,0 +1,162 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261210-100601-what-are-trends-over-the-past-opus-5-5",
+  "asked": "2026-12-10 10:06",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "1937721",
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows-11",
+    "anthropic": "2.14.0",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.9.1"
+  },
+  "batch_id": "batch-20261210-094736",
+  "repeat": 5,
+  "stop": "answered",
+  "can_answer": "yes",
+  "answer": "Soil at Harvard Forest has warmed over the past three decades, but the archive's ~30-year record probably overstates how much. That record is the six unheated control plots of the Prospect Hill Soil Warming Experiment (hf005; plots 2, 4, 7, 11, 14 and 18, 5 cm depth). A linear trend fitted to its annual means for 24 complete years, 1992 to 2023, gives 0.93 \u00b0C per decade (95% interval 0.64 to 1.22, p < 0.001; Theil-Sen 0.85 \u00b0C per decade). Much of that rise is a jump from about 8.56 \u00b0C (1992 to 2002) to 10.88 \u00b0C (2013 to 2023) across the 2003 to 2005 data gaps. Measured against the nearby Fisher station, these plots read about 2 \u00b0C cooler in 2002 to 2004 and about 1 \u00b0C warmer in 2015 to 2016, which suggests the thermistors shifted. The more reliable figure comes from the Fisher Meteorological Station's 10 cm soil probe in an open field (hf001): 0.41 \u00b0C per decade (95% interval 0.25 to 0.57, p < 0.001) over 2002 to 2025, the same rate as air temperature at that station (0.41 \u00b0C per decade).",
+  "datasets": [
+    "hf001",
+    "hf005"
+  ],
+  "figures": [
+    "soil_temp_trends.png",
+    "trend-hf001-s10t.png",
+    "trend-hf005-avg.cont.png"
+  ],
+  "caveats": [
+    "The only record close to 30 years long (hf005 controls, 1992 to 2023) is missing whole years: 1994, 1999 to 2001 and 2003 to 2005 fail the completeness rule, and 2012 is also left out. Its 0.93 \u00b0C per decade trend is likely inflated by a sensor shift or recalibration, because its offset from the Fisher station changes by about 2 to 3 \u00b0C over time.",
+    "Neither the 1992 to 2002 nor the 2006 to 2023 part of hf005 shows a clear trend on its own (0.17 and 0.30 \u00b0C per decade, p > 0.3).",
+    "The Fisher station probe covers only 24 complete years (2002 to 2025), sits under an open field rather than forest, and is a single sensor.",
+    "The Date column in hf005 table 4 is garbled after 2001, so dates were rebuilt from the Year and day-of-year columns.",
+    "The trends are for annual means. Seasonal trends (for example winter versus summer) were not tested."
+  ],
+  "key_results": {
+    "headline": {
+      "value": 0.41,
+      "unit": "\u00b0C per decade",
+      "what": "soil temperature at 10 cm, Fisher Met Station, linear trend of annual means",
+      "dataset": "hf001",
+      "years": [
+        2002,
+        2025
+      ]
+    },
+    "direction": "up",
+    "verdict": null,
+    "estimates": {}
+  },
+  "tables": [
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262,
+      "sha256": "446e1abbfdb717725b92325553d610b3ffd0aca7ebe3f6371486115f80729ca4"
+    },
+    {
+      "dataset": "hf001",
+      "file": "hf001-06-daily-m.csv",
+      "bytes": 1209795,
+      "sha256": "48108052cc451d882ccd4479eabf5b9fd39e0c1046354e12d4aa0efa6ec47004"
+    }
+  ],
+  "tables_read_by_scripts": [],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 12.11
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 9.56
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 19.49
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 28.04
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 35.17
+    }
+  ],
+  "tool_calls": 12,
+  "reminders": 0,
+  "model_turns": 8,
+  "seconds": 208.1,
+  "tokens": {
+    "input": 18,
+    "output": 5823,
+    "cache_write": 28140,
+    "cache_read": 109620
+  },
+  "est_cost_usd": 0.2792,
+  "numbers_found": [
+    "30",
+    "2",
+    "4",
+    "7",
+    "11",
+    "14",
+    "18",
+    "5",
+    "24",
+    "1992",
+    "2023",
+    "0.93",
+    "95",
+    "0.64",
+    "1.22",
+    "0.85",
+    "8.56",
+    "1992",
+    "2002",
+    "10.88",
+    "2013",
+    "2023",
+    "2003",
+    "2005",
+    "2",
+    "2002",
+    "2004",
+    "1",
+    "2015",
+    "2016",
+    "10",
+    "0.41",
+    "95",
+    "0.25",
+    "0.57",
+    "2002",
+    "2025",
+    "0.41"
+  ],
+  "numbers_not_found": [],
+  "metrics": {
+    "finished": true,
+    "how_it_ended": "answered",
+    "datasets_analyzed": [
+      "hf001",
+      "hf005"
+    ],
+    "numbers_traced": "38 of 38",
+    "scripts_failed": 0,
+    "seconds": 208.1,
+    "cost_usd": 0.2792
+  }
+}

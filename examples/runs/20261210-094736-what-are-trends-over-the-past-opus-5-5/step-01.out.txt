@@ -1,0 +1,51 @@
+Table hf005/hf005-04-soil-temp.csv: 11815 rows
+Year from Year. Date gives a different year in 26.6% of rows (3145 of 11812)
+Rows with a value and a year: 10205, years 1994 to 2023
+Completeness rule: a year counts if it has at least 289 rows (80% of the median 361), all 12 months
+
+Annual means:
+      rows     mean  months  complete
+year                                 
+1994   312  10.0442      11     False
+1995   365   8.9656      12      True
+1996   366   8.6408      12      True
+1997   358   7.7463      12      True
+1998   365   9.4663      12      True
+1999   274  10.5513       9     False
+2000   330   8.5416      11     False
+2001   333   8.1817      12      True
+2002   343   8.3762      12      True
+2003   297   8.5327      12      True
+2004   263   7.9987      12     False
+2005   166   7.9099      12     False
+2006   366  10.6296      12      True
+2007   361   9.2559      12      True
+2008   356  10.0522      12      True
+2009   361   9.8376      12      True
+2010   336  10.3671      12      True
+2011   359  11.4725      12      True
+2012   281  14.0762      12     False
+2013   365  11.2263      12      True
+2014   365  10.8921      12      True
+2015   364  11.9941      12      True
+2016   366  12.1021      12      True
+2017   366  10.6266      12      True
+2018   366  10.4890      12      True
+2019   360   9.7378      12      True
+2020   366  10.6803      12      True
+2021   365  10.8301      12      True
+2022   365  10.3988      12      True
+2023   365  10.7028      12      True
+Incomplete years left out: [1994, 1999, 2000, 2004, 2005, 2012]
+Complete years: 24, 1995 to 2023
+
+Linear trend (OLS) on 24 annual means, 1995 to 2023:
+  slope 0.09966 °C per year = 0.9966 °C per decade
+  95% interval allowing for autocorrelation (Newey-West, lag 1): 0.06316 to 0.1362 °C per year = 0.6316 to 1.362 °C per decade
+  p = 8.75e-08 (Newey-West); p = 4.67e-05 (ordinary); R^2 = 0.537
+Theil-Sen slope: 0.09842 °C per year = 0.9842 °C per decade (95% interval 0.05088 to 0.1454 °C per year)
+Mann-Kendall test: Kendall's tau = 0.486, p = 0.000643
+Residuals: lag-1 autocorrelation = 0.357, Durbin-Watson = 1.263
+Direction: up (up or down only if both tests give p < 0.05 and agree)
+Change over the complete years, from the linear trend: 2.79 °C
+Figure: trend-hf005-avg.cont.png
