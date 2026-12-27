@@ -19,9 +19,21 @@ data/raw/
 # Citation-test working files stay local; only the human verdicts ship.
 data/evalset/*
 !data/evalset/verdicts.json
-# working copies; the packed .gz / .f16.npy versions ship instead (GitHub's 100 MB limit)
+# The data baseline is not in git: data/baselines/<date>.json lists its files and checksums,
+# and `python -m edisearch.baseline fetch` downloads them from the GitHub release.
+data/records.json
+data/embeddings.npy
+data/embedding_ids.json
+data/records.jsonl.gz
+data/edi_embeddings.f16.npy
+data/edi_embedding_ids.json
+data/baseline-eml/
+*.part
+# Working files made from your own download (see edisearch/baseline.py)
+data/records.working.json
 data/records.jsonl
 data/edi_embeddings.npy
+data/edi_embedding_ids.working.json
 
 # Answer agent: downloaded data tables are refetched on demand
 data/answer-cache/

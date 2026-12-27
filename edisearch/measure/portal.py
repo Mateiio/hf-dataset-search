@@ -45,6 +45,7 @@ from edisearch.paths import REPORTS, ROOT
 
 DATA = ROOT / "data"
 OUT_JSON = DATA / "portal_compare.json"
+RESULTS = DATA / "results"               # committed: data/results/<baseline>/portal_compare.json
 OUT_MD = REPORTS / "portal-comparison.md"
 PORTAL_PARAMS = {"defType": "edismax", "fl": "packageid", "sort": "score,desc", "rows": 100}
 DEPTH = 100
@@ -189,13 +190,24 @@ def run(methods: list[str]) -> dict:
     return result
 
 
+def recorded_path() -> Path:
+    """The committed comparison for the current baseline: EDI's portal changes, so
+    its answers are kept with the baseline they were measured on."""
+    from edisearch import baseline
+    return RESULTS / baseline.load()["baseline"] / "portal_compare.json"
+
+
 def load(refresh: bool = False) -> dict:
-    """The saved comparison (data/portal_compare.json) if it covers every current
-    question, otherwise a new run (needs the EDI key and Ollama; about 10 minutes)."""
-    if OUT_JSON.exists() and not refresh:
-        res = json.loads(OUT_JSON.read_text(encoding="utf-8"))
-        if {r["query"] for r in res["rows"]} == {q["query"] for q in queries()}:
-            return res
+    """Your own saved run (data/portal_compare.json), else the committed record of the
+    current baseline, if it covers every current question and the current corpus;
+    otherwise a new run (needs the EDI key and Ollama; about 10 minutes)."""
+    if not refresh:
+        want, n = {q["query"] for q in queries()}, len(store.load_records())
+        for p in (OUT_JSON, recorded_path()):
+            if p.exists():
+                res = json.loads(p.read_text(encoding="utf-8"))
+                if {r["query"] for r in res["rows"]} == want and res.get("packages") == n:
+                    return res
     return run(list(store.MODES))
 
 

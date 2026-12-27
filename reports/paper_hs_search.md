@@ -6,11 +6,11 @@ Draft, December 2026. Code and data: https://github.com/Mateiio/hf-dataset-searc
 
 ## Abstract
 
-Researchers looking for ecological data must guess the words a dataset's authors used. We built a search engine over all 10,639 research data packages of the Environmental Data Initiative (EDI) that combines word matching with meaning matching (bge-m3 sentence embeddings, fused by reciprocal rank), and compared it with EDI's own portal search on 186 questions, each with one known target dataset. On questions that reuse a dataset's own words, every competent search finds almost every target (EDI 37–39 of 40; ours 38 of 40). On questions worded differently from the dataset, EDI's portal found 6 of 40 targets in its top 5 and our best hybrid 11 of 40 (sign test, p = 0.03), but on 40 fresh datasets whose questions were written after our settings were fixed the gap narrowed to 10 against 15 and was no longer clear (p = 0.20). Having a language model (Claude Haiku) rewrite the question into dataset vocabulary and appending it to the question raised our search to 22 of 40 on the fresh set, against EDI's 10: better than EDI on 29 questions and worse on 8 (p < 0.001), with no clear loss on own-words questions. On 26 questions written by people, no search was clearly better than EDI's (12 of 26); rewriting with a larger model (Claude Sonnet, 15 of 26) is a lead that remains to be confirmed. We then used the search as the first step of an analysis agent: a language model that searches the archive, downloads tables, writes and runs its own analysis scripts, and reports an answer. On three questions a Harvard Forest scientist reported researchers actually ask, the agent with Claude Opus 5.5 finished 15 of 15 runs at $0.16–0.33 each; the canopy nitrogen question gave the same result in all five repeats (4 of 5 in the second batch), the soil temperature question the same direction but not always from the same record (4 of 5 runs led with the same one; 3 of 5 in a second batch with a trend tool added), and the spatial question (recent canopy openings) no consistent answer; 99% of the answers' numbers were traceable to script output. A free local model (gpt-oss:20b) finished 7 of 18 runs. Most remaining errors come from choosing the wrong dataset and from data problems the agent does not detect, which points to where expert review is still needed.
+Researchers looking for ecological data must guess the words a dataset's authors used. We built a search engine over all 10,772 research data packages of the Environmental Data Initiative (EDI) that combines word matching with meaning matching (bge-m3 sentence embeddings, fused by reciprocal rank), and compared it with EDI's own portal search on 186 questions, each with one known target dataset. On questions that reuse a dataset's own words, every competent search finds almost every target (EDI 37–39 of 40; ours 38 of 40). On questions worded differently from the dataset, EDI's portal found 6 of 40 targets in its top 5 and our best hybrid 11 of 40 (sign test, p = 0.05), and on 40 fresh datasets whose questions were written after our settings were fixed the gap narrowed to 10 against 15 and was no longer clear (p = 0.20). Having a language model (Claude Haiku) rewrite the question into dataset vocabulary and appending it to the question raised our search to 22 of 40 on the fresh set, against EDI's 10: better than EDI on 29 questions and worse on 8 (p < 0.001), with no clear loss on own-words questions. On 26 questions written by people, no search was clearly better than EDI's (12 of 26); rewriting with a larger model (Claude Sonnet, 15 of 26) is a lead that remains to be confirmed. We then used the search as the first step of an analysis agent: a language model that searches the archive, downloads tables, writes and runs its own analysis scripts, and reports an answer. On three questions a Harvard Forest scientist reported researchers actually ask, the agent with Claude Opus 5.5 finished 15 of 15 runs at $0.16–0.33 each; the canopy nitrogen question gave the same result in all five repeats (4 of 5 in the second batch), the soil temperature question the same direction but not always from the same record (4 of 5 runs led with the same one; 3 of 5 in a second batch with a trend tool added), and the spatial question (recent canopy openings) no consistent answer; 99% of the answers' numbers were traceable to script output. A free local model (gpt-oss:20b) finished 7 of 18 runs. Most remaining errors come from choosing the wrong dataset and from data problems the agent does not detect, which points to where expert review is still needed.
 
 ## 1. Introduction
 
-Long-term ecological research sites publish thousands of datasets. The Environmental Data Initiative (EDI) holds the data of the US Long Term Ecological Research (LTER) network and many other projects: about 10,600 current research packages from 37 publishing groups. Each package has structured metadata (Ecological Metadata Language, EML): a title, abstract, keywords, methods, and a description of every column of every table.
+Long-term ecological research sites publish thousands of datasets. The Environmental Data Initiative (EDI) holds the data of the US Long Term Ecological Research (LTER) network and many other projects: about 10,800 current research packages from 37 publishing groups. Each package has structured metadata (Ecological Metadata Language, EML): a title, abstract, keywords, methods, and a description of every column of every table.
 
 Finding a dataset is the first barrier to reusing it. Both searches a Harvard Forest researcher has today match words. The Harvard Forest archive's site search returns datasets whose text contains the typed string, unranked and in alphabetical order; EDI's portal runs a tuned Apache Solr keyword search with relevance ranking. Both work well when the searcher knows the dataset's vocabulary and fail when they do not: a researcher who asks for "how much sunlight reaches the forest floor" does not find the dataset titled with "understory light" and "walkup tower".
 
@@ -24,7 +24,7 @@ This paper reports both parts. Section 2 describes the search engines, the test 
 
 ### 2.1 Corpus
 
-We downloaded the EML metadata of every current package in EDI's contributed (research) tier through EDI's API (PASTA+): 10,639 packages from 37 scopes, including the 459 Harvard Forest packages. The bulk-loaded EcoTrends and Landsat products (about 36,000 packages) were excluded. One parser turns each package into a record with its title, abstract, keywords, creators, coverage, methods, and every data table with each column's name, definition and unit: 394,343 columns in 21,212 tables, 277,055 distinct column definitions.
+We downloaded the EML metadata of every current package in EDI's contributed (research) tier through EDI's API (PASTA+): 10,772 packages from 37 scopes, including the 460 Harvard Forest packages, downloaded on 26 and 27 December 2026; the package list with each version and checksum is in the repository (data/baselines/2026-12-27.json). The bulk-loaded EcoTrends and Landsat products (about 36,000 packages) were excluded. One parser turns each package into a record with its title, abstract, keywords, creators, coverage, methods, and every data table with each column's name, definition and unit: 406,680 columns in 21,843 tables, 282,928 distinct column definitions.
 
 ### 2.2 Search engines
 
@@ -57,11 +57,11 @@ The AI-written questions were written by Claude Opus 5.5 from each dataset's tit
 
 ### 2.4 Comparison with EDI
 
-Each question was sent, on 11 December 2026, to EDI's search service (the Solr index behind the portal, through an authenticated API account, with relevance sorting) and to each of our engines, over the same 10,639 packages, and the rank of the target recorded to depth 100. We report **found**, the number of questions with the target in the top 5, and a paired comparison: per question, whether our engine ranked the target higher than EDI, lower, or the same. A two-sided exact sign test on higher versus lower (ties dropped) gives the probability of a split at least that uneven by chance. We call p < 0.05 a difference and 0.05–0.10 a probable difference.
+Each question was sent, on 27 December 2026, to EDI's search service (the Solr index behind the portal, through an authenticated API account, with relevance sorting) and to each of our engines, over the same 10,772 packages, and the rank of the target recorded to depth 100. We report **found**, the number of questions with the target in the top 5, and a paired comparison: per question, whether our engine ranked the target higher than EDI, lower, or the same. A two-sided exact sign test on higher versus lower (ties dropped) gives the probability of a split at least that uneven by chance. We call p < 0.05 a difference and 0.05–0.10 a probable difference.
 
 ### 2.5 The fusion weight
 
-With equal weights (w = 1.0), the hybrid engine found only 5 of the 40 first-set reworded targets, fewer than the semantic engine alone (12). In all 7 questions where the semantic engine had the target in its top 5 and the hybrid did not, the target was missing from the word engine's top 60, so datasets that matched a few words scored twice and passed it. We tried w in {1.0, 0.75, 0.5, 0.35, 0.25} and fusion constants 20 and 60 on the first set, and chose w = 0.5 with constant 20. Because w was chosen on the first set, we wrote the held-out set afterwards to measure it fairly.
+With equal weights (w = 1.0), the hybrid engine found only 5 of the 40 first-set reworded targets, fewer than the semantic engine alone (12). In 6 of the 7 questions where the semantic engine had the target in its top 5 and the hybrid did not, the target was missing from the word engine's top 60, so datasets that matched a few words scored twice and passed it. We tried w in {1.0, 0.75, 0.5, 0.35, 0.25} and fusion constants 20 and 60 on the first set, and chose w = 0.5 with constant 20. Because w was chosen on the first set, we wrote the held-out set afterwards to measure it fairly.
 
 ### 2.6 Rewriting the question
 
@@ -95,19 +95,19 @@ Found = target in the top 5. Higher/lower = questions where our engine ranked th
 |---|---:|---:|---:|---:|---:|---|
 | lexical | 8 | 8 | 10 | 8 | 0.81 | no clear difference |
 | bm25 | 10 | 7 | 8 | 11 | 1.00 | no clear difference |
-| semantic | 7 | 10 | 10 | 6 | 1.00 | no clear difference |
+| semantic | 7 | 9 | 11 | 6 | 0.82 | no clear difference |
 | hybrid | 9 | 10 | 9 | 7 | 1.00 | no clear difference |
-| hybrid-bm25 | 10 | 11 | 9 | 6 | 0.82 | no clear difference |
+| hybrid-bm25 | 10 | 12 | 9 | 5 | 0.66 | no clear difference |
 
 **First set, own words (40).** EDI found 37.
 
 | Our engine | Found | Higher | Lower | Same | p | Verdict |
 |---|---:|---:|---:|---:|---:|---|
-| lexical | 34 | 2 | 10 | 28 | 0.04 | worse than EDI |
+| lexical | 33 | 2 | 10 | 28 | 0.04 | worse than EDI |
 | bm25 | 36 | 3 | 10 | 27 | 0.09 | probably worse |
 | semantic | 38 | 3 | 1 | 36 | 0.63 | no clear difference |
-| hybrid | 38 | 3 | 3 | 34 | 1.00 | no clear difference |
-| hybrid-bm25 | 38 | 3 | 1 | 36 | 0.63 | no clear difference |
+| hybrid | 38 | 3 | 4 | 33 | 1.00 | no clear difference |
+| hybrid-bm25 | 38 | 3 | 2 | 35 | 1.00 | no clear difference |
 
 **First set, different words (40).** EDI found 6.
 
@@ -115,9 +115,9 @@ Found = target in the top 5. Higher/lower = questions where our engine ranked th
 |---|---:|---:|---:|---:|---:|---|
 | lexical | 2 | 5 | 19 | 16 | 0.007 | worse than EDI |
 | bm25 | 2 | 9 | 16 | 15 | 0.23 | no clear difference |
-| semantic | 12 | 21 | 10 | 9 | 0.07 | probably better |
+| semantic | 12 | 20 | 11 | 9 | 0.15 | no clear difference |
 | hybrid | 11 | 21 | 10 | 9 | 0.07 | probably better |
-| hybrid-bm25 | 11 | 22 | 9 | 9 | 0.03 | better than EDI |
+| hybrid-bm25 | 11 | 22 | 10 | 8 | 0.050 | probably better |
 
 **Held-out set, different words (40).** EDI found 10.
 
@@ -129,9 +129,9 @@ Found = target in the top 5. Higher/lower = questions where our engine ranked th
 | hybrid | 15 | 17 | 12 | 11 | 0.46 | no clear difference |
 | hybrid-bm25 | 15 | 19 | 11 | 10 | 0.20 | no clear difference |
 
-**Held-out set, own words (40).** EDI found 39; our engines 36–38. Only lexical was worse than EDI (3 higher, 13 lower, p = 0.02); the others showed no clear difference.
+**Held-out set, own words (40).** EDI found 39; our engines 35–38. Only lexical was worse than EDI (3 higher, 13 lower, p = 0.02); the others showed no clear difference.
 
-On the fresh datasets EDI did better (10 against 6 reworded targets) and our advantage became unclear: the first-set result was partly a property of those 40 datasets.
+Even on the first set our advantage on reworded questions was only probable (p = 0.05). On the fresh datasets EDI did better (10 against 6 reworded targets) and the advantage became unclear (p = 0.20): the first-set result was partly a property of those 40 datasets.
 
 ### 3.2 The fusion weight on new questions
 
@@ -144,10 +144,10 @@ On the held-out set, written after w was fixed, we compared w = 1.0 with w = 0.5
 
 | Engine | Reworded: found, w 1.0 → 0.5 | Target ranked higher / lower with w = 0.5 | p | Own words: found, w 1.0 → 0.5 |
 |---|---:|---:|---:|---:|
-| hybrid | 13 → 15 | 21 / 3 | < 0.001 | 38 → 38 |
-| hybrid-bm25 | 13 → 15 | 16 / 4 | 0.012 | 38 → 38 |
+| hybrid | 13 → 15 | 21 / 2 | < 0.001 | 38 → 38 |
+| hybrid-bm25 | 13 → 15 | 15 / 3 | 0.008 | 38 → 38 |
 
-The lower weight moves the target up far more often than down, and does not hurt own-words questions. The gain in the top 5 (+2 of 40) is smaller than on the set used to choose the weight (+6 for hybrid), as expected when a setting is tuned on its test. On the people's questions the change cost each hybrid one Harvard Forest own-words question.
+The lower weight moves the target up far more often than down, and does not hurt own-words questions. The gain in the top 5 (+2 of 40) is smaller than on the set used to choose the weight (+6 for hybrid), as expected when a setting is tuned on its test. On the people's questions the change cost the hybrid one Harvard Forest own-words question and hybrid-bm25 two.
 
 ![Figure 2](figures/fig2-fusion-weight.png)
 
@@ -159,16 +159,16 @@ Targets found in the top 5 by hybrid-bm25. Higher/lower compares each question's
 
 | Questions | No rewriting | Haiku, appended | Higher / lower | p | Sonnet, appended | Higher / lower | p |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| First set, different words (40; development) | 11 | 22 | 26 / 4 | < 0.001 | 24 | 28 / 7 | < 0.001 |
-| **Held-out set, different words (40; test)** | 15 | **22** | 22 / 8 | **0.016** | 25 | 21 / 6 | 0.006 |
-| Held-out set, own words (40) | 38 | 38 | 4 / 3 | 1.00 | 36 | 4 / 8 | 0.39 |
-| People's questions (26) | 10 | 9 | 13 / 9 | 0.52 | 15 | 13 / 4 | 0.049 |
+| First set, different words (40; development) | 11 | 21 | 26 / 4 | < 0.001 | 24 | 28 / 7 | < 0.001 |
+| **Held-out set, different words (40; test)** | 15 | **22** | 22 / 8 | **0.016** | 26 | 21 / 5 | 0.003 |
+| Held-out set, own words (40) | 38 | 38 | 4 / 3 | 1.00 | 36 | 2 / 9 | 0.07 |
+| People's questions (26) | 10 | 9 | 13 / 9 | 0.52 | 15 | 15 / 4 | 0.019 |
 
 ![Figure 3](figures/fig3-rewrite.png)
 
 *Figure 3. Targets in the top 5 with hybrid-bm25, without rewriting and with a Haiku or Sonnet rewrite appended to the question.*
 
-Against EDI's portal on the same held-out reworded questions (EDI found 10), our hybrid-bm25 with the Haiku rewrite appended ranked the target higher on 29 questions and lower on 8 (p < 0.001); with Sonnet, 29 and 6 (p < 0.001). On held-out own-words questions (EDI found 39) Haiku appended showed no clear difference from EDI (38 found; 3 higher / 7 lower, p = 0.34) and Sonnet appended was probably worse (36 found; 2 / 9, p = 0.07), and on the people's questions neither did (EDI 12; Haiku 9, 13 higher / 9 lower, p = 0.52; Sonnet 15, 14 / 7, p = 0.19).
+Against EDI's portal on the same held-out reworded questions (EDI found 10), our hybrid-bm25 with the Haiku rewrite appended ranked the target higher on 29 questions and lower on 8 (p < 0.001); with Sonnet, 29 and 6 (p < 0.001). On held-out own-words questions (EDI found 39) Haiku appended showed no clear difference from EDI (38 found; 3 higher / 6 lower, p = 0.51) and Sonnet appended was worse (36 found; 2 / 10, p = 0.04), and on the people's questions neither did (EDI 12; Haiku 9, 13 higher / 9 lower, p = 0.52; Sonnet 15, 14 / 7, p = 0.19).
 
 The primary test held: on held-out reworded questions, appending a Haiku rewrite raised the targets found from 15 to 22 of 40 (p = 0.016) without losing any own-words question. Searching with the rewrite alone was riskier: it dropped the question's exact words, and with Sonnet own-words questions fell from 38 to 29–30 found. On the people's questions the primary setup made no clear difference; Sonnet appended found 15 of 26 against 10 without rewriting and EDI's 12, but this was one of 15 combinations examined and is a lead to confirm, not a result. All rewrites of 186 questions by both models used about 86,000 input and 27,000 output tokens, a cost of cents.
 
@@ -201,9 +201,9 @@ Other measured properties:
 
 ## 4. Discussion
 
-**Meaning-based search alone helps where keyword search fails, but less than a single test set suggests.** When a question shares the dataset's words, EDI's tuned keyword search is hard to beat, and our word-only engines are worse than it. On reworded questions our hybrid's clear lead on the first set (11 against 6) was not clear on fresh datasets (15 against 10); with the question rewritten and appended it was large on both (22 against 6, and 22 against 10). On questions written by people, 26 is too few to separate any engine from EDI; the people's questions mix both kinds of wording. The practical conclusion is a hybrid, not a replacement: keep the word engine's precision on exact terms and add meaning for everything else.
+**Meaning-based search alone helps where keyword search fails, but less than a single test set suggests.** When a question shares the dataset's words, EDI's tuned keyword search is hard to beat, and our word-only engines are worse than it. On reworded questions our hybrid's lead on the first set (11 against 6) was only probable, and not clear on fresh datasets (15 against 10); with the question rewritten and appended it was large on both (21 against 6, and 22 against 10). On questions written by people, 26 is too few to separate any engine from EDI; the people's questions mix both kinds of wording. The practical conclusion is a hybrid, not a replacement: keep the word engine's precision on exact terms and add meaning for everything else.
 
-**Plain rank fusion can undo the gain.** Equal weights assume both rankings are equally reliable; on reworded questions they are not: the word engine's top 60 rarely contains the target, and its partial matches outvote the semantic engine's correct answer. Halving the word weight fixed most of this. The held-out set shows the effect is real (the target moves up in 21 of 24 changed questions for the hybrid), and also that the first estimate was optimistic (+2 instead of +6 found in the top 5). We report the held-out numbers as the honest estimate.
+**Plain rank fusion can undo the gain.** Equal weights assume both rankings are equally reliable; on reworded questions they are not: the word engine's top 60 rarely contains the target, and its partial matches outvote the semantic engine's correct answer. Halving the word weight fixed most of this. The held-out set shows the effect is real (the target moves up in 21 of 23 changed questions for the hybrid), and also that the first estimate was optimistic (+2 instead of +6 found in the top 5). We report the held-out numbers as the honest estimate.
 
 **Rewriting the question closes much of the remaining gap.** A cheap model that translates the question into the vocabulary of dataset records, appended to the question rather than replacing it, found more than half, on questions written after the method was fixed. Appending matters: the original words still carry exact names and places, and a rewrite alone can lose them. The people's questions did not improve with the cheaper model, which suggests that AI-written reworded questions are easier for an AI rewriter to undo than real ones; more people's questions are needed. Some remaining failures are near-twins (the same survey another year), which one-target scoring counts as misses. Scale also matters: the 10 Harvard Forest own-words benchmark queries find their target for 9–10 of 10 among 459 Harvard Forest packages, but 3–8 of 10 among all of EDI, mostly because they do not name the site.
 
