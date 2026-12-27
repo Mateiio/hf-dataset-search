@@ -5,24 +5,27 @@ parser's fields plus identity. Read back through `eml.Record.from_dict`, the
 rows are the same `Record` objects `hf_search`'s engines were written for, so
 `LexicalIndex`, `SemanticIndex` and `HybridIndex` index them unchanged.
 
-Vectors sit beside the Harvard Forest ones under different names, so the
-original demo keeps working from the same clone:
+Two sets of files, neither in git:
 
-    data/embeddings.npy          458 Harvard Forest archive datasets
-    data/edi_embeddings.npy      the EDI corpus, however many scopes are harvested
+- The baseline, which every search and measurement reads: the files of a
+  dated baseline (data/baselines/<date>.json), fetched from its GitHub release
+  with `python -m edisearch.baseline fetch`:
 
-What ships in the repository is the packed form, because GitHub refuses
-files over 100 MB and the full corpus is 124 MB as plain JSON lines:
+    data/records.jsonl.gz         the records, gzipped
+    data/edi_embeddings.f16.npy   their vectors as float16 (the largest
+                                  rounding error is 1.2e-4 on unit vectors,
+                                  far below anything a ranking sees)
+    data/edi_embedding_ids.json   the package id of each vector
 
-    data/records.jsonl.gz         the same records, gzipped (22 MB)
-    data/edi_embeddings.f16.npy   the same vectors as float16 (21 MB; the
-                                  largest rounding error is 1.2e-4 on unit
-                                  vectors, far below anything a ranking sees)
+- Working files, made from your own download and read only when asked for
+  (working=True): data/records.jsonl (edisearch.acquire.harvest),
+  data/edi_embeddings.npy and data/edi_embedding_ids.working.json
+  (edisearch.index.semantic --build). `python -m edisearch.index.store --pack`
+  turns them into baseline files; `python -m edisearch.baseline make` then
+  records them as a new baseline.
 
-The loaders prefer the working files and fall back to the packed ones, so a
-fresh clone searches the whole of EDI with nothing but Ollama for the query
-vector. `python -m edisearch.index.store --pack` regenerates the packed
-files after a harvest or an embedding run.
+A working file never replaces the baseline silently: a download in progress
+used to be read instead of the baseline.
 
 `get_engine` is the one place that knows how to build each engine over the
 EDI corpus, mirroring `hf_search.hybrid.get_engine`. Two lexical engines:
@@ -51,24 +54,31 @@ EMBEDDINGS = DATA / "edi_embeddings.npy"
 EMBEDDINGS_PACKED = DATA / "edi_embeddings.f16.npy"
 EMBEDDING_IDS = DATA / "edi_embedding_ids.json"
 RECORDS_PACKED = DATA / "records.jsonl.gz"
+WORKING_IDS = DATA / "edi_embedding_ids.working.json"
+FETCH = "python -m edisearch.baseline fetch"
 
 _CACHE: list | None = None
+_CACHE_WORKING = False
 
 
-def load_records(scope: str | None = None, refresh: bool = False) -> list[eml.Record]:
-    """Every harvested package as an `eml.Record`, optionally one scope."""
-    global _CACHE
-    if _CACHE is None or refresh:
-        if RECORDS.exists():
+def load_records(scope: str | None = None, refresh: bool = False,
+                 working: bool = False) -> list[eml.Record]:
+    """Every package of the baseline as an `eml.Record`, optionally one scope.
+    working=True reads data/records.jsonl, made from your own download, instead."""
+    global _CACHE, _CACHE_WORKING
+    if _CACHE is None or refresh or working != _CACHE_WORKING:
+        if working:
+            if not RECORDS.exists():
+                raise SystemExit(f"No working corpus at {RECORDS}. Make it from a download: "
+                                 "python -m edisearch.acquire.harvest_all")
             text = RECORDS.read_text(encoding="utf-8")
         elif RECORDS_PACKED.exists():
             with gzip.open(RECORDS_PACKED, "rt", encoding="utf-8") as f:
                 text = f.read()
         else:
-            raise SystemExit(f"No corpus at {RECORDS} or {RECORDS_PACKED}. Run: "
-                             "python -m edisearch.acquire.harvest knb-lter-hfr")
+            raise SystemExit(f"No EDI corpus at {RECORDS_PACKED}. Fetch the baseline: {FETCH}")
         rows = [json.loads(l) for l in text.splitlines() if l.strip()]
-        _CACHE = [eml.Record.from_dict(r) for r in rows]
+        _CACHE, _CACHE_WORKING = [eml.Record.from_dict(r) for r in rows], working
         _CACHE_SCOPES.clear()
         _CACHE_SCOPES.update((r["package_id"], r["scope"]) for r in rows)
     if scope:
@@ -79,15 +89,18 @@ def load_records(scope: str | None = None, refresh: bool = False) -> list[eml.Re
 _CACHE_SCOPES: dict[str, str] = {}
 
 
-def load_semantic(records: list[eml.Record]) -> SemanticIndex:
-    if EMBEDDINGS.exists():
-        V = np.load(EMBEDDINGS)
-    elif EMBEDDINGS_PACKED.exists():
-        V = np.load(EMBEDDINGS_PACKED).astype("float32")
-    else:
-        raise SystemExit(f"No EDI embeddings at {EMBEDDINGS} or {EMBEDDINGS_PACKED}. Run: "
-                         "python -m edisearch.index.semantic --build")
-    ids = json.loads(EMBEDDING_IDS.read_text(encoding="utf-8"))
+def load_vectors(working: bool = False) -> tuple[np.ndarray, list[str]]:
+    """(vectors, package ids) of the baseline, or of the working files."""
+    V_path, ids_path = (EMBEDDINGS, WORKING_IDS) if working else (EMBEDDINGS_PACKED, EMBEDDING_IDS)
+    if not (V_path.exists() and ids_path.exists()):
+        raise SystemExit(f"No EDI vectors at {V_path}. " + (
+            "Make them: python -m edisearch.index.semantic --build" if working
+            else f"Fetch the baseline: {FETCH}"))
+    return np.load(V_path).astype("float32"), json.loads(ids_path.read_text(encoding="utf-8"))
+
+
+def load_semantic(records: list[eml.Record], working: bool = False) -> SemanticIndex:
+    V, ids = load_vectors(working)
     want = {r.id for r in records}
     keep = [i for i, d in enumerate(ids) if d in want]
     if len(keep) != len(ids):
@@ -133,18 +146,27 @@ LEX_WEIGHT = 0.5
 
 
 def pack() -> None:
-    """Write the packed copies that ship in git from the working files."""
-    with RECORDS.open("rb") as f, gzip.open(RECORDS_PACKED, "wb", compresslevel=9) as g:
+    """Turn the working files into the baseline files (records gzipped, vectors as float16).
+    The records and the vectors must cover the same packages."""
+    ids = json.loads(WORKING_IDS.read_text(encoding="utf-8"))
+    with RECORDS.open(encoding="utf-8") as f:
+        pids = [json.loads(l)["package_id"] for l in f if l.strip()]
+    if set(ids) != set(pids):
+        raise SystemExit(f"Working vectors cover {len(ids)} packages, the working records "
+                         f"{len(pids)}: run python -m edisearch.index.semantic --build first")
+    # No file name or time in the gzip header: the same records always give the same bytes.
+    with RECORDS.open("rb") as f, RECORDS_PACKED.open("wb") as out,             gzip.GzipFile(filename="", fileobj=out, mode="wb", compresslevel=9, mtime=0) as g:
         g.writelines(f)
     V = np.load(EMBEDDINGS)
     np.save(EMBEDDINGS_PACKED, V.astype("float16"))
+    EMBEDDING_IDS.write_text(json.dumps(ids), encoding="utf-8")
     print(f"{RECORDS_PACKED.name}: {RECORDS_PACKED.stat().st_size / 2**20:.1f} MB; "
           f"{EMBEDDINGS_PACKED.name}: {EMBEDDINGS_PACKED.stat().st_size / 2**20:.1f} MB "
           f"({V.shape[0]:,} x {V.shape[1]})")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="pack the corpus and vectors for git")
+    ap = argparse.ArgumentParser(description="turn the working corpus and vectors into baseline files")
     ap.add_argument("--pack", action="store_true")
     if ap.parse_args().pack:
         pack()

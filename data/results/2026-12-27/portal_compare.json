@@ -1,0 +1,3254 @@
+{
+ "date": "2026-12-27",
+ "packages": 10772,
+ "portal_params": {
+  "defType": "edismax",
+  "fl": "packageid",
+  "sort": "score,desc",
+  "rows": 100
+ },
+ "depth": 100,
+ "n_queries": 186,
+ "summary": {
+  "Questions written by people": {
+   "edi_portal": {
+    "top10": 14,
+    "recall@5": 0.462,
+    "mrr": 0.338
+   },
+   "lexical": {
+    "top10": 10,
+    "recall@5": 0.308,
+    "mrr": 0.257,
+    "wins": 8,
+    "ties": 8,
+    "losses": 10,
+    "sign_test_p": 0.8145
+   },
+   "bm25": {
+    "top10": 10,
+    "recall@5": 0.385,
+    "mrr": 0.295,
+    "wins": 7,
+    "ties": 11,
+    "losses": 8,
+    "sign_test_p": 1.0
+   },
+   "semantic": {
+    "top10": 14,
+    "recall@5": 0.269,
+    "mrr": 0.266,
+    "wins": 9,
+    "ties": 6,
+    "losses": 11,
+    "sign_test_p": 0.8238
+   },
+   "hybrid": {
+    "top10": 11,
+    "recall@5": 0.346,
+    "mrr": 0.262,
+    "wins": 10,
+    "ties": 7,
+    "losses": 9,
+    "sign_test_p": 1.0
+   },
+   "hybrid-bm25": {
+    "top10": 14,
+    "recall@5": 0.385,
+    "mrr": 0.3,
+    "wins": 12,
+    "ties": 5,
+    "losses": 9,
+    "sign_test_p": 0.6636
+   }
+  },
+  "40 random EDI datasets, in different words (AI-written)": {
+   "edi_portal": {
+    "top10": 8,
+    "recall@5": 0.15,
+    "mrr": 0.094
+   },
+   "lexical": {
+    "top10": 3,
+    "recall@5": 0.05,
+    "mrr": 0.029,
+    "wins": 5,
+    "ties": 16,
+    "losses": 19,
+    "sign_test_p": 0.0066
+   },
+   "bm25": {
+    "top10": 6,
+    "recall@5": 0.05,
+    "mrr": 0.052,
+    "wins": 9,
+    "ties": 15,
+    "losses": 16,
+    "sign_test_p": 0.2295
+   },
+   "semantic": {
+    "top10": 14,
+    "recall@5": 0.3,
+    "mrr": 0.193,
+    "wins": 20,
+    "ties": 9,
+    "losses": 11,
+    "sign_test_p": 0.1496
+   },
+   "hybrid": {
+    "top10": 12,
+    "recall@5": 0.275,
+    "mrr": 0.183,
+    "wins": 21,
+    "ties": 9,
+    "losses": 10,
+    "sign_test_p": 0.0708
+   },
+   "hybrid-bm25": {
+    "top10": 13,
+    "recall@5": 0.275,
+    "mrr": 0.184,
+    "wins": 22,
+    "ties": 8,
+    "losses": 10,
+    "sign_test_p": 0.0501
+   }
+  },
+  "40 random EDI datasets, in their own words (AI-written)": {
+   "edi_portal": {
+    "top10": 38,
+    "recall@5": 0.925,
+    "mrr": 0.919
+   },
+   "lexical": {
+    "top10": 36,
+    "recall@5": 0.825,
+    "mrr": 0.784,
+    "wins": 2,
+    "ties": 28,
+    "losses": 10,
+    "sign_test_p": 0.0386
+   },
+   "bm25": {
+    "top10": 37,
+    "recall@5": 0.9,
+    "mrr": 0.782,
+    "wins": 3,
+    "ties": 27,
+    "losses": 10,
+    "sign_test_p": 0.0923
+   },
+   "semantic": {
+    "top10": 40,
+    "recall@5": 0.95,
+    "mrr": 0.944,
+    "wins": 3,
+    "ties": 36,
+    "losses": 1,
+    "sign_test_p": 0.625
+   },
+   "hybrid": {
+    "top10": 40,
+    "recall@5": 0.95,
+    "mrr": 0.91,
+    "wins": 3,
+    "ties": 33,
+    "losses": 4,
+    "sign_test_p": 1.0
+   },
+   "hybrid-bm25": {
+    "top10": 40,
+    "recall@5": 0.95,
+    "mrr": 0.919,
+    "wins": 3,
+    "ties": 35,
+    "losses": 2,
+    "sign_test_p": 1.0
+   }
+  },
+  "40 held-out EDI datasets, in different words (AI-written)": {
+   "edi_portal": {
+    "top10": 13,
+    "recall@5": 0.25,
+    "mrr": 0.143
+   },
+   "lexical": {
+    "top10": 4,
+    "recall@5": 0.075,
+    "mrr": 0.049,
+    "wins": 6,
+    "ties": 14,
+    "losses": 20,
+    "sign_test_p": 0.0094
+   },
+   "bm25": {
+    "top10": 8,
+    "recall@5": 0.1,
+    "mrr": 0.084,
+    "wins": 8,
+    "ties": 17,
+    "losses": 15,
+    "sign_test_p": 0.21
+   },
+   "semantic": {
+    "top10": 17,
+    "recall@5": 0.325,
+    "mrr": 0.246,
+    "wins": 20,
+    "ties": 10,
+    "losses": 10,
+    "sign_test_p": 0.0987
+   },
+   "hybrid": {
+    "top10": 20,
+    "recall@5": 0.375,
+    "mrr": 0.255,
+    "wins": 17,
+    "ties": 11,
+    "losses": 12,
+    "sign_test_p": 0.4583
+   },
+   "hybrid-bm25": {
+    "top10": 19,
+    "recall@5": 0.375,
+    "mrr": 0.3,
+    "wins": 19,
+    "ties": 10,
+    "losses": 11,
+    "sign_test_p": 0.2005
+   }
+  },
+  "40 held-out EDI datasets, in their own words (AI-written)": {
+   "edi_portal": {
+    "top10": 39,
+    "recall@5": 0.975,
+    "mrr": 0.913
+   },
+   "lexical": {
+    "top10": 38,
+    "recall@5": 0.875,
+    "mrr": 0.772,
+    "wins": 3,
+    "ties": 24,
+    "losses": 13,
+    "sign_test_p": 0.0213
+   },
+   "bm25": {
+    "top10": 37,
+    "recall@5": 0.9,
+    "mrr": 0.864,
+    "wins": 3,
+    "ties": 30,
+    "losses": 7,
+    "sign_test_p": 0.3438
+   },
+   "semantic": {
+    "top10": 40,
+    "recall@5": 0.925,
+    "mrr": 0.858,
+    "wins": 3,
+    "ties": 31,
+    "losses": 6,
+    "sign_test_p": 0.5078
+   },
+   "hybrid": {
+    "top10": 40,
+    "recall@5": 0.95,
+    "mrr": 0.861,
+    "wins": 3,
+    "ties": 29,
+    "losses": 8,
+    "sign_test_p": 0.2266
+   },
+   "hybrid-bm25": {
+    "top10": 40,
+    "recall@5": 0.95,
+    "mrr": 0.867,
+    "wins": 3,
+    "ties": 30,
+    "losses": 7,
+    "sign_test_p": 0.3438
+   }
+  }
+ },
+ "rows": [
+  {
+   "query": "weekly temperature profiles in a lake",
+   "targets": [
+    "edi.552"
+   ],
+   "source": "findings section 4",
+   "edi_hits": 32285,
+   "ranks": {
+    "edi_portal": 3,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 4,
+    "hybrid": 2,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "coral community structure photoquadrats fore reef",
+   "targets": [
+    "knb-lter-mcr.4"
+   ],
+   "source": "findings section 4",
+   "edi_hits": 13287,
+   "ranks": {
+    "edi_portal": 9,
+    "lexical": 43,
+    "bm25": 55,
+    "semantic": 10,
+    "hybrid": 13,
+    "hybrid-bm25": 14
+   }
+  },
+  {
+   "query": "citizen collected secchi depth measurements upper midwest",
+   "targets": [
+    "knb-lter-ntl.300"
+   ],
+   "source": "findings section 4",
+   "edi_hits": 45049,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "understory light sensors at the walk-up tower",
+   "targets": [
+    "knb-lter-hfr.206"
+   ],
+   "source": "findings section 4",
+   "edi_hits": 41465,
+   "ranks": {
+    "edi_portal": 2,
+    "lexical": null,
+    "bm25": 49,
+    "semantic": 2,
+    "hybrid": 4,
+    "hybrid-bm25": 4
+   }
+  },
+  {
+   "query": "how much sunlight reaches the forest floor",
+   "targets": [
+    "knb-lter-hfr.206"
+   ],
+   "source": "findings section 4",
+   "edi_hits": 22149,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "carbon dioxide breathing in and out of the forest",
+   "targets": [
+    "knb-lter-hfr.4"
+   ],
+   "source": "findings section 4",
+   "edi_hits": 23040,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": 37,
+    "semantic": 87,
+    "hybrid": null,
+    "hybrid-bm25": 48
+   }
+  },
+  {
+   "query": "Coral community structure on the fore reef is quantified using photoquadrats taken at 40 fixed locations along a 50 m transect at the 10 m isobath at six sites",
+   "targets": [
+    "knb-lter-mcr.4"
+   ],
+   "source": "findings section 4",
+   "edi_hits": 46765,
+   "ranks": {
+    "edi_portal": 2,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 6,
+    "hybrid": 11,
+    "hybrid-bm25": 11
+   }
+  },
+  {
+   "query": "Three studies were conducted at the Plum Island Ecosystems LTER, where permanent plots are arranged along the landscape at varying distances from the creekbank to simulate different stages of sea-level rise",
+   "targets": [
+    "knb-lter-pie.539"
+   ],
+   "source": "findings section 4",
+   "edi_hits": 47120,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": 7,
+    "bm25": 90,
+    "semantic": 73,
+    "hybrid": 20,
+    "hybrid-bm25": 99
+   }
+  },
+  {
+   "query": "30-minute below-canopy understory PAR at the EMS tower",
+   "targets": [
+    "knb-lter-hfr.206"
+   ],
+   "source": "hand-written natural",
+   "edi_hits": 27654,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 15,
+    "bm25": 5,
+    "semantic": 23,
+    "hybrid": 12,
+    "hybrid-bm25": 9
+   }
+  },
+  {
+   "query": "plot coordinates latitude longitude for long-term research sites",
+   "targets": [
+    "knb-lter-hfr.375"
+   ],
+   "source": "hand-written natural",
+   "edi_hits": 46481,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": 1,
+    "bm25": 14,
+    "semantic": 46,
+    "hybrid": 10,
+    "hybrid-bm25": 17
+   }
+  },
+  {
+   "query": "eddy covariance net ecosystem exchange carbon flux tower",
+   "targets": [
+    "knb-lter-hfr.4"
+   ],
+   "source": "hand-written natural",
+   "edi_hits": 34498,
+   "ranks": {
+    "edi_portal": 42,
+    "lexical": 86,
+    "bm25": 12,
+    "semantic": 9,
+    "hybrid": 12,
+    "hybrid-bm25": 7
+   }
+  },
+  {
+   "query": "leaf area index measured at HEM and LPH towers",
+   "targets": [
+    "knb-lter-hfr.150"
+   ],
+   "source": "hand-written natural",
+   "edi_hits": 10056,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 4,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "biomass inventory biometric plots EMS tower coarse woody debris",
+   "targets": [
+    "knb-lter-hfr.69"
+   ],
+   "source": "hand-written natural",
+   "edi_hits": 7305,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 3,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "harmonized Landsat Sentinel vegetation indices NDVI EVI2",
+   "targets": [
+    "knb-lter-hfr.365"
+   ],
+   "source": "hand-written natural",
+   "edi_hits": 24317,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 9,
+    "hybrid": 2,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "measured direct and diffuse solar radiation",
+   "targets": [
+    "knb-lter-hfr.102",
+    "knb-lter-hfr.249",
+    "knb-lter-hfr.4"
+   ],
+   "source": "hand-written natural",
+   "edi_hits": 27173,
+   "ranks": {
+    "edi_portal": 12,
+    "lexical": 44,
+    "bm25": 1,
+    "semantic": 14,
+    "hybrid": 16,
+    "hybrid-bm25": 7
+   }
+  },
+  {
+   "query": "microclimate at the hemlock and upper-slope towers",
+   "targets": [
+    "knb-lter-hfr.206"
+   ],
+   "source": "hand-written natural",
+   "edi_hits": 3226,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 12,
+    "bm25": 2,
+    "semantic": 10,
+    "hybrid": 7,
+    "hybrid-bm25": 3
+   }
+  },
+  {
+   "query": "microclimate at the hardwood walk-up tower",
+   "targets": [
+    "knb-lter-hfr.282"
+   ],
+   "source": "hand-written natural",
+   "edi_hits": 24722,
+   "ranks": {
+    "edi_portal": 3,
+    "lexical": 2,
+    "bm25": 3,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "spectral vegetation indices at 30 m resolution for plots",
+   "targets": [
+    "knb-lter-hfr.365"
+   ],
+   "source": "hand-written natural",
+   "edi_hits": 29895,
+   "ranks": {
+    "edi_portal": 4,
+    "lexical": 1,
+    "bm25": 3,
+    "semantic": 7,
+    "hybrid": 4,
+    "hybrid-bm25": 3
+   }
+  },
+  {
+   "query": "light below the canopy",
+   "targets": [
+    "knb-lter-hfr.206"
+   ],
+   "source": "hand-written paraphrase",
+   "edi_hits": 4211,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": 76,
+    "bm25": null,
+    "semantic": 33,
+    "hybrid": 23,
+    "hybrid-bm25": 52
+   }
+  },
+  {
+   "query": "where exactly are the research plots located",
+   "targets": [
+    "knb-lter-hfr.375"
+   ],
+   "source": "hand-written paraphrase",
+   "edi_hits": 45785,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 59,
+    "hybrid": 79,
+    "hybrid-bm25": 82
+   }
+  },
+  {
+   "query": "how much leaf material falls each autumn",
+   "targets": [
+    "knb-lter-hfr.151"
+   ],
+   "source": "hand-written paraphrase",
+   "edi_hits": 45204,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 1,
+    "hybrid": 3,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "satellite greenness of the forest over time",
+   "targets": [
+    "knb-lter-hfr.365"
+   ],
+   "source": "hand-written paraphrase",
+   "edi_hits": 44657,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 8,
+    "hybrid": 13,
+    "hybrid-bm25": 15
+   }
+  },
+  {
+   "query": "cloudy versus clear sky sunlight split",
+   "targets": [
+    "knb-lter-hfr.249"
+   ],
+   "source": "hand-written paraphrase",
+   "edi_hits": 1321,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "As a proof-of-concept demonstration, here we apply endmember splitting analysis to Campbell and Green\u2019s (2019) measurements of \u03b418O and \u03b42H at Hubbard Brook Experimental Forest, Watershed 3.",
+   "targets": [
+    "knb-lter-hbr.223"
+   ],
+   "source": "citation sentence",
+   "edi_hits": 36759,
+   "ranks": {
+    "edi_portal": 47,
+    "lexical": 23,
+    "bm25": 99,
+    "semantic": 48,
+    "hybrid": 29,
+    "hybrid-bm25": 75
+   }
+  },
+  {
+   "query": "Coral community structure on the fore reef is quantified using photoquadrats (0.25 m 2 ) taken at 40 fixed locations located along a 50 m long transect placed along the 10 m isobath at each of six sites; photoquadrat positions were randomly selected in 2005, but thereafter the same locations have been recorded [49],[50] .",
+   "targets": [
+    "knb-lter-mcr.4"
+   ],
+   "source": "citation sentence",
+   "edi_hits": 47056,
+   "ranks": {
+    "edi_portal": 2,
+    "lexical": 31,
+    "bm25": 17,
+    "semantic": 11,
+    "hybrid": 12,
+    "hybrid-bm25": 8
+   }
+  },
+  {
+   "query": "Three studies (Byrnes 2019, 2021, 2022) were conducted at the Plum Island Ecosystems LTER, where permanent plots are arrang ed along the landscape at varying distances from the creekbank to simulate different stages of sea-level rise.",
+   "targets": [
+    "knb-lter-pie.539"
+   ],
+   "source": "citation sentence",
+   "edi_hits": 47120,
+   "ranks": {
+    "edi_portal": 8,
+    "lexical": 6,
+    "bm25": 89,
+    "semantic": null,
+    "hybrid": 24,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "dissolved organic carbon Upper Clark Fork River water year 2021",
+   "targets": [
+    "edi.2068"
+   ],
+   "source": "ai own words",
+   "edi_hits": 24596,
+   "ranks": {
+    "edi_portal": 2,
+    "lexical": 7,
+    "bm25": 4,
+    "semantic": 2,
+    "hybrid": 3,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "organic matter leaching into a Montana stream polluted by old mine waste, 2020-21",
+   "targets": [
+    "edi.2068"
+   ],
+   "source": "ai different words",
+   "edi_hits": 19975,
+   "ranks": {
+    "edi_portal": 38,
+    "lexical": 49,
+    "bm25": 55,
+    "semantic": 2,
+    "hybrid": 3,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "turf transplant experiment soil moisture and temperature Niwot Ridge",
+   "targets": [
+    "knb-lter-nwt.327"
+   ],
+   "source": "ai own words",
+   "edi_hits": 33640,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "alpine sods moved uphill and downhill to mimic warming: ground wetness and warmth",
+   "targets": [
+    "knb-lter-nwt.327"
+   ],
+   "source": "ai different words",
+   "edi_hits": 24523,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "CTD PAR oxygen chlorophyll profiles Altamaha River transect 2001",
+   "targets": [
+    "knb-lter-gce.40"
+   ],
+   "source": "ai own words",
+   "edi_hits": 7064,
+   "ranks": {
+    "edi_portal": 12,
+    "lexical": 13,
+    "bm25": 11,
+    "semantic": 8,
+    "hybrid": 8,
+    "hybrid-bm25": 9
+   }
+  },
+  {
+   "query": "salt and algal-pigment readings from surface to bottom at a southeastern US river mouth, 2001",
+   "targets": [
+    "knb-lter-gce.40"
+   ],
+   "source": "ai different words",
+   "edi_hits": 46653,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 14,
+    "hybrid": 15,
+    "hybrid-bm25": 15
+   }
+  },
+  {
+   "query": "crustacean zooplankton species richness in North American lakes",
+   "targets": [
+    "knb-lter-ntl.223"
+   ],
+   "source": "ai own words",
+   "edi_hits": 29544,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "how many kinds of tiny swimming animals a lake holds depending on its size",
+   "targets": [
+    "knb-lter-ntl.223"
+   ],
+   "source": "ai different words",
+   "edi_hits": 32224,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 4,
+    "hybrid": 4,
+    "hybrid-bm25": 4
+   }
+  },
+  {
+   "query": "San Dieguito wetland salt marsh plant seed set SONGS monitoring",
+   "targets": [
+    "edi.661"
+   ],
+   "source": "ai own words",
+   "edi_hits": 22562,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 2,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "how many seeds coastal marsh plants make in a restored southern California lagoon",
+   "targets": [
+    "edi.661"
+   ],
+   "source": "ai different words",
+   "edi_hits": 20004,
+   "ranks": {
+    "edi_portal": 3,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 3,
+    "hybrid": 5,
+    "hybrid-bm25": 5
+   }
+  },
+  {
+   "query": "point bar vegetation survey Bonanza Creek research plots",
+   "targets": [
+    "knb-lter-bnz.531"
+   ],
+   "source": "ai own words",
+   "edi_hits": 46137,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "repeated pin-frame counts of ground plants in interior Alaska boreal stands",
+   "targets": [
+    "knb-lter-bnz.531"
+   ],
+   "source": "ai different words",
+   "edi_hits": 31872,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "continuous salinity temperature depth mooring GCE7 Altamaha River 2020",
+   "targets": [
+    "knb-lter-gce.781"
+   ],
+   "source": "ai own words",
+   "edi_hits": 33355,
+   "ranks": {
+    "edi_portal": 23,
+    "lexical": 21,
+    "bm25": 22,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "half-hourly brackishness and tide height recorder in a southeastern US estuary, 2020",
+   "targets": [
+    "knb-lter-gce.781"
+   ],
+   "source": "ai different words",
+   "edi_hits": 31653,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "soil-adjusted vegetation index SAVI from NAIP 2017 central Arizona",
+   "targets": [
+    "knb-lter-cap.676"
+   ],
+   "source": "ai own words",
+   "edi_hits": 46707,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 8,
+    "bm25": 4,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "greenness map from aerial photos of the Phoenix area, 2017",
+   "targets": [
+    "knb-lter-cap.676"
+   ],
+   "source": "ai different words",
+   "edi_hits": 46692,
+   "ranks": {
+    "edi_portal": 98,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "Spadra and Greenbriar Creeks macroinvertebrates fish water quality spring 2024",
+   "targets": [
+    "edi.1624"
+   ],
+   "source": "ai own words",
+   "edi_hits": 12528,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "college class sampling of aquatic insects and minnows in south-central US brooks, 2024",
+   "targets": [
+    "edi.1624"
+   ],
+   "source": "ai different words",
+   "edi_hits": 35126,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 4,
+    "hybrid": 4,
+    "hybrid-bm25": 4
+   }
+  },
+  {
+   "query": "metacommunity simulations for diatoms in McMurdo Dry Valleys ponds",
+   "targets": [
+    "knb-lter-mcm.8006"
+   ],
+   "source": "ai own words",
+   "edi_hits": 3350,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "computer model of wind-blown algae spreading between Antarctic meltwater pools",
+   "targets": [
+    "knb-lter-mcm.8006"
+   ],
+   "source": "ai different words",
+   "edi_hits": 22544,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": 45,
+    "bm25": 13,
+    "semantic": 11,
+    "hybrid": 11,
+    "hybrid-bm25": 3
+   }
+  },
+  {
+   "query": "Daymet seasonal and annual climate variables Phoenix metropolitan area 2000-2022",
+   "targets": [
+    "knb-lter-cap.726"
+   ],
+   "source": "ai own words",
+   "edi_hits": 35251,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 16,
+    "bm25": 2,
+    "semantic": 1,
+    "hybrid": 3,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "yearly and seasonal heat and rainfall grids for a desert city over two decades",
+   "targets": [
+    "knb-lter-cap.726"
+   ],
+   "source": "ai different words",
+   "edi_hits": 42874,
+   "ranks": {
+    "edi_portal": 8,
+    "lexical": null,
+    "bm25": 34,
+    "semantic": 5,
+    "hybrid": 8,
+    "hybrid-bm25": 6
+   }
+  },
+  {
+   "query": "Macrocystis pyrifera kelp CHN carbon hydrogen nitrogen content",
+   "targets": [
+    "knb-lter-sbc.24"
+   ],
+   "source": "ai own words",
+   "edi_hits": 19835,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "elemental makeup of giant seaweed fronds off southern California, sampled monthly",
+   "targets": [
+    "knb-lter-sbc.24"
+   ],
+   "source": "ai different words",
+   "edi_hits": 21843,
+   "ranks": {
+    "edi_portal": 63,
+    "lexical": 46,
+    "bm25": 25,
+    "semantic": 18,
+    "hybrid": 24,
+    "hybrid-bm25": 11
+   }
+  },
+  {
+   "query": "stem density nitrogen fertilization Spartina alterniflora plots 2023-2025",
+   "targets": [
+    "knb-lter-pie.667"
+   ],
+   "source": "ai own words",
+   "edi_hits": 14789,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "does adding nitrate or ammonium make cordgrass shoots more crowded in East Coast marshes",
+   "targets": [
+    "knb-lter-pie.667"
+   ],
+   "source": "ai different words",
+   "edi_hits": 18023,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "chemistry of stream water from the Luquillo Mountains",
+   "targets": [
+    "knb-lter-luq.20"
+   ],
+   "source": "ai own words",
+   "edi_hits": 46647,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 2,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "weekly nutrient and ion levels in Puerto Rico rainforest brooks since the 1980s",
+   "targets": [
+    "knb-lter-luq.20"
+   ],
+   "source": "ai different words",
+   "edi_hits": 43393,
+   "ranks": {
+    "edi_portal": 6,
+    "lexical": null,
+    "bm25": 24,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": 71
+   }
+  },
+  {
+   "query": "continuous salinity temperature depth mooring GCE7 Altamaha River 2016",
+   "targets": [
+    "knb-lter-gce.651"
+   ],
+   "source": "ai own words",
+   "edi_hits": 33391,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 9,
+    "bm25": 9,
+    "semantic": 8,
+    "hybrid": 9,
+    "hybrid-bm25": 7
+   }
+  },
+  {
+   "query": "tide height and brackishness sensor at a southeastern US coastal channel through 2016",
+   "targets": [
+    "knb-lter-gce.651"
+   ],
+   "source": "ai different words",
+   "edi_hits": 44226,
+   "ranks": {
+    "edi_portal": 83,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 37,
+    "hybrid": 49,
+    "hybrid-bm25": 48
+   }
+  },
+  {
+   "query": "stream discharge Atascadero Creek Puente St AT07",
+   "targets": [
+    "knb-lter-sbc.3002"
+   ],
+   "source": "ai own words",
+   "edi_hits": 8105,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "hourly runoff of a small coastal southern California waterway",
+   "targets": [
+    "knb-lter-sbc.3002"
+   ],
+   "source": "ai different words",
+   "edi_hits": 14164,
+   "ranks": {
+    "edi_portal": 59,
+    "lexical": 70,
+    "bm25": 9,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": 41
+   }
+  },
+  {
+   "query": "Middle Rio Grande riparian plant cover sensitivity to groundwater depth",
+   "targets": [
+    "knb-lter-sev.324"
+   ],
+   "source": "ai own words",
+   "edi_hits": 36640,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "how streamside trees in New Mexico react to dropping well levels",
+   "targets": [
+    "knb-lter-sev.324"
+   ],
+   "source": "ai different words",
+   "edi_hits": 43798,
+   "ranks": {
+    "edi_portal": 19,
+    "lexical": 85,
+    "bm25": 33,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": 95
+   }
+  },
+  {
+   "query": "CCASE soil water isotopic composition Hubbard Brook",
+   "targets": [
+    "knb-lter-hbr.272"
+   ],
+   "source": "ai own words",
+   "edi_hits": 24139,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 2,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "heavy-isotope tracers in ground moisture under artificially heated northern hardwood plots",
+   "targets": [
+    "knb-lter-hbr.272"
+   ],
+   "source": "ai different words",
+   "edi_hits": 29017,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 14,
+    "hybrid": 14,
+    "hybrid-bm25": 18
+   }
+  },
+  {
+   "query": "soil microbial composition across an old-field chronosequence Cedar Creek",
+   "targets": [
+    "knb-lter-cdr.631"
+   ],
+   "source": "ai own words",
+   "edi_hits": 44746,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 2,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "how bacteria and fungi underground change as abandoned farmland turns back into woods",
+   "targets": [
+    "knb-lter-cdr.631"
+   ],
+   "source": "ai different words",
+   "edi_hits": 9105,
+   "ranks": {
+    "edi_portal": 93,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "bacterioplankton community composition alpine and subalpine lakes Rocky Mountains",
+   "targets": [
+    "edi.900"
+   ],
+   "source": "ai own words",
+   "edi_hits": 7899,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "microbes in mountain lakes above versus below the tree line in Colorado and Wyoming",
+   "targets": [
+    "edi.900"
+   ],
+   "source": "ai different words",
+   "edi_hits": 9342,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 2,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "Konza prairie grass reference evapotranspiration",
+   "targets": [
+    "knb-lter-knz.94"
+   ],
+   "source": "ai own words",
+   "edi_hits": 25407,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "daily water loss estimate for a short lawn under Kansas weather",
+   "targets": [
+    "knb-lter-knz.94"
+   ],
+   "source": "ai different words",
+   "edi_hits": 8967,
+   "ranks": {
+    "edi_portal": 4,
+    "lexical": 70,
+    "bm25": 74,
+    "semantic": 82,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "Toolik Lake soil temperature lake temperature evaporation pan 1994",
+   "targets": [
+    "knb-lter-arc.1525"
+   ],
+   "source": "ai own words",
+   "edi_hits": 34414,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 11,
+    "bm25": 12,
+    "semantic": 1,
+    "hybrid": 2,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "Alaskan tundra field station sensors: ground warmth and pond level in 1994",
+   "targets": [
+    "knb-lter-arc.1525"
+   ],
+   "source": "ai different words",
+   "edi_hits": 45316,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": 17,
+    "bm25": 25,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "Crystal Bog buoy high frequency meteorological and metabolism data",
+   "targets": [
+    "knb-lter-ntl.118"
+   ],
+   "source": "ai own words",
+   "edi_hits": 46239,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "floating instruments tracking oxygen and sunlight in a small Wisconsin peatland pond",
+   "targets": [
+    "knb-lter-ntl.118"
+   ],
+   "source": "ai different words",
+   "edi_hits": 30937,
+   "ranks": {
+    "edi_portal": 80,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "Hubbard Brook Experimental Forest roads GIS shapefile",
+   "targets": [
+    "knb-lter-hbr.108"
+   ],
+   "source": "ai own words",
+   "edi_hits": 23405,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "digitized paths and access routes for a northeastern US research woodland",
+   "targets": [
+    "knb-lter-hbr.108"
+   ],
+   "source": "ai different words",
+   "edi_hits": 44430,
+   "ranks": {
+    "edi_portal": 53,
+    "lexical": 37,
+    "bm25": 44,
+    "semantic": 5,
+    "hybrid": 2,
+    "hybrid-bm25": 4
+   }
+  },
+  {
+   "query": "Eriophorum vaginatum tiller size reciprocal transplant experiment 1993",
+   "targets": [
+    "knb-lter-arc.10523"
+   ],
+   "source": "ai own words",
+   "edi_hits": 25718,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "cottongrass tussocks moved among Alaskan gardens: leaf counts and lengths",
+   "targets": [
+    "knb-lter-arc.10523"
+   ],
+   "source": "ai different words",
+   "edi_hits": 4942,
+   "ranks": {
+    "edi_portal": 5,
+    "lexical": 18,
+    "bm25": 12,
+    "semantic": 48,
+    "hybrid": 23,
+    "hybrid-bm25": 18
+   }
+  },
+  {
+   "query": "MELNHE nitrogen and phosphorus additions ectomycorrhizal fungi fruiting",
+   "targets": [
+    "knb-lter-hbr.407"
+   ],
+   "source": "ai own words",
+   "edi_hits": 19207,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "does fertilizing northern broadleaf woods change mushroom production",
+   "targets": [
+    "knb-lter-hbr.407"
+   ],
+   "source": "ai different words",
+   "edi_hits": 19855,
+   "ranks": {
+    "edi_portal": 27,
+    "lexical": 42,
+    "bm25": 10,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "sawgrass above and below ground total nitrogen and carbon Taylor Slough",
+   "targets": [
+    "knb-lter-fce.1083"
+   ],
+   "source": "ai own words",
+   "edi_hits": 44269,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "nutrient content of sedge leaves and roots in a subtropical wetland, sampled yearly",
+   "targets": [
+    "knb-lter-fce.1083"
+   ],
+   "source": "ai different words",
+   "edi_hits": 21778,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 33,
+    "hybrid": 40,
+    "hybrid-bm25": 43
+   }
+  },
+  {
+   "query": "Hubbard Brook chemistry of precipitation water year fluxes",
+   "targets": [
+    "knb-lter-hbr.450"
+   ],
+   "source": "ai own words",
+   "edi_hits": 24405,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "yearly amounts of acid rain solutes falling on a New England forest since the 1960s",
+   "targets": [
+    "knb-lter-hbr.450"
+   ],
+   "source": "ai different words",
+   "edi_hits": 34005,
+   "ranks": {
+    "edi_portal": 24,
+    "lexical": null,
+    "bm25": 5,
+    "semantic": 19,
+    "hybrid": 21,
+    "hybrid-bm25": 6
+   }
+  },
+  {
+   "query": "riparian bryophyte list of the Andrews Experimental Forest",
+   "targets": [
+    "knb-lter-and.2727"
+   ],
+   "source": "ai own words",
+   "edi_hits": 22521,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "mosses and liverworts growing along Oregon Cascade streams",
+   "targets": [
+    "knb-lter-and.2727"
+   ],
+   "source": "ai different words",
+   "edi_hits": 5894,
+   "ranks": {
+    "edi_portal": 4,
+    "lexical": 4,
+    "bm25": 10,
+    "semantic": 5,
+    "hybrid": 2,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "Eight Mile Lake watershed vegetation land cover classes permafrost thaw",
+   "targets": [
+    "knb-lter-bnz.538"
+   ],
+   "source": "ai own words",
+   "edi_hits": 36549,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 2,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "ground cover types in an Alaskan catchment where frozen ground is collapsing",
+   "targets": [
+    "knb-lter-bnz.538"
+   ],
+   "source": "ai different words",
+   "edi_hits": 43346,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": 8,
+    "bm25": 16,
+    "semantic": 38,
+    "hybrid": 11,
+    "hybrid-bm25": 15
+   }
+  },
+  {
+   "query": "Baltimore Ecosystem Study pharmaceutical concentrations Gwynns Falls Baisman Run",
+   "targets": [
+    "knb-lter-bes.5010"
+   ],
+   "source": "ai own words",
+   "edi_hits": 45140,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "drug residues in city and suburban creeks of Maryland",
+   "targets": [
+    "knb-lter-bes.5010"
+   ],
+   "source": "ai different words",
+   "edi_hits": 17385,
+   "ranks": {
+    "edi_portal": 20,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 1,
+    "hybrid": 3,
+    "hybrid-bm25": 11
+   }
+  },
+  {
+   "query": "Cart Creek stage water temperature conductivity 2006",
+   "targets": [
+    "knb-lter-pie.150"
+   ],
+   "source": "ai own words",
+   "edi_hits": 35210,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 2,
+    "bm25": 4,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "2006 water level and warmth logger in a small wooded Massachusetts brook",
+   "targets": [
+    "knb-lter-pie.150"
+   ],
+   "source": "ai different words",
+   "edi_hits": 44881,
+   "ranks": {
+    "edi_portal": 25,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "plant species along vegetation transects marsh Middle Rd Newbury 2002",
+   "targets": [
+    "knb-lter-pie.241"
+   ],
+   "source": "ai own words",
+   "edi_hits": 13622,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 5,
+    "bm25": 5,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "teenagers' records of which plants grow in a coastal meadow, 2002",
+   "targets": [
+    "knb-lter-pie.241"
+   ],
+   "source": "ai different words",
+   "edi_hits": 44655,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 10,
+    "hybrid": 11,
+    "hybrid-bm25": 11
+   }
+  },
+  {
+   "query": "precipitation data for C1 chart recorder Niwot Ridge",
+   "targets": [
+    "knb-lter-nwt.414"
+   ],
+   "source": "ai own words",
+   "edi_hits": 45630,
+   "ranks": {
+    "edi_portal": 8,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "daily rain and snow totals at a Colorado subalpine weather station since the 1950s",
+   "targets": [
+    "knb-lter-nwt.414"
+   ],
+   "source": "ai different words",
+   "edi_hits": 24480,
+   "ranks": {
+    "edi_portal": 14,
+    "lexical": 32,
+    "bm25": null,
+    "semantic": 22,
+    "hybrid": 12,
+    "hybrid-bm25": 29
+   }
+  },
+  {
+   "query": "porewater nutrient concentrations Spartina patens salt marsh Law's Point",
+   "targets": [
+    "knb-lter-pie.130"
+   ],
+   "source": "ai own words",
+   "edi_hits": 7079,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "nitrogen and sulfur chemistry in the soil water of a New England high marsh",
+   "targets": [
+    "knb-lter-pie.130"
+   ],
+   "source": "ai different words",
+   "edi_hits": 35046,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "estuarine fish sampling Espiritu Santo 2004",
+   "targets": [
+    "knb-lter-luq.168"
+   ],
+   "source": "ai own words",
+   "edi_hits": 22326,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "comparing fish catches in a Puerto Rico river mouth between 1977 and 2004",
+   "targets": [
+    "knb-lter-luq.168"
+   ],
+   "source": "ai different words",
+   "edi_hits": 23325,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": null,
+    "bm25": 10,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "small mammal demographic data mark recapture Sevilleta",
+   "targets": [
+    "knb-lter-sev.355"
+   ],
+   "source": "ai own words",
+   "edi_hits": 45884,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "monthly live-trapping and tagging of desert mice and rats in the US Southwest",
+   "targets": [
+    "knb-lter-sev.355"
+   ],
+   "source": "ai different words",
+   "edi_hits": 29945,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": 62,
+    "semantic": 9,
+    "hybrid": 13,
+    "hybrid-bm25": 18
+   }
+  },
+  {
+   "query": "Bohner Stream B5 discharge water temperature specific conductance",
+   "targets": [
+    "knb-lter-mcm.9030"
+   ],
+   "source": "ai own words",
+   "edi_hits": 33580,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "flow and warmth of a glacier-fed channel in a polar desert",
+   "targets": [
+    "knb-lter-mcm.9030"
+   ],
+   "source": "ai different words",
+   "edi_hits": 25271,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 25,
+    "hybrid": 35,
+    "hybrid-bm25": 36
+   }
+  },
+  {
+   "query": "CTD cross-sections UNOLS cruise LTER04 Santa Barbara Channel 2002",
+   "targets": [
+    "knb-lter-sbc.1204"
+   ],
+   "source": "ai own words",
+   "edi_hits": 7844,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "sensor sled tows through the upper sea off a Pacific coastal city, spring 2002",
+   "targets": [
+    "knb-lter-sbc.1204"
+   ],
+   "source": "ai different words",
+   "edi_hits": 44827,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 20,
+    "hybrid": 22,
+    "hybrid-bm25": 30
+   }
+  },
+  {
+   "query": "effects of mammalian browsing on fine root production floodplains",
+   "targets": [
+    "knb-lter-bnz.144"
+   ],
+   "source": "ai own words",
+   "edi_hits": 4950,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "does twig-eating by deer-family animals change below-ground plant growth in subarctic river bottoms",
+   "targets": [
+    "knb-lter-bnz.144"
+   ],
+   "source": "ai different words",
+   "edi_hits": 41359,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "SGS-LTER Level 2 soil survey GIS layer Central Plains Experimental Range 2012",
+   "targets": [
+    "knb-lter-sgs.806"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 46753,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "map of soil units for a semi-arid grassland research station in northern Colorado",
+   "targets": [
+    "knb-lter-sgs.806"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 46286,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "Duplin River transect bin-averaged CTD profiles May 2004 GCE",
+   "targets": [
+    "knb-lter-gce.218"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 24279,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "vertical saltiness and warmth readings up a southeastern US tidal channel, spring 2004",
+   "targets": [
+    "knb-lter-gce.218"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 42973,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 44,
+    "hybrid": 79,
+    "hybrid-bm25": 83
+   }
+  },
+  {
+   "query": "thermokarst impacted soils lakes streams chemistry Toolik Lake 2008-2011",
+   "targets": [
+    "knb-lter-arc.10134"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 25387,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "how thawing ground slumps change dissolved chemicals in far-north ponds and creeks, 2008-2011",
+   "targets": [
+    "knb-lter-arc.10134"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 36501,
+   "ranks": {
+    "edi_portal": 64,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 65,
+    "hybrid": 90,
+    "hybrid-bm25": 83
+   }
+  },
+  {
+   "query": "white spruce seedling browsing snowshoe hares exclosures Tanana River 2014",
+   "targets": [
+    "knb-lter-bnz.689"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 5504,
+   "ranks": {
+    "edi_portal": 2,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "conifer seedling survival and rabbit feeding damage in fenced versus open plots, interior Alaska floodplain 2014",
+   "targets": [
+    "knb-lter-bnz.689"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 17253,
+   "ranks": {
+    "edi_portal": 49,
+    "lexical": null,
+    "bm25": 53,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": 92
+   }
+  },
+  {
+   "query": "Coweeta terrestrial gradient soil nitrogen mineralization nitrification",
+   "targets": [
+    "knb-lter-cwt.1125"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 21827,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "how fast soil releases plant-available nitrogen along an elevation transect in southern Appalachian forests",
+   "targets": [
+    "knb-lter-cwt.1125"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 26137,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": 57,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "Barrow IBP tundra ponds zooplankton 1970s 2010s",
+   "targets": [
+    "edi.2243"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 3867,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "historic versus recent small aquatic animal communities in shallow far-north Alaskan pools",
+   "targets": [
+    "edi.2243"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 32783,
+   "ranks": {
+    "edi_portal": 9,
+    "lexical": 5,
+    "bm25": 9,
+    "semantic": 4,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "Anderson Level I land use Ipswich Parker River watersheds 1991 Idrisi raster",
+   "targets": [
+    "knb-lter-pie.272"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 44711,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 2,
+    "bm25": 2,
+    "semantic": 5,
+    "hybrid": 2,
+    "hybrid-bm25": 3
+   }
+  },
+  {
+   "query": "1991 map of land cover classes for coastal river basins in the northeastern US",
+   "targets": [
+    "knb-lter-pie.272"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 44123,
+   "ranks": {
+    "edi_portal": 30,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 27,
+    "hybrid": 47,
+    "hybrid-bm25": 45
+   }
+  },
+  {
+   "query": "eddy flux Tussock Station Imnavait Creek Alaska 2006",
+   "targets": [
+    "knb-lter-arc.20001"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 24617,
+   "ranks": {
+    "edi_portal": 4,
+    "lexical": 10,
+    "bm25": 14,
+    "semantic": 6,
+    "hybrid": 6,
+    "hybrid-bm25": 7
+   }
+  },
+  {
+   "query": "2006 greenhouse gas and heat swaps measured above far-north sedge meadows",
+   "targets": [
+    "knb-lter-arc.20001"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 30448,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "GCE2_Hydro Four Mile Island moored salinity temperature depth 2003",
+   "targets": [
+    "knb-lter-gce.183"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 34879,
+   "ranks": {
+    "edi_portal": 2,
+    "lexical": 16,
+    "bm25": 15,
+    "semantic": 8,
+    "hybrid": 8,
+    "hybrid-bm25": 8
+   }
+  },
+  {
+   "query": "half-hourly water saltiness and level logger records from a southeastern US salt marsh during 2003",
+   "targets": [
+    "knb-lter-gce.183"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 46882,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "northern Alaska vegetation climate change scenarios 2003-2100 air temperature precipitation cloudiness",
+   "targets": [
+    "knb-lter-bnz.393"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 35038,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "projected future warming, rainfall and cloud cover for the far north of Alaska through 2100",
+   "targets": [
+    "knb-lter-bnz.393"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 44586,
+   "ranks": {
+    "edi_portal": 40,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "Marcell Experimental Forest S3 fen porewater chemistry monthly",
+   "targets": [
+    "edi.709"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 23120,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "monthly dissolved salts and nutrient levels in waterlogged soil of a Great Lakes region mire since 2013",
+   "targets": [
+    "edi.709"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 45755,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "Lake E5 5 minute water temperature Toolik 2009",
+   "targets": [
+    "knb-lter-arc.10291"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 45456,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 6,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 2,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "summer 2009 thermistor chain readings every few minutes in a small far-north pond",
+   "targets": [
+    "knb-lter-arc.10291"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 30092,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "submersed aquatic vegetation Sacramento San Joaquin Delta SAV field data",
+   "targets": [
+    "edi.1143"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 46437,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 2,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "mapped locations and abundance of underwater weeds in a West Coast inland tidal delta",
+   "targets": [
+    "edi.1143"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 14405,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 2,
+    "hybrid": 3,
+    "hybrid-bm25": 3
+   }
+  },
+  {
+   "query": "Acadia National Park lakes and stream monitoring protocol Northeast Temperate Network 2006-2011",
+   "targets": [
+    "edi.20"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 45304,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "pond clearness and algae levels in a New England coastal park, 2006-2011",
+   "targets": [
+    "edi.20"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 43962,
+   "ranks": {
+    "edi_portal": 2,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 52,
+    "hybrid": 68,
+    "hybrid-bm25": 62
+   }
+  },
+  {
+   "query": "periwinkle snail Littoraria irrorata density mid-marsh creekbank GCE October 2015",
+   "targets": [
+    "knb-lter-gce.679"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 13515,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 6,
+    "bm25": 11,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "counts of grazing marsh snails near creeks and inland across southeastern US coastal marshes, fall 2015",
+   "targets": [
+    "knb-lter-gce.679"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 44955,
+   "ranks": {
+    "edi_portal": 4,
+    "lexical": 21,
+    "bm25": 58,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "Bisley daily streamflow Q1 Q2 Q3 Sabana Puente Roto",
+   "targets": [
+    "knb-lter-luq.156"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 1736,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "daily river flow from several small rainforest catchments in Puerto Rico",
+   "targets": [
+    "knb-lter-luq.156"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 46620,
+   "ranks": {
+    "edi_portal": 23,
+    "lexical": null,
+    "bm25": 11,
+    "semantic": 7,
+    "hybrid": 8,
+    "hybrid-bm25": 5
+   }
+  },
+  {
+   "query": "urban horticulture insect pollinator community central Arizona Phoenix site locations",
+   "targets": [
+    "knb-lter-cap.120"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 45338,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "where were bee sampling sites in yards and parks of a southwestern US desert city",
+   "targets": [
+    "knb-lter-cap.120"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 46644,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 21,
+    "hybrid": 30,
+    "hybrid-bm25": 29
+   }
+  },
+  {
+   "query": "Shark River Slough temperature salinity dissolved oxygen 2005-2014 FCE",
+   "targets": [
+    "knb-lter-fce.1058"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 34667,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "oxygen content, warmth and brackishness of a slow marsh river on the Florida peninsula, 2005-2014",
+   "targets": [
+    "knb-lter-fce.1058"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 25017,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 22,
+    "bm25": 6,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "2002 mussel and snail surveys tidal creeks Rowley River",
+   "targets": [
+    "knb-lter-pie.248"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 42822,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 2,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "teenage students' 2002 shellfish counts in New England tidal channels",
+   "targets": [
+    "knb-lter-pie.248"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 17485,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": 56,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "Parker River railroad bridge 2018 water quality salinity oxygen 15 minute",
+   "targets": [
+    "knb-lter-pie.600"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 16922,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 5,
+    "bm25": 5,
+    "semantic": 1,
+    "hybrid": 2,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "2018 logger readings of brackishness and oxygen every quarter hour midway up a New England estuary",
+   "targets": [
+    "knb-lter-pie.600"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 28951,
+   "ranks": {
+    "edi_portal": 37,
+    "lexical": 11,
+    "bm25": 13,
+    "semantic": 11,
+    "hybrid": 7,
+    "hybrid-bm25": 7
+   }
+  },
+  {
+   "query": "primary production species richness lake communities 1997-2000",
+   "targets": [
+    "knb-lter-ntl.222"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 12525,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "does algal growth rate predict how many kinds of organisms live in a lake",
+   "targets": [
+    "knb-lter-ntl.222"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 18699,
+   "ranks": {
+    "edi_portal": 3,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 9,
+    "hybrid": 10,
+    "hybrid-bm25": 10
+   }
+  },
+  {
+   "query": "coyote scat surveys Sevilleta grassland shrubland 2008-2009",
+   "targets": [
+    "knb-lter-sev.220"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 41262,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 2,
+    "bm25": 1,
+    "semantic": 2,
+    "hybrid": 2,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "wild dog droppings counted along dirt roads in New Mexico desert, 2008-2009",
+   "targets": [
+    "knb-lter-sev.220"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 28416,
+   "ranks": {
+    "edi_portal": 7,
+    "lexical": 70,
+    "bm25": 6,
+    "semantic": 6,
+    "hybrid": 10,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "CGR01 grasshopper sweep sampling Konza Prairie 1981",
+   "targets": [
+    "knb-lter-knz.28"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 6798,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "1981 hopping insect netting in burned and grazed Great Plains tallgrass",
+   "targets": [
+    "knb-lter-knz.28"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 2868,
+   "ranks": {
+    "edi_portal": 22,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 58,
+    "hybrid": 79,
+    "hybrid-bm25": 89
+   }
+  },
+  {
+   "query": "Drew Point dissolved organic matter leaching permafrost seawater FT-ICR MS",
+   "targets": [
+    "knb-lter-ble.32"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 6265,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "lab soaking of thawed far-north coastline soil in salt water to track breakdown of released carbon",
+   "targets": [
+    "knb-lter-ble.32"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 45652,
+   "ranks": {
+    "edi_portal": 46,
+    "lexical": null,
+    "bm25": 91,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "SBC LTER Mission Creek Montecito St MC00 stream discharge",
+   "targets": [
+    "knb-lter-sbc.3009"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 45044,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "hourly flow rate of an urban creek in a southern California seaside town",
+   "targets": [
+    "knb-lter-sbc.3009"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 12698,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": 51,
+    "semantic": 15,
+    "hybrid": 16,
+    "hybrid-bm25": 10
+   }
+  },
+  {
+   "query": "Seagrass Recovery Experiment shoot density benthic chlorophyll South Bay 2020-2022",
+   "targets": [
+    "knb-lter-vcr.389"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 25161,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "eelgrass regrowth after plant clearing in a Virginia coastal lagoon, shoot counts 2020-2022",
+   "targets": [
+    "knb-lter-vcr.389"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 28440,
+   "ranks": {
+    "edi_portal": 3,
+    "lexical": 14,
+    "bm25": 7,
+    "semantic": 4,
+    "hybrid": 4,
+    "hybrid-bm25": 3
+   }
+  },
+  {
+   "query": "Niwot Ridge alpine snow depth sensor 2010-2015",
+   "targets": [
+    "knb-lter-nwt.154"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 43133,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 2,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "hourly snowpack height above treeline in the Colorado Rockies with warming heaters, 2010-2015",
+   "targets": [
+    "knb-lter-nwt.154"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 7483,
+   "ranks": {
+    "edi_portal": 3,
+    "lexical": 16,
+    "bm25": 3,
+    "semantic": 1,
+    "hybrid": 3,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "aerial photographs Kellogg Biological Station Hickory Corners 1938-2020",
+   "targets": [
+    "knb-lter-kbs.41"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 32863,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 35,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 3,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "decades of overhead imagery of farm fields in southwest lower Michigan since the 1930s",
+   "targets": [
+    "knb-lter-kbs.41"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 43469,
+   "ranks": {
+    "edi_portal": 24,
+    "lexical": 96,
+    "bm25": 40,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "Fort Pulaski monthly sea level NOAA 8670870 1935-2006",
+   "targets": [
+    "knb-lter-gce.249"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 41753,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "long-term monthly mean tide gauge record on the southeastern US coast from the 1930s to 2006",
+   "targets": [
+    "knb-lter-gce.249"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 46833,
+   "ranks": {
+    "edi_portal": 2,
+    "lexical": 31,
+    "bm25": 76,
+    "semantic": 14,
+    "hybrid": 8,
+    "hybrid-bm25": 17
+   }
+  },
+  {
+   "query": "institutional drivers urban growth central Arizona-Phoenix state trust land",
+   "targets": [
+    "knb-lter-cap.556"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 42681,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "how government rules and public land sales shape city sprawl in the American Southwest",
+   "targets": [
+    "knb-lter-cap.556"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 15619,
+   "ranks": {
+    "edi_portal": 36,
+    "lexical": 5,
+    "bm25": 14,
+    "semantic": 25,
+    "hybrid": 5,
+    "hybrid-bm25": 12
+   }
+  },
+  {
+   "query": "settlement-era temperature statistical model Upper Midwest level 2",
+   "targets": [
+    "msb-paleon.17"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 45372,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 2,
+    "semantic": 5,
+    "hybrid": 3,
+    "hybrid-bm25": 4
+   }
+  },
+  {
+   "query": "reconstructed 1800s temperature maps from army post weather records in the northern Midwest",
+   "targets": [
+    "msb-paleon.17"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 46666,
+   "ranks": {
+    "edi_portal": 86,
+    "lexical": null,
+    "bm25": 16,
+    "semantic": 2,
+    "hybrid": 3,
+    "hybrid-bm25": 3
+   }
+  },
+  {
+   "query": "legume competition garden reproductive biomass Cedar Creek",
+   "targets": [
+    "knb-lter-cdr.213"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 9391,
+   "ranks": {
+    "edi_portal": 5,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 2,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "seed and flower mass of prairie bean-family plants competing with little bluestem in Minnesota",
+   "targets": [
+    "knb-lter-cdr.213"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 11140,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 27,
+    "hybrid": 33,
+    "hybrid-bm25": 31
+   }
+  },
+  {
+   "query": "CDOM sunlight absorption permafrost soil leachates North Slope 2018 2022",
+   "targets": [
+    "knb-lter-arc.20152"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 43751,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "how much sunlight colored dissolved material from thawed frozen ground absorbs in arctic streams",
+   "targets": [
+    "knb-lter-arc.20152"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 46654,
+   "ranks": {
+    "edi_portal": 10,
+    "lexical": 8,
+    "bm25": 2,
+    "semantic": 2,
+    "hybrid": 2,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "root biomass fire x nitrogen prairie-like grassland Cedar Creek",
+   "targets": [
+    "knb-lter-cdr.453"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 43525,
+   "ranks": {
+    "edi_portal": 16,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 8,
+    "hybrid": 2,
+    "hybrid-bm25": 3
+   }
+  },
+  {
+   "query": "underground plant mass under burning and fertilizer treatments in a Minnesota old field",
+   "targets": [
+    "knb-lter-cdr.453"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 44638,
+   "ranks": {
+    "edi_portal": 11,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "PIE LTER Marshview Farm weather station 2020 meteorological 15 minute",
+   "targets": [
+    "knb-lter-pie.565"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 45935,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 3,
+    "bm25": 8,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "2020 quarter-hourly rain, wind and sunshine records from a seaside New England farm",
+   "targets": [
+    "knb-lter-pie.565"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 46575,
+   "ranks": {
+    "edi_portal": 2,
+    "lexical": 1,
+    "bm25": 2,
+    "semantic": 2,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "dissolved oxygen turbidity nutrients discharge streams recently burned watersheds interior Alaska",
+   "targets": [
+    "knb-lter-bnz.835"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 18659,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "how wildfire affects creek oxygen and murkiness in far-north boreal woodland basins",
+   "targets": [
+    "knb-lter-bnz.835"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 43699,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "Cooperative Alaska Forest Inventory CAFI tree inventory data",
+   "targets": [
+    "knb-lter-bnz.452"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 46345,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 3,
+    "bm25": 1,
+    "semantic": 2,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "repeated tree size and death records from fixed boreal woodland plots in Alaska since 1994",
+   "targets": [
+    "knb-lter-bnz.452"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 46670,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 31,
+    "bm25": 1,
+    "semantic": 9,
+    "hybrid": 4,
+    "hybrid-bm25": 2
+   }
+  },
+  {
+   "query": "bromeliad invertebrates elevations Dominica",
+   "targets": [
+    "knb-lter-luq.161"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 2471,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "insects living in water-filled tropical plants along a mountain slope on a Caribbean island",
+   "targets": [
+    "knb-lter-luq.161"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 15167,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 43,
+    "hybrid": 59,
+    "hybrid-bm25": 58
+   }
+  },
+  {
+   "query": "Coweeta terrestrial gradient soil moisture time domain reflectometry",
+   "targets": [
+    "knb-lter-cwt.1023"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 24171,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "monthly soil wetness readings along an elevation transect in southern Appalachian forest plots",
+   "targets": [
+    "knb-lter-cwt.1023"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 25519,
+   "ranks": {
+    "edi_portal": null,
+    "lexical": null,
+    "bm25": null,
+    "semantic": null,
+    "hybrid": null,
+    "hybrid-bm25": null
+   }
+  },
+  {
+   "query": "PAB05 fire reversal experiment aboveground net primary productivity Konza",
+   "targets": [
+    "knb-lter-knz.98"
+   ],
+   "source": "ai heldout own words",
+   "edi_hits": 7829,
+   "ranks": {
+    "edi_portal": 1,
+    "lexical": 1,
+    "bm25": 1,
+    "semantic": 1,
+    "hybrid": 1,
+    "hybrid-bm25": 1
+   }
+  },
+  {
+   "query": "yearly harvested plant weight after flipping burned and unburned catchments in Great Plains tallgrass",
+   "targets": [
+    "knb-lter-knz.98"
+   ],
+   "source": "ai heldout different words",
+   "edi_hits": 31587,
+   "ranks": {
+    "edi_portal": 5,
+    "lexical": null,
+    "bm25": null,
+    "semantic": 3,
+    "hybrid": 5,
+    "hybrid-bm25": 7
+   }
+  }
+ ]
+}

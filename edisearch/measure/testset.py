@@ -1,7 +1,18 @@
 """A larger EDI test set: each dataset asked for twice, in its own words and in different words.
 
-    python -m edisearch.measure.testset --show     the sampled datasets, to write questions for
+    python -m edisearch.measure.testset --show     the set's datasets, as the question writer saw them
     python -m edisearch.measure.testset --check    how many of each question's words its dataset uses
+    ... --set heldout                              the same for the held-out set
+
+Two sets, made the same way:
+- first: 40 datasets, seed 20261206, `data/testset_ai.jsonl`. The hybrid
+  searches' word weight (edisearch.index.store.LEX_WEIGHT) was tuned on it.
+- heldout: 40 other datasets, seed 20261209, none of the first set's series,
+  `data/testset_heldout.jsonl`. Written after the tuning, to check it.
+
+Both are fixed lists from then on (`datasets()`): drawing again from a newer corpus
+can pick other datasets, so `sample(corpus=drawn_corpus())` draws from the corpus of
+commit DRAWN_FROM, which gives the same lists.
 
 The 17 hand-written Harvard Forest queries have only 7 in different words, too
 few to tell searches apart. This set adds N datasets from the rest of EDI, chosen
@@ -32,13 +43,16 @@ year, another lake); a search that returns a twin first scores a miss here.
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import random
 import re
+import subprocess
 import sys
 
+from hf_search import eml
 from edisearch.index import store
-from edisearch.paths import DATA
+from edisearch.paths import DATA, ROOT
 
 N = 40
 SEED = 20261206
@@ -49,7 +63,13 @@ MIN_ABSTRACT = 200
 # be at least as different: none above 0.50.
 DIFFERENT_MAX = 0.50
 QUESTIONS = DATA / "testset_ai.jsonl"
+SETS = {"first": (SEED, QUESTIONS),
+        "heldout": (20261209, DATA / "testset_heldout.jsonl")}
 WRITTEN_BY = "Claude Opus 5.5 (AI)"
+# The sets are fixed lists: the datasets in the files above. Both were drawn from the
+# corpus committed in this git commit. The archive changes, so a draw from a newer
+# corpus can pick other datasets; drawn_corpus() reads the original one back from git.
+DRAWN_FROM = "efd304f"
 
 _STOP = set("""a an and are as at be by can data dataset datasets do does for from has have how
 in into is it its of on or over that the their there these this those to was were what when
@@ -63,15 +83,30 @@ def series(pid: str) -> str:
     return ".".join(parts[:-1]) if len(parts) >= 3 and parts[-1].isdigit() else pid
 
 
-def sample() -> list:
-    """The N datasets of the test set, the same every time."""
-    records = store.load_records()
-    scope_of = store._CACHE_SCOPES
+def datasets(which: str = "first") -> list[str]:
+    """The fixed list: the dataset series of a test set, in file order."""
+    return [q["dataset"] for q in load_questions(which)]
+
+
+def drawn_corpus() -> tuple[list, dict]:
+    """(records, scope of each package id) of the corpus the sets were drawn from, from git."""
+    blob = subprocess.run(["git", "show", f"{DRAWN_FROM}:data/records.jsonl.gz"],
+                          capture_output=True, cwd=ROOT, check=True).stdout
+    rows = [json.loads(l) for l in gzip.decompress(blob).decode("utf-8").splitlines() if l.strip()]
+    return [eml.Record.from_dict(r) for r in rows], {r["package_id"]: r["scope"] for r in rows}
+
+
+def sample(which: str = "first", corpus: tuple | None = None) -> list:
+    """Draw the N datasets of a test set. On the corpus they were drawn from
+    (corpus=drawn_corpus()) this gives the fixed list; the default is the current corpus."""
+    seed = SETS[which][0]
+    skip = {series(r.id) for r in sample("first", corpus)} if which != "first" else set()
+    records, scope_of = corpus or (store.load_records(), store._CACHE_SCOPES)
     pool = sorted((r for r in records
                    if scope_of.get(r.id) != "knb-lter-hfr" and len(r.abstract) >= MIN_ABSTRACT),
                   key=lambda r: r.id)
-    random.Random(SEED).shuffle(pool)
-    chosen, per_scope, seen = [], {}, set()
+    random.Random(seed).shuffle(pool)
+    chosen, per_scope, seen = [], {}, set(skip)
     for r in pool:
         s = scope_of.get(r.id)
         if per_scope.get(s, 0) >= PER_SCOPE or series(r.id) in seen:
@@ -104,32 +139,39 @@ def overlap(question: str, record) -> float:
     return len(q & doc) / len(q)
 
 
-def load_questions() -> list[dict]:
-    if not QUESTIONS.exists():
+def load_questions(which: str = "first") -> list[dict]:
+    path = SETS[which][1]
+    if not path.exists():
         return []
-    return [json.loads(l) for l in QUESTIONS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def show() -> None:
-    for i, r in enumerate(sample(), 1):
-        print(f"### {i}. {series(r.id)}  [{store._CACHE_SCOPES.get(r.id)}]")
+def show(which: str = "first") -> None:
+    by_series = {series(r.id): r for r in store.load_records()}
+    for i, s in enumerate(datasets(which), 1):
+        if s not in by_series:
+            print(f"### {i}. {s}  NOT IN THE CURRENT CORPUS")
+            print()
+            continue
+        r = by_series[s]
+        print(f"### {i}. {s}  [{store._CACHE_SCOPES.get(r.id)}]")
         print(f"TITLE: {r.title}")
         print(f"KEYWORDS: {', '.join(r.keywords[:15])}")
         print(f"ABSTRACT: {' '.join(r.abstract.split())[:900]}")
         print()
 
 
-def check() -> int:
+def check(which: str = "first") -> int:
     by_series = {series(r.id): r for r in store.load_records()}
-    wanted = [series(r.id) for r in sample()]
-    qs = {q["dataset"]: q for q in load_questions()}
-    missing = [s for s in wanted if s not in qs]
+    wanted = datasets(which)
+    qs = {q["dataset"]: q for q in load_questions(which)}
+    missing = [s for s in wanted if s not in by_series]     # gone from the archive since
     flagged = 0
     totals = {"own_words": [], "different_words": []}
     print("| Dataset | Own words | Different words | Different-words question |")
     print("|---|---:|---:|---|")
     for s in wanted:
-        if s not in qs:
+        if s not in by_series:
             continue
         rec = by_series[s]
         o, d = overlap(qs[s]["own_words"], rec), overlap(qs[s]["different_words"], rec)
@@ -143,23 +185,21 @@ def check() -> int:
         if xs:
             print(f"\nMean overlap, {kind.replace('_', ' ')}: {sum(xs) / len(xs):.2f} (n={len(xs)})")
     if missing:
-        print(f"\nNo questions yet for {len(missing)} sampled datasets: {', '.join(missing)}")
-    extra = set(qs) - set(wanted)
-    if extra:
-        print(f"\nQuestions for datasets not in the sample: {', '.join(sorted(extra))}")
+        print(f"\n{len(missing)} datasets of the set are no longer in the corpus: {', '.join(missing)}")
     print(f"\n{flagged} different-words questions above {DIFFERENT_MAX} overlap")
-    return 1 if (missing or extra or flagged) else 0
+    return 1 if (missing or flagged) else 0
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--set", default="first", choices=list(SETS))
     a = ap.parse_args(argv)
     if a.show:
-        show()
+        show(a.set)
         return 0
-    return check()
+    return check(a.set)
 
 
 if __name__ == "__main__":

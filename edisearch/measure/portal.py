@@ -13,6 +13,8 @@ The set grows by itself as more citation sentences are judged.
 Queries written by an AI, reported as their own kinds, never mixed with the above:
 - 40 random EDI datasets, each asked for in its own words and in different words
   (data/testset_ai.jsonl; see edisearch.measure.testset)
+- 40 other random EDI datasets, the same way, written after the hybrid weight was
+  tuned on the first 40 (data/testset_heldout.jsonl): the held-out check
 
 For each query the rank of the target dataset (any revision; first match of
 several targets) is recorded for EDI's search and for each engine here, down
@@ -43,6 +45,7 @@ from edisearch.paths import REPORTS, ROOT
 
 DATA = ROOT / "data"
 OUT_JSON = DATA / "portal_compare.json"
+RESULTS = DATA / "results"               # committed: data/results/<baseline>/portal_compare.json
 OUT_MD = REPORTS / "portal-comparison.md"
 PORTAL_PARAMS = {"defType": "edismax", "fl": "packageid", "sort": "score,desc", "rows": 100}
 DEPTH = 100
@@ -88,6 +91,9 @@ def queries() -> list[dict]:
     for q in testset.load_questions():
         add(q["own_words"], {q["dataset"]}, "ai own words")
         add(q["different_words"], {q["dataset"]}, "ai different words")
+    for q in testset.load_questions("heldout"):
+        add(q["own_words"], {q["dataset"]}, "ai heldout own words")
+        add(q["different_words"], {q["dataset"]}, "ai heldout different words")
     return list(out.values())
 
 
@@ -156,20 +162,22 @@ def check() -> int:
 
 def run(methods: list[str]) -> dict:
     records = store.load_records()
-    usable = []
+    engines = {}
     for m in methods:                       # meaning search needs Ollama with bge-m3
         try:
-            engine_ranked(m, "forest soil temperature", records)
-            usable.append(m)
+            engines[m] = store.get_engine(m, records)
+            engines[m].search("forest soil temperature", k=5)
         except Exception as e:              # noqa: BLE001
             print(f"skipping {m}: {e}", flush=True)
-    methods[:] = usable
+            engines.pop(m, None)
+    methods[:] = list(engines)
     rows = []
     for q in queries():
         ranked, hits = portal_ranked(q["query"])
         ranks = {"edi_portal": rank_in(ranked, q["targets"])}
-        for m in methods:
-            ranks[m] = rank_in(engine_ranked(m, q["query"], records), q["targets"])
+        for m, eng in engines.items():
+            ranks[m] = rank_in([series(h.dataset) for h in eng.search(q["query"], k=DEPTH)],
+                               q["targets"])
         rows.append({**q, "edi_hits": hits, "ranks": ranks})
         print(f"{ranks}  {q['query'][:60]}", flush=True)
     result = {"date": date.today().isoformat(), "packages": len(records),
@@ -182,6 +190,56 @@ def run(methods: list[str]) -> dict:
     return result
 
 
+def recorded_path() -> Path:
+    """The committed comparison for the current baseline: EDI's portal changes, so
+    its answers are kept with the baseline they were measured on."""
+    from edisearch import baseline
+    return RESULTS / baseline.load()["baseline"] / "portal_compare.json"
+
+
+def load(refresh: bool = False) -> dict:
+    """Your own saved run (data/portal_compare.json), else the committed record of the
+    current baseline, if it covers every current question and the current corpus;
+    otherwise a new run (needs the EDI key and Ollama; about 10 minutes)."""
+    if not refresh:
+        want, n = {q["query"] for q in queries()}, len(store.load_records())
+        for p in (OUT_JSON, recorded_path()):
+            if p.exists():
+                res = json.loads(p.read_text(encoding="utf-8"))
+                if {r["query"] for r in res["rows"]} == want and res.get("packages") == n:
+                    return res
+    return run(list(store.MODES))
+
+
+def verdict(higher: int, lower: int) -> str:
+    """The words used in the paper for a paired comparison with EDI."""
+    p = sign_test(higher, lower)
+    if p > 0.10:
+        return "no clear difference"
+    side = "better" if higher > lower else "worse"
+    return f"{side} than EDI" if p <= 0.05 else f"probably {side}"
+
+
+def table(res: dict) -> list[dict]:
+    """One row per group of questions and search: found in the top 5, and
+    questions ranked higher / lower / the same as EDI ranked them."""
+    methods = [m for m in res["rows"][0]["ranks"] if m != "edi_portal"]
+    out = []
+    for name, group in author_groups(res["rows"]):
+        edi = [r["ranks"]["edi_portal"] or DEPTH + 1 for r in group]
+        out.append({"group": name, "n": len(group), "search": "EDI portal",
+                    "found": sum(x <= 5 for x in edi)})
+        for m in methods:
+            ours = [r["ranks"][m] or DEPTH + 1 for r in group]
+            up = sum(a < b for a, b in zip(ours, edi))
+            dn = sum(a > b for a, b in zip(ours, edi))
+            out.append({"group": name, "n": len(group), "search": m,
+                        "found": sum(x <= 5 for x in ours), "higher": up, "lower": dn,
+                        "same": len(group) - up - dn, "p": round(sign_test(up, dn), 4),
+                        "verdict": verdict(up, dn)})
+    return out
+
+
 SOURCE_LABELS = {
     "hand-written natural": "Harvard Forest, in the datasets' own words",
     "hand-written paraphrase": "Harvard Forest, in different words",
@@ -189,6 +247,8 @@ SOURCE_LABELS = {
     "citation sentence": "Sentences from papers citing a dataset",
     "ai own words": "40 random EDI datasets, in their own words (AI-written)",
     "ai different words": "40 random EDI datasets, in different words (AI-written)",
+    "ai heldout own words": "40 held-out EDI datasets, in their own words (AI-written)",
+    "ai heldout different words": "40 held-out EDI datasets, in different words (AI-written)",
 }
 
 
@@ -216,7 +276,8 @@ def author_groups(rows: list[dict]) -> list[tuple[str, list[dict]]]:
     AI-written questions are never mixed with the others."""
     people = [r for r in rows if not r["source"].startswith("ai ")]
     out = [("Questions written by people", people)]
-    for source in ("ai different words", "ai own words"):
+    for source in ("ai different words", "ai own words",
+                   "ai heldout different words", "ai heldout own words"):
         group = [r for r in rows if r["source"] == source]
         if group:
             out.append((SOURCE_LABELS[source], group))

@@ -12,3 +12,6 @@ anthropic>=2.16
 pandas>=2.0
 matplotlib>=3.7
 statsmodels>=0.14
+
+# The paper's PDF (edisearch.measure.paper): Markdown to HTML, printed by Microsoft Edge
+markdown>=3.5

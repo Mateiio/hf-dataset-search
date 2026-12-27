@@ -1,13 +1,16 @@
 """Fetch the Harvard Forest EML corpus.
 
-`data/records.json` ships with the repo already parsed, so you only need this to
-verify the corpus independently or to pick up datasets added since.
+The baseline's parsed copy, `data/records.json`, comes with
+`python -m edisearch.baseline fetch`; you only need this to check the archive
+yourself or to pick up datasets added since.
 
 Polite by construction: cached, resumable, throttled to ~2 requests/second. This
 is a small research station's web server, not a CDN. All Harvard Forest data is
 CC0.
 
-    python -m hf_search.harvest              fetch missing, then reparse
+    python -m hf_search.harvest                     fetch what is missing, parse into
+                                                    data/records.working.json
+    python -m hf_search.harvest --replace-baseline  parse into data/records.json instead
     python -m hf_search.harvest --lo 1 --hi 500
 """
 
@@ -42,7 +45,10 @@ def _get(url: str, timeout: int = 60) -> tuple[int, bytes]:
 
 
 def harvest(lo: int = 1, hi: int = 500, force: bool = False,
-            verbose: bool = True) -> dict:
+            verbose: bool = True, recheck_missing: bool = False) -> dict:
+    """Download hf{lo:03d}..hf{hi:03d} into EML_CACHE. Files already there are kept unless
+    force. Ids that answered 404 before are skipped unless recheck_missing (new datasets
+    take free ids) or force."""
     EML_CACHE.mkdir(parents=True, exist_ok=True)
     status = {}
     if STATUS.exists() and not force:
@@ -55,7 +61,7 @@ def harvest(lo: int = 1, hi: int = 500, force: bool = False,
         if path.exists() and path.stat().st_size > 0 and not force:
             skipped += 1
             continue
-        if status.get(ds) == 404 and not force:
+        if status.get(ds) == 404 and not (force or recheck_missing):
             missing += 1
             continue
 
@@ -94,12 +100,16 @@ if __name__ == "__main__":
     ap.add_argument("--hi", type=int, default=500)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--no-parse", action="store_true")
+    ap.add_argument("--replace-baseline", action="store_true",
+                    help="write data/records.json (the baseline's copy) instead of the working file")
     a = ap.parse_args()
 
-    harvest(a.lo, a.hi, a.force)
+    # Ids not found before are asked again: new datasets take free ids.
+    harvest(a.lo, a.hi, a.force, recheck_missing=True)
     if not a.no_parse:
         recs = eml.parse_dir(EML_CACHE)
-        eml.write_json(recs, RECORDS)
-        print(f"wrote {RECORDS} ({RECORDS.stat().st_size / 1e6:.1f} MB, "
-              f"{len(recs)} datasets)")
-        print("\nNext: python -m hf_search.semantic --build")
+        out = RECORDS if a.replace_baseline else RECORDS.with_name("records.working.json")
+        eml.write_json(recs, out)
+        print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB, {len(recs)} datasets)")
+        print("\nNext: python -m hf_search.semantic --build" if a.replace_baseline else
+              "\nThe baseline (data/records.json) is unchanged. To replace it: --replace-baseline")

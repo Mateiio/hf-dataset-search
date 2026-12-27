@@ -8,8 +8,11 @@ Every result in this repository comes from a command below. They are ordered fro
 git clone https://github.com/Mateiio/hf-dataset-search
 cd hf-dataset-search
 pip install -r requirements-lock.txt      # the exact versions the results were checked with
+python -m edisearch.baseline fetch        # the data baseline (about 90 MB, with the agent's data tables), checked against data/baselines/
 python -m pytest -q                       # every test runs offline
 ```
+
+Baselines are published as GitHub releases at milestones. Until the newest one is, `fetch` prints the commands that rebuild its files from the archives as they are today (about 6 hours, most of it EDI's download and vectors; Ollama and the EDI access key needed), and `python -m edisearch.baseline check` then shows which files differ from the baseline.
 
 `requirements-lock.txt` lists exact versions. `requirements.txt` lists looser minimum versions for everyday use. Every new run also records its Python and package versions in its `run.json`, under `environment`.
 
@@ -45,7 +48,13 @@ If the archive changes a table, the published version of the same dataset in the
 python -m hf_search.benchmark                 # recall@5 on the 17 hand-written queries (needs Ollama for meaning search)
 python -m edisearch.measure.reproduce         # -> reports/reproduction.md
 python -m edisearch.measure.run && python -m edisearch.measure.report   # -> reports/evaluation.md
+python -m edisearch.measure.portal            # ours vs EDI's portal on 186 questions (needs the EDI key) -> data/portal_compare.json
+python -m edisearch.measure.weight            # the hybrids' word weight, 1.0 against 0.5
+python -m edisearch.measure.rewrite --set heldout   # question rewriting, from the saved rewrites in data/rewrites/
+python -m edisearch.measure.paper             # the paper's figures and reports/paper_hs_search.pdf
 ```
+
+All of these, and a check of every number the paper states, run in order in [notebooks/06-hf-search-e2e.ipynb](notebooks/06-hf-search-e2e.ipynb).
 
 Search by meaning needs [Ollama](https://ollama.com) running with `bge-m3`. The dataset vectors ship in `data/`, so only the query is embedded. Rebuilding the corpora themselves is under "Rebuilding the data" in the [README](README.md).
 

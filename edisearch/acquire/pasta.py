@@ -72,6 +72,11 @@ def _env_file_key() -> str:
     return ""
 
 
+def has_key() -> bool:
+    """Whether an EDI access key is available (.env, environment or key file); yes/no only."""
+    return bool(_env_file_key()) or KEY_FILE.exists()
+
+
 def _read_key() -> str:
     """The access key: EDI_ACCESS_KEY (environment or .env) first, else KEY_FILE."""
     key = _env_file_key()

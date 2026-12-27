@@ -76,6 +76,13 @@ class AuthorGroupTests(unittest.TestCase):
         self.assertEqual(len(groups["Questions written by people"]), 2)
         self.assertEqual([len(g) for g in groups.values()], [2, 1, 1])
 
+    def test_heldout_questions_are_their_own_groups(self):
+        rows = [{"source": "citation sentence"}, {"source": "ai different words"},
+                {"source": "ai heldout different words"}, {"source": "ai heldout own words"}]
+        groups = dict(portal.author_groups(rows))
+        self.assertEqual([len(g) for g in groups.values()], [1, 1, 1, 1])
+        self.assertIn(portal.SOURCE_LABELS["ai heldout different words"], groups)
+
 
 class TestsetTests(unittest.TestCase):
     def test_overlap_counts_content_words_found_in_the_dataset(self):
@@ -87,12 +94,27 @@ class TestsetTests(unittest.TestCase):
         self.assertEqual(testset.overlap("the stream and its fish", rec), 0.5)
         self.assertEqual(testset.overlap("the of and", rec), 0.0)
 
-    def test_every_sampled_dataset_has_both_questions(self):
+    def test_every_dataset_of_the_first_set_has_both_questions(self):
         from edisearch.measure import testset
-        wanted = {testset.series(r.id) for r in testset.sample()}
-        have = {q["dataset"]: q for q in testset.load_questions()}
-        self.assertEqual(len(wanted), testset.N)
-        self.assertEqual(set(have), wanted)
-        for q in have.values():
+        wanted = testset.datasets()
+        self.assertEqual(len(set(wanted)), testset.N)
+        for q in testset.load_questions():
             self.assertTrue(q["own_words"] and q["different_words"])
             self.assertIn("AI", q["written_by"])
+
+    def test_heldout_set_is_complete_and_shares_no_dataset_with_the_first(self):
+        from edisearch.measure import testset
+        held = testset.datasets("heldout")
+        self.assertEqual(len(set(held)), testset.N)
+        self.assertFalse(set(testset.datasets()) & set(held))
+        for q in testset.load_questions("heldout"):
+            self.assertTrue(q["own_words"] and q["different_words"])
+            self.assertIn("AI", q["written_by"])
+
+    def test_drawing_from_the_original_corpus_gives_the_fixed_lists(self):
+        # The sets are fixed; the seeds reproduce them on the corpus they were drawn from.
+        from edisearch.measure import testset
+        corpus = testset.drawn_corpus()
+        for which in testset.SETS:
+            drawn = [testset.series(r.id) for r in testset.sample(which, corpus)]
+            self.assertEqual(drawn, testset.datasets(which), which)

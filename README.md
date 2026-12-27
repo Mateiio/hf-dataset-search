@@ -1,9 +1,9 @@
 # Ecological dataset search: EDI and Harvard Forest
 
-This is a hybrid search engine over all 10,639 research data packages in the [Environmental Data Initiative](https://edirepository.org) (EDI). It matches both the words you type and their meaning, then merges the two rankings. EDI is the repository that Harvard Forest and 36 other long-term ecological research sites publish into.
+This is a hybrid search engine over all 10,772 research data packages in the [Environmental Data Initiative](https://edirepository.org) (EDI). It matches both the words you type and their meaning, then merges the two rankings. EDI is the repository that Harvard Forest and 36 other long-term ecological research sites publish into.
 
 - It runs on your own machine.
-- It ships with the corpus and its vectors.
+- Its data is a dated baseline, recorded file by file in a manifest in git. Once a baseline is published (at milestones), one command downloads the corpus, its vectors and the data tables the analysis agent reads (about 90 MB) and checks them against the manifest; until then the data is rebuilt from the archives.
 - It comes with a benchmark built from sentences in papers that cite the data.
 
 ![the EDI search bar: keyword vs meaning on one query, a scope filter, and the evaluation view](reports/edi-demo.gif)
@@ -27,11 +27,12 @@ How to run it is under [The answer agent](#the-answer-agent) below.
 
 ## Quick start
 
-Needs Python 3.12+ and [Ollama](https://ollama.com), which turns your query into a vector. Everything else is in the clone. The three packages (`hf_search`, `hf_analyst`, `edisearch`) install together from `pyproject.toml`, in editable mode, so they keep using `data/`, `runs/` and `examples/` in the clone.
+Needs Python 3.12+ and [Ollama](https://ollama.com), which turns your query into a vector. The data is one download. The three packages (`hf_search`, `hf_analyst`, `edisearch`) install together from `pyproject.toml`, in editable mode, so they keep using `data/`, `runs/` and `examples/` in the clone.
 
 ```bash
 python -m venv .venv                   # then activate it, or call .venv/bin/python (Windows: .venv\Scripts\python)
 pip install -e ".[notebooks]"          # add -c requirements-lock.txt for the exact versions the saved runs were checked with
+python -m edisearch.baseline fetch     # the data baseline, about 90 MB, one time (if not published yet, it prints the rebuild commands)
 ollama pull bge-m3                     # 1.1 GB, one time
 
 python -m edisearch.serve.server       # all of EDI     -> http://localhost:8001
@@ -126,7 +127,7 @@ The citation test set is built in three steps:
 
 ## The Harvard Forest engine
 
-The same three engines run over the 458 datasets in the [Harvard Forest data archive](https://harvardforest.fas.harvard.edu/harvard-forest-data-archive), read from the archive's own EML files. The vectors ship prebuilt in `data/embeddings.npy`.
+The same three engines run over the 459 datasets in the [Harvard Forest data archive](https://harvardforest.fas.harvard.edu/harvard-forest-data-archive), read from the archive's own EML files. The vectors come prebuilt with the baseline, in `data/embeddings.npy`.
 
 ![the search bar, switching from semantic to keyword matching on the same query](reports/demo.gif)
 
@@ -205,9 +206,11 @@ The tools, run folder and report are the same. The differences are in `hf_analys
 
 ## Data and licence
 
+**The data baseline.** The parsed metadata and the vectors are not in git. Each baseline has a manifest in git, `data/baselines/<date>.json`, listing every dataset's EML file with its version and checksum and every file the code reads; the files themselves are attached to the GitHub release `baseline-<date>`, published at milestones. `python -m edisearch.baseline fetch` downloads and checks them, or, before the release is published, prints the commands that rebuild them from the archives as they are today; `check` tells whether the files in `data/` are the baseline's; `make` records a new download as a new baseline. Results that cannot be recomputed later, such as EDI's portal answers, are kept in git with the baseline they were measured on, in `data/results/<date>/`.
+
 **Harvard Forest metadata** is CC0. `data/records.json` is the parsed EML, and `data/embeddings.npy` is derived from it.
 
-**EDI metadata** is public under each package's own licence, almost all CC0 or CC-BY. `data/records.jsonl.gz` is the parsed EML for 10,639 packages, and `data/edi_embeddings.f16.npy` is derived from it.
+**EDI metadata** is public under each package's own licence, almost all CC0 or CC-BY. `data/records.jsonl.gz` is the parsed EML for 10,772 packages, and `data/edi_embeddings.f16.npy` is derived from it.
 
 Raw XML is not committed.
 
