@@ -8,6 +8,7 @@ Every result in this repository comes from a command below. They are ordered fro
 git clone https://github.com/Mateiio/hf-dataset-search
 cd hf-dataset-search
 pip install -r requirements-lock.txt      # the exact versions the results were checked with
+python -m edisearch.baseline fetch        # the data baseline (about 50 MB), checked against data/baselines/
 python -m pytest -q                       # every test runs offline
 ```
 
