@@ -68,8 +68,8 @@ class SemanticIndex:
         if not EMBEDDINGS.exists():
             raise SystemExit(
                 f"No embeddings at {EMBEDDINGS}.\n"
-                f"They ship with the repo; if missing, rebuild with:\n"
-                f"  python -m hf_search.semantic --build")
+                f"Fetch the baseline: python -m edisearch.baseline fetch\n"
+                f"Or embed the records again (needs Ollama): python -m hf_search.semantic --build")
         V = np.load(EMBEDDINGS)
         ids = json.loads(EMBEDDING_IDS.read_text(encoding="utf-8"))
         return cls(ids, V, records)

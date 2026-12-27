@@ -8,6 +8,11 @@ normalisation as the Harvard Forest build in `hf_search.semantic.build`, so
 the EDI numbers are comparable with the original demo's. Two differences,
 both deliberate:
 
+- Works on the working files: the records of your own download
+  (data/records.jsonl) in, data/edi_embeddings.npy and
+  data/edi_embedding_ids.working.json out. It starts from the working vectors,
+  or from the baseline's when there are none yet; `edisearch.index.store
+  --pack` then turns the result into baseline files.
 - Incremental. Package ids carry the revision, so a re-harvested package with
   a new revision is a new id and gets embedded; ids no longer in the corpus
   are dropped. Nothing already embedded is sent to the model twice
@@ -35,12 +40,16 @@ def build(records=None, batch: int = 8, rebuild: bool = False,
         raise ollama.OllamaUnavailable()
     if not ollama.has_model():
         raise ollama.OllamaUnavailable(f"Model {ollama.EMBED_MODEL} is not pulled.")
-    recs = records if records is not None else store.load_records()
+    recs = records if records is not None else store.load_records(working=True)
 
     have_ids, have_V = [], None
-    if store.EMBEDDINGS.exists() and not rebuild:
-        have_V = np.load(store.EMBEDDINGS)
-        have_ids = json.loads(store.EMBEDDING_IDS.read_text(encoding="utf-8"))
+    if not rebuild:
+        for working in (True, False):              # the working vectors, else the baseline's
+            try:
+                have_V, have_ids = store.load_vectors(working)
+                break
+            except SystemExit:
+                continue
     keep = {d: i for i, d in enumerate(have_ids)}
     todo = [r for r in recs if r.id not in keep]
     if verbose:
@@ -90,7 +99,7 @@ def build(records=None, batch: int = 8, rebuild: bool = False,
 
     store.DATA.mkdir(parents=True, exist_ok=True)
     np.save(store.EMBEDDINGS, V)
-    store.EMBEDDING_IDS.write_text(json.dumps(parts_ids), encoding="utf-8")
+    store.WORKING_IDS.write_text(json.dumps(parts_ids), encoding="utf-8")
     if verbose:
         dim = V.shape[1] if V.size else "?"
         print(f"\n{len(parts_ids)} vectors of dimension {dim} -> {store.EMBEDDINGS.name} "

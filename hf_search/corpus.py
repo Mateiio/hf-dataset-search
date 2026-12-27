@@ -1,8 +1,9 @@
 """Load the corpus and build the text each engine indexes.
 
-`records.json` ships with the repo, so nothing here needs the network or a
-model. `harvest.py` regenerates it from the archive if you want to verify it or
-pick up newer datasets.
+`data/records.json` is the baseline's copy of the archive, fetched with
+`python -m edisearch.baseline fetch` (see data/baselines/), so nothing here
+needs the network or a model. `rebuild()` makes it from your own download
+instead (data/eml/, filled by `python -m hf_search.harvest`).
 """
 
 from __future__ import annotations
@@ -13,24 +14,36 @@ from hf_search import eml
 from hf_search.paths import EML_CACHE, RECORDS
 
 _CACHE: list | None = None
+FETCH = "python -m edisearch.baseline fetch"
 
 
 def load(refresh: bool = False, verbose: bool = False) -> list:
-    """All 458 parsed datasets. Cached in memory for the process."""
+    """Every parsed dataset of the baseline (data/records.json). Cached in memory;
+    refresh=True reads the file again. It never parses the download by itself:
+    a missing file stops with the fetch command, so nobody silently gets a
+    different archive than the baseline."""
     global _CACHE
     if _CACHE is not None and not refresh:
         return _CACHE
-    if RECORDS.exists() and not refresh:
-        _CACHE = eml.read_json(RECORDS)
-    elif EML_CACHE.exists():
-        _CACHE = eml.parse_dir(EML_CACHE, verbose=verbose)
-        eml.write_json(_CACHE, RECORDS)
-    else:
+    if not RECORDS.exists():
         raise SystemExit(
-            f"No corpus found. Expected {RECORDS} (ships with the repo) or raw "
-            f"EML in {EML_CACHE}.\nRun: python -m hf_search.harvest")
+            f"No Harvard Forest records at {RECORDS}.\n"
+            f"Fetch the baseline: {FETCH}\n"
+            f"Or make them from your own download: python -m hf_search.harvest --replace-baseline")
+    _CACHE = eml.read_json(RECORDS)
     if verbose:
         print(f"loaded {len(_CACHE)} datasets")
+    return _CACHE
+
+
+def rebuild(verbose: bool = False) -> list:
+    """Parse your own download (data/eml/) and write it over data/records.json.
+    Asked for explicitly only: the result is no longer the baseline's copy."""
+    global _CACHE
+    if not any(EML_CACHE.glob("hf*.xml")):
+        raise SystemExit(f"No downloaded EML in {EML_CACHE}. Run: python -m hf_search.harvest")
+    _CACHE = eml.parse_dir(EML_CACHE, verbose=verbose)
+    eml.write_json(_CACHE, RECORDS)
     return _CACHE
 
 
