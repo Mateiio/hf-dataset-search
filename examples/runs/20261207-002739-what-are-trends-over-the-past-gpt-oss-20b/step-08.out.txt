@@ -1,0 +1,12 @@
+Slope (°C/year): 0.01243385464220917
+Intercept (°C): -15.3103270747176
+R^2: 0.004738488845206088
+p-value: 0.7730659307555885
+Number of years used: 20
+First year mean (2003): 12.656714628297363
+Last year mean (2022): 11.712846027119504
+Change (2022-2003): -0.9438686011778596
+
+--- errors ---
+C:\crtUsers\george\pers\matei\repos\hf-dataset-search-agent\runs\20261207-002739-what-are-trends-over-the-past-gpt-oss-20b\step-08.py:20: DtypeWarning: Columns (0: p7.av, 1: p10.av) have mixed types. Specify dtype option on import or set low_memory=False.
+  df = pd.read_csv(file, parse_dates=['datetime'])

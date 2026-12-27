@@ -1,0 +1,3 @@
+air temp trend 1994-2023: 0.394 C/decade CI 0.174-0.614 p=0.000445 n=30
+air temp trend 1996-2025: 0.305 C/decade CI 0.081-0.529 p=0.00761 n=30
+air temp trend 2002-2025: 0.410 C/decade CI 0.141-0.680 p=0.00283 n=24

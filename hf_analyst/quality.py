@@ -52,10 +52,10 @@ def page(question: str, runs: list[dict], out_dir: Path, grades) -> str:
     L += ["## Verdict", "", "What is good and what is not, for each model and batch, by the rules listed "
           "at the end of this page.", ""]
     for (_, _, _), g in groups.items():
-        model, when = metrics._label(g[0])
+        model, when = metrics.batch_label(g[0])
         good, bad = metrics.verdict(g, grades)
         L += [f"**{model}, {when}** ({len(g)} run{'s' if len(g) > 1 else ''}): "
-              + ("mostly good." if len(good) > 2 * len(bad) else "mixed." if len(good) >= len(bad) else "mostly poor."), ""]
+              + metrics.verdict_word(good, bad) + ".", ""]
         L += [f"{i}. Good: {s}" for i, s in enumerate(good, 1)]
         L += [f"{i}. Problem: {s}" for i, s in enumerate(bad, len(good) + 1)] + [""]
 
@@ -89,7 +89,7 @@ def page(question: str, runs: list[dict], out_dir: Path, grades) -> str:
     est = {}
     for (_, _, _), g in groups.items():
         for name, (lo, hi, n) in metrics.estimate_ranges(g).items():
-            est.setdefault(name, []).append((metrics._label(g[0]), lo, hi, n))
+            est.setdefault(name, []).append((metrics.batch_label(g[0]), lo, hi, n))
     if est:
         L += ["The same quantity across repeats:", "",
               "| # | Quantity | Model, batch | Lowest | Highest | Runs |", "|---|---|---|---|---|---|"]

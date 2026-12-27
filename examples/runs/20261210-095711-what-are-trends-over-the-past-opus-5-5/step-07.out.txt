@@ -1,0 +1,23 @@
+2001-02-11 At 00:00 station became operational. Soil temperature probe connected to datalogger but not yet placed in soil.
+2001-05-01 At 14:10 soil temperature probe disconnected from datalogger. Daily Bar estimated from hourly record.
+2001-05-10 At 12:30 soil temperature probe placed in soil and reconnected to datalogger.
+2003-03-25 Intermittent failure of soil temperature probe (and one anomalous wind gust value) through March 27. Daily values estimated from hourly record.
+2003-04-15 Intermittent failure of soil temperature probe through April 16. Daily values estimated from hourly record.
+2003-06-24 Intermittent failure of soil temperature probe through June 29. Daily values estimated from hourly record.
+2003-10-25 Intermittent failure of soil temperature probe through Nov 7.  Daily values estimated from hourly record.
+2003-11-07 Maintenance 08:00-11:00. Soil temperature probe replaced with identical instrument.
+2005-07-27 Lightning. Soil temperature sensor and instrument shelter modem damaged between 17:15 and 17:30.
+2005-07-29 Repair 15:00-17:00. Soil temperature sensor replaced.
+air temp hf300 1992-2023: slope/decade=0.429 (0.246 to 0.611) p=4.3e-06 n=32
+air temp hf300 2002-2025: slope/decade=0.410 (0.141 to 0.680) p=0.0028 n=24
+air temp hf300 1996-2025: slope/decade=0.305 (0.081 to 0.529) p=0.0076 n=30
+hf005 control minus air temp, by period:
+  1992-1998: mean 0.97 °C, n=6
+  2002-2002: mean nan °C, n=0
+  2006-2010: mean 1.76 °C, n=4
+  2011-2016: mean 3.21 °C, n=5
+  2017-2023: mean 1.70 °C, n=7
+hf001 s10t minus air temp: 2002-2010 2.77, 2011-2016 2.57, 2017-2025 2.68
+hf005 control trend 2006-2023 /decade: 0.301 (-0.310 to 0.913) p=0.33 n=16
+hf005 control trend 2017-2023 /decade: 0.382 (-0.384 to 1.148) p=0.33 n=7
+hf001 s10t trend 2002-2025 /decade: 0.413 (0.253 to 0.572) p=4e-07 n=24

@@ -1,0 +1,36 @@
+                   name comp   harv_date  harv_year  harvest_acres        lat        lon  nplots  harvest_ha  years_before_2026
+0                PH-44B  PH3     2008Feb       2008            1.0  42.534839 -72.190555       1    0.404686                 18
+1                 PH16H  PH5     2008Aug       2008           15.0  42.546040 -72.172127       1    6.070290                 18
+2  PH20B19C28H29G34C35H  PH5     2008Aug       2008           15.0  42.545901 -72.173669       2    6.070290                 18
+3           PH22B23A25F  PH3     2008Feb       2008            3.5  42.536531 -72.191692       1    1.416401                 18
+4              PH25H22A  PH1  2008MarMay       2008            7.7  42.533720 -72.183524       1    3.116082                 18
+5                 TS27E  TS9     2009Sep       2009            4.0  42.526905 -72.218478       1    1.618744                 17
+6                 TS27G  TS9     2009Sep       2009            4.0  42.525736 -72.218330       1    1.618744                 17
+7                 TS30A  TS7  2009JunAug       2009           38.0  42.503705 -72.214244       5   15.378068                 17
+harvest units: 8 ha range 0.4 15.38
+units >=0.1 ha: 8 ; harvested in last 10 yr (>=2017): 0
+harvest years: [np.int64(2008), np.int64(2009)]
+    plot                  name    treat  tree_ht_07m  tree_ht_12m  tree_ht_17  tree_ht_22
+0      1                PH-44B  Harvest         30.1          3.4         9.0        11.8
+1      2           PH22B23A25F  Harvest         33.7         28.0         5.0        33.7
+2      3              PH19A20A  Control         30.9         25.5        30.0        23.0
+3      4  PH20B19C28H29G34C35H  Harvest         33.9          4.0         6.9        12.4
+4      5  PH20B19C28H29G34C35H  Harvest         24.0          2.9         7.4        10.0
+5      6                 PH16H  Harvest         30.9          2.8         7.4        13.7
+6      7                 PH26S  Control         29.4         29.5        27.9        32.2
+7      8                 PH25I  Control         26.7         31.5        25.4        29.5
+8      9                 PH25H  Control         29.4         30.8        28.6        29.7
+9     10                 PH19B  Control         34.5         30.0        28.5        28.6
+10    11                 TS27E  Harvest         31.5         11.8        13.4         9.6
+11    12                 TS27G  Harvest         33.3         11.3         8.6        13.8
+12    13                 TS30A  Harvest         31.1          5.8         5.4        10.9
+13    14                 TS30A  Harvest         30.8          7.1         7.7         9.7
+14    15                 TS30A  Harvest         30.2          8.6         8.8        13.1
+15    16                 TS30A  Harvest         27.3          5.3         5.0        12.8
+16    17                 TS30A  Harvest         27.0          4.0         8.1        13.4
+17    18                 PH26K  Control         27.5         29.4        27.1        23.0
+18    19              PH37E31A  Control         27.5         29.1        30.6        27.9
+19    20              PH37E31A  Control         25.9         25.5        25.0        37.6
+20    21                 PH31A  Control         26.4         27.4        24.6        31.6
+21    22              PH25H22A  Harvest         29.4          2.9         5.8        10.5
+hf267 sites: ['HP1', 'LH1', 'LH2', 'LH3', 'UH1', 'UH2', 'UH3'] years 2014 2015

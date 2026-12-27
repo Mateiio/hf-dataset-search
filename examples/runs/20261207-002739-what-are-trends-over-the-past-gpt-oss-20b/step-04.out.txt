@@ -1,0 +1,6 @@
+    year  mean  count
+28  2019   NaN      0
+29  2020   NaN      0
+30  2021   NaN      0
+31  2022   NaN      0
+32  2023   NaN      0

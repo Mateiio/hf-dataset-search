@@ -1,4 +1,5 @@
 """Offline checks of hf_analyst/metrics.py, the one place every metric is computed."""
+import re
 from pathlib import Path
 
 from hf_analyst import metrics
@@ -34,6 +35,16 @@ def test_numbers_traced_and_scripts_failed():
     r = run(numbers_found=["1", "2"], numbers_not_found=["3"], scripts=[{"ok": True}, {"ok": False}])
     assert metrics.numbers_traced(r) == (2, 3)
     assert metrics.scripts_failed(r) == 1
+
+
+def test_numbers_the_question_gives_are_not_counted():
+    # Openings answers repeat "0.1 ha" and "10 years" from the question (batch 20261210).
+    q = "Where are there recent (<10 years) openings of at least 0.1 ha?"
+    r = run(question=q, numbers_found=["7", "10"], numbers_not_found=["0.1", "2016"])
+    assert metrics.numbers_traced(r) == (1, 2)
+    from hf_analyst import report
+    found, missing = report.trace_numbers("Openings of 0.1 ha since 2016: 7 of them.", ["7"], q)
+    assert (found, missing) == (["7"], ["2016"])
 
 
 def test_data_agreement():
@@ -142,6 +153,24 @@ def test_repeats_agree_on_main_result():
     assert metrics.same_headline([_r("no-answer")], KEY) is None
 
 
+def test_same_main_result_ignores_wording_and_unit_spelling():
+    # Batch 20261210-094736: the model words its measure differently each run, and
+    # spells the unit "% N", "%N" or "% N (dry mass)"; hf005+hf001 leads with hf005.
+    def run(dataset, unit, what, value=0.095):
+        return {"key_results": {"headline": {"value": value, "unit": unit, "what": what,
+                                             "dataset": dataset, "years": [1988, 2011]},
+                                "direction": "no clear change"}}
+    nitrogen = [run("hf008", "% N per decade", "foliar N, control plots, OLS"),
+                run("hf008", "%N per decade", "canopy nitrogen trend in controls"),
+                run("hf008", "% N (dry mass) per decade", "foliar N of control stands"),
+                run("hf069", "% N (dry mass) per decade", "foliar N, 2006 to 2018", -0.367)]
+    assert metrics.same_headline(nitrogen) == (3, 4)
+    assert metrics.headline_range(nitrogen) == (-0.367, 0.095, "% N per decade")
+    soil = [run("hf005+hf001", "°C per decade", "a"), run("hf005", "°C per decade", "b"),
+            run("hf001", "°C per decade", "c")]
+    assert metrics.same_headline(soil) == (2, 3)
+
+
 def test_years_asked_and_analyzed():
     assert metrics.years_asked(_r("r1"), KEY) == (2017, 2026)                    # past 10 years, run in 2026
     assert metrics.years_asked(_r("r1", question="Other?"), KEY) is None
@@ -211,8 +240,12 @@ def test_one_quality_page_per_question(tmp_path):
     assert [p.name for p in pages] == ["soil-temperature-trends.md", "canopy-nitrogen-trends.md",
                                        "recent-canopy-openings.md", "main-results-and-known-issues.md"]
     review = pages[3].read_text(encoding="utf-8")
-    assert "no sentence states" not in review                     # every main result is found in its answer
-    assert review.count("The answer says:") == 21                # one per answered saved run
+    items = re.split(r"\n(?=\d+\. \*\*[SNO]-R\d+)", review)
+    hand_read = [i for i in items if "read from the answer (key-results.json)" in i]
+    assert len(hand_read) == 21                                   # the 21 main results in key-results.json
+    assert not [i for i in hand_read if "no sentence states" in i]  # each one is found in its answer
+    runs = metrics.load_runs(ROOT / "examples")
+    assert review.count("The answer says:") == sum(1 for r in runs if (metrics.key_result(r) or {}).get("headline"))
     assert "[ ]" not in review
     assert review.startswith("# Review: main results and known issues")
     assert review.count("Printed by [step-") >= 19                # traced to the line a script printed

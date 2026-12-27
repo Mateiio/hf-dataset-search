@@ -1,0 +1,47 @@
+Table hf001/hf001-06-daily-m.csv: 9424 rows
+Year from date
+Rows with a value and a year: 9326, years 2001 to 2026
+Completeness rule: a year counts if it has at least 292 rows (80% of the median 365), all 12 months
+
+Annual means:
+      rows     mean  months  complete
+year                                 
+2001   235  15.4843       8     False
+2002   365  10.7356      12      True
+2003   361  10.3670      12      True
+2004   366  10.6653      12      True
+2005   362  10.7276      12      True
+2006   365  10.9605      12      True
+2007   365  10.7616      12      True
+2008   366  10.8566      12      True
+2009   365  11.2301      12      True
+2010   365  11.4233      12      True
+2011   365  11.3688      12      True
+2012   366  11.5208      12      True
+2013   365  10.9077      12      True
+2014   365  10.5197      12      True
+2015   365  10.8370      12      True
+2016   366  11.1634      12      True
+2017   363  11.0567      12      True
+2018   365  11.0373      12      True
+2019   365  10.6997      12      True
+2020   366  11.4959      12      True
+2021   365  11.5792      12      True
+2022   365  11.6477      12      True
+2023   365  11.7795      12      True
+2024   366  12.0186      12      True
+2025   365  11.3501      12      True
+2026   334  12.6668      11     False
+Incomplete years left out: [2001, 2026]
+Complete years: 24, 2002 to 2025
+
+Linear trend (OLS) on 24 annual means, 2002 to 2025:
+  slope 0.04129 °C per year = 0.4129 °C per decade
+  95% interval allowing for autocorrelation (Newey-West, lag 1): 0.02533 to 0.05725 °C per year = 0.2533 to 0.5725 °C per decade
+  p = 3.98e-07 (Newey-West); p = 0.000248 (ordinary); R^2 = 0.464
+Theil-Sen slope: 0.04466 °C per year = 0.4466 °C per decade (95% interval 0.02352 to 0.06849 °C per year)
+Mann-Kendall test: Kendall's tau = 0.514, p = 0.000271
+Residuals: lag-1 autocorrelation = 0.430, Durbin-Watson = 1.126
+Direction: up (up or down only if both tests give p < 0.05 and agree)
+Change over the complete years, from the linear trend: 0.9496 °C
+Figure: trend-hf001-s10t.png

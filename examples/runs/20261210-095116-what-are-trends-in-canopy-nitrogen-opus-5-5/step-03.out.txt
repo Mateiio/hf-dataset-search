@@ -1,0 +1,8 @@
+PH PIRE mean 1994-99 %N 1.93 mean 2008+ %N 1.25 n late 2
+PC PIRE mean 1994-99 %N 1.12 mean 2008+ %N 1.12 n late 3
+HH ACRU mean 1994-99 %N 2.16 mean 2008+ %N 2.0 n late 1
+HH BELE mean 1994-99 %N 2.85 mean 2008+ %N nan n late 0
+HH QUVE mean 1994-99 %N 2.88 mean 2008+ %N 2.83 n late 3
+HC ACRU mean 1994-99 %N 1.74 mean 2008+ %N 1.6 n late 2
+HC BELE mean 1994-99 %N 2.33 mean 2008+ %N nan n late 0
+HC QUVE mean 1994-99 %N 2.32 mean 2008+ %N 2.28 n late 4

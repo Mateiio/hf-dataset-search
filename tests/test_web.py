@@ -253,7 +253,10 @@ class ServerTests(ServerCase):
         self.assertEqual(self.json("POST", "/api/ask", q, {"X-Answer-Token": "wrong"})[0], 403)
         self.assertEqual(self.json("POST", "/api/ask", q, {"Content-Type": "text/plain"})[0], 415)
         self.assertEqual(self.json("POST", "/api/ask", b"[1, 2]")[0], 400)
-        self.assertEqual(self.json("POST", "/api/ask", b"x" * (web.MAX_BODY_BYTES + 1))[0], 413)
+        # The server refuses by Content-Length alone, without reading the body. Sending
+        # a real 64 KB body raced with that refusal on Windows (connection aborted).
+        too_long = {"Content-Length": str(web.MAX_BODY_BYTES + 1)}
+        self.assertEqual(self.json("POST", "/api/ask", b"{}", too_long)[0], 413)
         self.assertEqual(self.json("POST", "/api/ask", {"question": " "})[0], 400)
         self.assertEqual(self.json("POST", "/api/ask", {"question": "x" * 1001})[0], 400)
         self.assertEqual(self.json("POST", "/api/ask", {**q, "effort": "huge"})[0], 400)

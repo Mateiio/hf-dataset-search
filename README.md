@@ -86,8 +86,9 @@ edisearch/          the EDI engine
   serve/            server.py: five engines, trace, scope filter, evaluation view
   search.py         command-line search
 hf_analyst/         the analysis agent: a question in, an answer from the data out
-  agent.py          the loop: Claude and five tools, until a final answer
-  tools.py          search, describe, load a table, run a script, final answer
+  agent.py          the loop: Claude and six tools, until a final answer
+  tools.py          search, describe, load a table, run a script, fit a trend, final answer
+  trend.py          the standard trend-over-years script
   fetch.py          downloads Harvard Forest tables into a local cache
   sandbox.py        runs and keeps each analysis script
   report.py         answer.md and run.json for each run, and the number check
@@ -164,13 +165,14 @@ python -m hf_analyst.web                    # the same agent on a page in your b
 
 **The page.** `python -m hf_analyst.web` opens http://127.0.0.1:8765 in your browser. Type a question, pick Claude or a free model, and watch each step as it happens: the searches, the tables it downloads, each script and how long it took, and the chart as soon as it is drawn. When the run ends, the page shows the answer, the chart, the datasets and tables used, the caveats, the number check and every script with its output. Every run in `runs/` is listed on the left, including runs from the command line, and opens instantly with no model and no cost. Its steps can be replayed. **Stop** ends a run after the current step. The server listens on this computer only, accepts questions only from the page it serves (each launch makes a new token), and runs one question at a time. `--port` picks another port and `--no-browser` skips opening the page.
 
-Claude (`claude-opus-5-5` by default; `--model` changes it) works through five tools:
+Claude (`claude-opus-5-5` by default; `--model` changes it) works through six tools:
 
 1. **search_datasets** runs the hybrid engine above over the 458 Harvard Forest datasets. Without Ollama it falls back to keyword search.
 2. **describe_dataset** shows a dataset's years, place, methods, and every table's columns with units and definitions.
 3. **load_table** downloads one table from the archive into `data/answer-cache/` (not committed) and shows its first rows and a summary of each column.
 4. **run_python** runs an analysis script that Claude writes, with pandas, numpy, scipy, statsmodels and matplotlib. Figures it saves are shown back to Claude.
-5. **final_answer** ends the run with the answer, whether the data can answer the question (yes, partly, no), the datasets used, figures and caveats. If the model stops without calling it, it is reminded once (Claude and local models alike), and `run.json` counts the reminders.
+5. **trend_over_years** writes and runs the standard trend script for one column of one table (`hf_analyst/trend.py`): rows to keep, the year from a year column rather than a broken date, groups averaged separately, a printed rule that leaves out incomplete years, a linear trend with an interval that allows for autocorrelation, Theil-Sen and Mann-Kendall, and a figure. The script is saved like any other step.
+6. **final_answer** ends the run with the answer, whether the data can answer the question (yes, partly, no), the datasets used, figures and caveats. If the model stops without calling it, it is reminded once (Claude and local models alike), and `run.json` counts the reminders.
 
 Each question gets its own folder under `runs/`:
 

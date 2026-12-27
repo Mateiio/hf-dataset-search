@@ -1,0 +1,136 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261207-102246-what-are-trends-over-the-past-gpt-oss-20b",
+  "asked": "2026-12-07 10:22",
+  "model": "ollama:gpt-oss:20b",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "2cf101b",
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows-11",
+    "anthropic": "2.14.0",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.9.1"
+  },
+  "batch_id": "batch-20261207-002739",
+  "repeat": 3,
+  "stop": "answered",
+  "can_answer": "yes",
+  "answer": "The 5\u2011cm soil temperature measured in the control plots of the Prospect Hill soil\u2011warming experiment shows a statistically significant upward trend from 1991 to 2023.  A linear regression of the annual mean temperatures gives a slope of 0.07859\u202f\u00b0C\u202fper\u202fyear, which is 0.78586\u202f\u00b0C\u202fper\u202fdecade (p\u202f=\u202f2.03\u202f\u00d7\u202f10\u207b\u00b3, R\u00b2\u202f=\u202f0.26805).  The trend is based on 33 annual observations, covering 1991\u20112023.  The result is illustrated in the plot soil_temp_trend_all.png.",
+  "datasets": [
+    "hf005"
+  ],
+  "figures": [
+    "soil_temp_trend_all.png"
+  ],
+  "caveats": [
+    "Data come from a single soil\u2011warming experiment (Prospect Hill) rather than the entire Harvard Forest; results may not be representative of all forest plots.",
+    "The analysis uses control plots only, so warming treatments are excluded.",
+    "The 33\u2011year record includes a pronounced high in 2012, which drives part of the upward slope.",
+    "Temperature is measured at 5\u202fcm depth; deeper layers may exhibit different trends.",
+    "Annual means were derived from daily records, so the trend reflects long\u2011term change rather than short\u2011term variability."
+  ],
+  "key_results": {
+    "headline": {
+      "value": 0.78586,
+      "unit": "\u00b0C per decade",
+      "what": "Annual mean 5\u2011cm soil temperature (control plots)",
+      "dataset": "hf005",
+      "years": [
+        1991,
+        2023
+      ]
+    },
+    "direction": "up",
+    "verdict": null,
+    "estimates": {}
+  },
+  "tables": [
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262,
+      "sha256": "446e1abbfdb717725b92325553d610b3ffd0aca7ebe3f6371486115f80729ca4"
+    }
+  ],
+  "tables_read_by_scripts": [],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": false,
+      "seconds": 17.63
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 3.4
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 2.26
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 1.08
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 2.22
+    },
+    {
+      "file": "step-06.py",
+      "ok": true,
+      "seconds": 2.21
+    },
+    {
+      "file": "step-07.py",
+      "ok": true,
+      "seconds": 2.46
+    }
+  ],
+  "tool_calls": 13,
+  "reminders": 0,
+  "model_turns": 13,
+  "seconds": 1191.7,
+  "tokens": {
+    "input": 141867,
+    "output": 9759,
+    "cache_write": 0,
+    "cache_read": 0
+  },
+  "est_cost_usd": 0.0,
+  "numbers_found": [
+    "5",
+    "1991",
+    "2023",
+    "0.07859",
+    "0.78586",
+    "10",
+    "0.26805",
+    "33",
+    "1991",
+    "2023"
+  ],
+  "numbers_not_found": [
+    "2.03"
+  ],
+  "metrics": {
+    "finished": true,
+    "how_it_ended": "answered",
+    "datasets_analyzed": [
+      "hf005"
+    ],
+    "numbers_traced": "10 of 11",
+    "scripts_failed": 1,
+    "seconds": 1191.7,
+    "cost_usd": 0.0
+  }
+}

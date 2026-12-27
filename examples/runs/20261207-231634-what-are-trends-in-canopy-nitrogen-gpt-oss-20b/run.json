@@ -1,0 +1,106 @@
+{
+  "question": "What are trends in canopy nitrogen over time at the Harvard Forest?",
+  "run_dir": "20261207-231634-what-are-trends-in-canopy-nitrogen-gpt-oss-20b",
+  "asked": "2026-12-07 23:16",
+  "model": "ollama:gpt-oss:20b",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "de122d5",
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows-11",
+    "anthropic": "2.14.0",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.9.1"
+  },
+  "batch_id": "batch-20261207-225130",
+  "repeat": 2,
+  "stop": "answered",
+  "can_answer": "yes",
+  "answer": "Foliar nitrogen in the Harvard Forest canopy rose from 1.65% in 1988 to 1.97% in 2011, with a weighted\u2011mean trend of 0.0078% nitrogen per year (p\u00a0=\u00a04.7\u00a0\u00d7\u00a010\u207b\u00b2), indicating a small but statistically significant increase over 24\u00a0years.",
+  "datasets": [
+    "hf008"
+  ],
+  "figures": [
+    "canopy_n_trend.png"
+  ],
+  "caveats": [
+    "Data span 1988\u20112011 with gaps in 2000\u20112004 and 2005\u20112006, so the trend is based on 24\u00a0years with missing years.",
+    "Weighted means are influenced by treatment changes and sample size variations; the slope is modest and only marginally significant.",
+    "The dataset includes multiple species and treatments, so species\u2011specific trends may differ."
+  ],
+  "key_results": {
+    "headline": {
+      "value": 0.00775824245867958,
+      "unit": "%",
+      "what": "Foliar nitrogen (canopy nitrogen)",
+      "dataset": "hf008",
+      "years": [
+        1988,
+        2011
+      ]
+    },
+    "direction": "up",
+    "verdict": null,
+    "estimates": {}
+  },
+  "tables": [
+    {
+      "dataset": "hf008",
+      "file": "hf008-01-foliage.csv",
+      "bytes": 11632,
+      "sha256": "2cc408ad5ea19b3418db7df60e5b19b0dc076f9227c2bc493b848d0229aa7ea8"
+    }
+  ],
+  "tables_read_by_scripts": [],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 8.66
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 4.59
+    }
+  ],
+  "tool_calls": 13,
+  "reminders": 0,
+  "model_turns": 13,
+  "seconds": 853.3,
+  "tokens": {
+    "input": 130013,
+    "output": 6298,
+    "cache_write": 0,
+    "cache_read": 0
+  },
+  "est_cost_usd": 0.0,
+  "numbers_found": [
+    "1.65",
+    "1988",
+    "1.97",
+    "2011",
+    "0.0078",
+    "4.7",
+    "10"
+  ],
+  "numbers_not_found": [
+    "24"
+  ],
+  "metrics": {
+    "finished": true,
+    "how_it_ended": "answered",
+    "datasets_analyzed": [
+      "hf008"
+    ],
+    "numbers_traced": "7 of 8",
+    "scripts_failed": 0,
+    "seconds": 853.3,
+    "cost_usd": 0.0
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "question": "What are trends over the past 30 years in soil temperatures at the Harvard Forest?",
+  "run_dir": "20261210-094736-what-are-trends-over-the-past-opus-5-5",
+  "asked": "2026-12-10 09:47",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "search_engine": "hybrid: meaning and keywords",
+  "code_version": "1937721",
+  "environment": {
+    "python": "3.12.10",
+    "os": "Windows-11",
+    "anthropic": "2.14.0",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.9.1"
+  },
+  "batch_id": "batch-20261210-094736",
+  "repeat": 1,
+  "stop": "answered",
+  "can_answer": "yes",
+  "answer": "Soil at Harvard Forest has warmed over the past three decades, but how fast depends on the record. The only soil temperature record covering about 30 years is from the 6 unheated control plots of the Prospect Hill Soil Warming Experiment (hf005, 5 cm depth, 1994 to 2023). A linear trend fitted to annual means of daily anomalies there gives +0.92 \u00b0C per decade (95% CI 0.59 to 1.25, p < 0.001, 26 usable years). The standard trend fit to the plain control average gave a similar +1.0 \u00b0C per decade over 24 complete years, 1995 to 2023. The better-checked Fisher Meteorological Station (hf001, open field, 10 cm depth) shows a smaller rise, +0.41 \u00b0C per decade from 2002 to 2025 (95% CI 0.25 to 0.57, p < 0.001; Theil-Sen 0.45, Mann-Kendall p < 0.001). That matches the air temperature trend in hf300 over the same years, +0.41 \u00b0C per decade. The hf005 control-plot rate is about twice the warming in air (+0.39 \u00b0C per decade, 1994 to 2023) and in the Fisher soil record, so it is probably inflated by sensor or site effects. A best estimate of soil warming is roughly 0.4 \u00b0C per decade, with the forest-plot record pointing higher.",
+  "datasets": [
+    "hf005",
+    "hf001",
+    "hf300"
+  ],
+  "figures": [
+    "soil_temp_anomalies.png",
+    "trend-hf001-s10t.png",
+    "trend-hf005-avg.cont.png"
+  ],
+  "caveats": [
+    "The hf005 control-plot record has gaps: 1999, 2004, 2005 and 2012 are incomplete, and 2012 looks anomalously warm. In 2015 and 2016 the anomalies reach +2 \u00b0C. Its annual anomalies correlate only weakly with the Fisher station's (r = 0.37, 19 years), which suggests sensor drift or replacement.",
+    "The six control plots differ a lot: their trends range from 0.43 to 1.80 \u00b0C per decade, and plot 18c pulls the average up.",
+    "The hf005 Date column swaps day and month for days 1 to 12, so the analysis took the year from the Year, doy and Month columns.",
+    "The Fisher station covers only 2002 to 2025 (24 years), measures at 10 cm under an open field rather than forest, and is a single site.",
+    "There is no soil temperature record that is both continuous and fully quality-checked for the full 30 years. Deeper soil and forest-stand records from other sites (for example the EMS tower in hf006, 1995 to 2014) were not analyzed."
+  ],
+  "key_results": {
+    "headline": {
+      "value": 0.92,
+      "unit": "\u00b0C per decade",
+      "what": "annual mean soil temperature anomaly at 5 cm, Prospect Hill warming-experiment control plots, linear trend",
+      "dataset": "hf005+hf001",
+      "years": [
+        1994,
+        2023
+      ]
+    },
+    "direction": "up",
+    "verdict": null,
+    "estimates": {}
+  },
+  "tables": [
+    {
+      "dataset": "hf005",
+      "file": "hf005-04-soil-temp.csv",
+      "bytes": 2822262,
+      "sha256": "446e1abbfdb717725b92325553d610b3ffd0aca7ebe3f6371486115f80729ca4"
+    },
+    {
+      "dataset": "hf001",
+      "file": "hf001-06-daily-m.csv",
+      "bytes": 1209795,
+      "sha256": "48108052cc451d882ccd4479eabf5b9fd39e0c1046354e12d4aa0efa6ec47004"
+    }
+  ],
+  "tables_read_by_scripts": [
+    {
+      "dataset": "hf300",
+      "file": "hf300-01-annual-m.csv",
+      "bytes": 2149,
+      "sha256": "b6f3268d7184fac875e123c80411ac974d3a0694399e8ca6a70816cee9faa9fa"
+    }
+  ],
+  "scripts": [
+    {
+      "file": "step-01.py",
+      "ok": true,
+      "seconds": 6.73
+    },
+    {
+      "file": "step-02.py",
+      "ok": true,
+      "seconds": 6.45
+    },
+    {
+      "file": "step-03.py",
+      "ok": true,
+      "seconds": 1.54
+    },
+    {
+      "file": "step-04.py",
+      "ok": true,
+      "seconds": 6.87
+    },
+    {
+      "file": "step-05.py",
+      "ok": true,
+      "seconds": 5.39
+    }
+  ],
+  "tool_calls": 15,
+  "reminders": 0,
+  "model_turns": 9,
+  "seconds": 80.2,
+  "tokens": {
+    "input": 20,
+    "output": 5910,
+    "cache_write": 31652,
+    "cache_read": 144129
+  },
+  "est_cost_usd": 0.3054,
+  "numbers_found": [
+    "30",
+    "6",
+    "5",
+    "1994",
+    "2023",
+    "+0.92",
+    "95",
+    "0.59",
+    "1.25",
+    "26",
+    "+1.0",
+    "24",
+    "1995",
+    "2023",
+    "10",
+    "+0.41",
+    "2002",
+    "2025",
+    "95",
+    "0.25",
+    "0.57",
+    "0.45",
+    "+0.41",
+    "+0.39",
+    "1994",
+    "2023",
+    "0.4"
+  ],
+  "numbers_not_found": [],
+  "metrics": {
+    "finished": true,
+    "how_it_ended": "answered",
+    "datasets_analyzed": [
+      "hf001",
+      "hf005"
+    ],
+    "numbers_traced": "27 of 27",
+    "scripts_failed": 0,
+    "seconds": 80.2,
+    "cost_usd": 0.3054
+  }
+}

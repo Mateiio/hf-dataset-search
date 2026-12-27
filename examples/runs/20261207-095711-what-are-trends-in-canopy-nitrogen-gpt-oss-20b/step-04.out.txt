@@ -1,0 +1,4 @@
+Figure saved to C:\crtUsers\george\pers\matei\repos\hf-dataset-search\runs\20261207-095711-what-are-trends-in-canopy-nitrogen-gpt-oss-20b\hf008_n_trend.png
+Slope per decade 0.08425282277932875
+p-value 0.07000497523835442
+R^2 0.17091672463952878
