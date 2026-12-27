@@ -94,24 +94,27 @@ class TestsetTests(unittest.TestCase):
         self.assertEqual(testset.overlap("the stream and its fish", rec), 0.5)
         self.assertEqual(testset.overlap("the of and", rec), 0.0)
 
-    def test_every_sampled_dataset_has_both_questions(self):
+    def test_every_dataset_of_the_first_set_has_both_questions(self):
         from edisearch.measure import testset
-        wanted = {testset.series(r.id) for r in testset.sample()}
-        have = {q["dataset"]: q for q in testset.load_questions()}
-        self.assertEqual(len(wanted), testset.N)
-        self.assertEqual(set(have), wanted)
-        for q in have.values():
+        wanted = testset.datasets()
+        self.assertEqual(len(set(wanted)), testset.N)
+        for q in testset.load_questions():
             self.assertTrue(q["own_words"] and q["different_words"])
             self.assertIn("AI", q["written_by"])
 
     def test_heldout_set_is_complete_and_shares_no_dataset_with_the_first(self):
         from edisearch.measure import testset
-        first = {testset.series(r.id) for r in testset.sample()}
-        held = {testset.series(r.id) for r in testset.sample("heldout")}
-        self.assertEqual(len(held), testset.N)
-        self.assertFalse(first & held)
-        have = {q["dataset"]: q for q in testset.load_questions("heldout")}
-        self.assertEqual(set(have), held)
-        for q in have.values():
+        held = testset.datasets("heldout")
+        self.assertEqual(len(set(held)), testset.N)
+        self.assertFalse(set(testset.datasets()) & set(held))
+        for q in testset.load_questions("heldout"):
             self.assertTrue(q["own_words"] and q["different_words"])
             self.assertIn("AI", q["written_by"])
+
+    def test_drawing_from_the_original_corpus_gives_the_fixed_lists(self):
+        # The sets are fixed; the seeds reproduce them on the corpus they were drawn from.
+        from edisearch.measure import testset
+        corpus = testset.drawn_corpus()
+        for which in testset.SETS:
+            drawn = [testset.series(r.id) for r in testset.sample(which, corpus)]
+            self.assertEqual(drawn, testset.datasets(which), which)
