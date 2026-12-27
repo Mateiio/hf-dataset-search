@@ -4,6 +4,8 @@
     python -m edisearch.baseline fetch --eml      also the baseline's Harvard Forest EML (data/baseline-eml/)
     python -m edisearch.baseline check [DATE]     are the files in data/ the baseline's? (exit 1 if not)
     python -m edisearch.baseline make DATE        record the files in data/ as a new baseline
+    python -m edisearch.baseline tables DATE hf001/hf001-06-daily-m.csv ...
+                                                  download Harvard Forest data tables fresh and add them to baseline DATE
 
 DATE defaults to the newest manifest in data/baselines/.
 
@@ -15,6 +17,12 @@ baseline, data/baselines/<date>.json:
 - harvard_forest: every dataset's EML file, with its checksum and download time.
   The archive's server keeps no old versions, so the release also carries these
   files (hf-eml.tar.gz);
+- harvard_forest_tables: the data tables the analysis agent reads, each with its
+  size, checksum and download time. The archive keeps no old versions, so the
+  release carries them (hf-tables.tar.gz); `fetch` puts them in
+  data/baseline-tables/<date>/<dataset>/<file>, the folder the agent reads tables
+  from when it runs on the baseline (`tables_dir()`). A table a later run needs
+  goes into a later baseline;
 - edi: every package id with its revision, the checksum of its EML and its download
   time, and the packages EDI refused. EDI keeps every revision, so the EML can be
   downloaded again by id (`edisearch.acquire.pasta.read_metadata`) and checked;
@@ -52,6 +60,9 @@ HF_SOURCE = "https://harvardforest1.fas.harvard.edu/data/eml/{id}.xml"
 EDI_SOURCE = "https://pasta.lternet.edu/package/metadata/eml/{scope}/{identifier}/{revision}"
 EML_ARCHIVE = "hf-eml.tar.gz"
 BASELINE_EML = DATA / "baseline-eml"
+TABLES_ARCHIVE = "hf-tables.tar.gz"
+BASELINE_TABLES = DATA / "baseline-tables"
+HF_TABLE_SOURCE = "https://harvardforest1.fas.harvard.edu/data/p{group:02d}/{dataset}/{file}"
 
 # The files the code reads, all in data/: name -> what it is.
 BASELINE_FILES = {
@@ -96,6 +107,27 @@ def release_url(m: dict, name: str) -> str:
     return f"https://github.com/{m['repository']}/releases/download/{m['release']}/{name}"
 
 
+def _show(p: Path) -> str:
+    try:
+        return p.relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(p)
+
+
+def tables_dir(date: str | None = None) -> Path:
+    """The folder with the baseline's data tables: <this>/<dataset>/<file>."""
+    return BASELINE_TABLES / load(date)["baseline"]
+
+
+def _tables_state(m: dict) -> str:
+    folder = BASELINE_TABLES / m["baseline"]
+    states = set()
+    for t in m["harvard_forest_tables"]["tables"]:
+        p = folder / t["dataset"] / t["file"]
+        states.add("missing" if not p.exists() else ("ok" if sha256(p) == t["sha256"] else "different"))
+    return "different" if "different" in states else ("missing" if "missing" in states else "ok")
+
+
 # ---------------------------------------------------------------- check
 
 def check(date: str | None = None, verbose: bool = True) -> list[dict]:
@@ -103,11 +135,15 @@ def check(date: str | None = None, verbose: bool = True) -> list[dict]:
     m = load(date)
     rows = []
     for name, want in m["files"].items():
-        if name == EML_ARCHIVE:
+        if name in (EML_ARCHIVE, TABLES_ARCHIVE):
             continue
         p = DATA / name
         state = "missing" if not p.exists() else ("ok" if sha256(p) == want["sha256"] else "different")
         rows.append({"file": f"data/{name}", "state": state, "sha256": want["sha256"][:12]})
+    if "harvard_forest_tables" in m:
+        n = len(m["harvard_forest_tables"]["tables"])
+        rows.append({"file": f"data/baseline-tables/{m['baseline']}/ ({n} tables)", "state": _tables_state(m),
+                     "sha256": m["files"][TABLES_ARCHIVE]["sha256"][:12]})
     if verbose:
         print(f"baseline {m['baseline']} ({manifest_path(date).relative_to(ROOT).as_posix()})")
         for r in rows:
@@ -129,6 +165,21 @@ def _download(url: str, out: Path, sha: str) -> None:
     part.replace(out)
 
 
+def _fetch_tables(m: dict) -> None:
+    BASELINE_TABLES.mkdir(parents=True, exist_ok=True)
+    tgz = BASELINE_TABLES / f"{m['baseline']}-{TABLES_ARCHIVE}"
+    want = m["files"][TABLES_ARCHIVE]["sha256"]
+    if not (tgz.exists() and sha256(tgz) == want):
+        print(f"  downloading  {_show(tgz)}")
+        _download(release_url(m, TABLES_ARCHIVE), tgz, want)
+    out = BASELINE_TABLES / m["baseline"]
+    with tarfile.open(tgz) as t:
+        t.extractall(out, filter="data")
+    if _tables_state(m) != "ok":
+        raise SystemExit(f"{out}: the tables do not match the manifest after unpacking.")
+    print(f"  data tables of the baseline in {_show(out)}/")
+
+
 def fetch(date: str | None = None, force: bool = False, eml: bool = False) -> int:
     """Download every baseline file that is missing. A file that is there but different
     (your own rebuild, say) is left alone unless force=True."""
@@ -137,12 +188,16 @@ def fetch(date: str | None = None, force: bool = False, eml: bool = False) -> in
     kept = []
     for r in check(date, verbose=False):
         name = r["file"].removeprefix("data/")
+        tables = name.startswith("baseline-tables/")
         if r["state"] == "ok":
             print(f"  ok           {r['file']}")
             continue
         if r["state"] == "different" and not force:
             kept.append(r["file"])
             print(f"  different    {r['file']}  (kept: not the baseline's copy; --force replaces it)")
+            continue
+        if tables:
+            _fetch_tables(m)
             continue
         url = release_url(m, name)
         print(f"  downloading  {r['file']}  from {url}")
@@ -219,7 +274,7 @@ def _write_manifest(m: dict, path: Path) -> None:
     items = list(m.items())
     for i, (k, v) in enumerate(items):
         comma = "," if i < len(items) - 1 else ""
-        if k in ("harvard_forest", "edi"):
+        if k in ("harvard_forest", "harvard_forest_tables", "edi"):
             inner = []
             for j, (k2, v2) in enumerate(v.items()):
                 c2 = "," if j < len(v) - 1 else ""
@@ -272,6 +327,81 @@ def make(date: str, note: str = "") -> Path:
     return path
 
 
+def _deterministic_tgz(out: Path, folder: Path) -> None:
+    """A tar.gz of every file under folder, byte-identical whenever the files are."""
+    import gzip
+    with out.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as gz, \
+            tarfile.open(fileobj=gz, mode="w") as t:
+        for p in sorted(x for x in folder.rglob("*") if x.is_file()):
+            info = tarfile.TarInfo(p.relative_to(folder).as_posix())
+            info.size, info.mtime, info.mode = p.stat().st_size, 0, 0o644
+            with p.open("rb") as f:
+                t.addfile(info, f)
+
+
+def _as_utf8(raw: bytes, name: str) -> tuple[bytes, bool]:
+    """A .csv or .txt table that is not UTF-8 is re-encoded as UTF-8, as the agent's own
+    download does (hf_analyst.fetch.to_utf8), so the agent reads the same text."""
+    if Path(name).suffix.lower() not in (".csv", ".txt"):
+        return raw, False
+    try:
+        raw.decode("utf-8")
+        return raw, False
+    except UnicodeDecodeError:
+        pass
+    try:
+        text = raw.decode("cp1252")
+    except UnicodeDecodeError:
+        text = raw.decode("latin-1")
+    return text.encode("utf-8"), True
+
+
+def tables(date: str, names: list[str]) -> Path:
+    """Download each Harvard Forest table (dataset/file) fresh from the archive, add them to
+    baseline DATE (manifest and release), and put them in data/baseline-tables/DATE/."""
+    import time
+    path = manifest_path(date)
+    m = load(date)
+    out_dir = RELEASE_DIR / date
+    stage = out_dir / "tables"
+    if stage.exists():
+        shutil.rmtree(stage)
+    rows = []
+    for name in sorted(set(names)):
+        dataset, file = name.strip().split("/")
+        url = HF_TABLE_SOURCE.format(group=int(dataset[2:]) // 10, dataset=dataset, file=file)
+        req = urllib.request.Request(url, headers={"User-Agent": "hf-dataset-search baseline (one table per request)"})
+        with urllib.request.urlopen(req, timeout=300) as r:
+            served = r.read()
+        when = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        if not served or served.lstrip()[:15].lower().startswith((b"<!doctype", b"<html")):
+            raise SystemExit(f"{url} returned no data table. Nothing written.")
+        data, resaved = _as_utf8(served, file)
+        dest = stage / dataset / file
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        rows.append({"dataset": dataset, "file": file, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
+                     "downloaded": when, "sha256_served": hashlib.sha256(served).hexdigest(), "utf8_resaved": resaved})
+        print(f"  {when}  {dataset}/{file}  {len(data) / 1e6:.2f} MB" + ("  (re-saved as UTF-8)" if resaved else ""))
+        time.sleep(0.5)                      # polite: one request at a time, at most two a second
+    tgz = out_dir / TABLES_ARCHIVE
+    _deterministic_tgz(tgz, stage)
+    m["files"][TABLES_ARCHIVE] = {"sha256": sha256(tgz), "bytes": tgz.stat().st_size,
+                                  "what": "Harvard Forest: the data tables the analysis agent reads"}
+    m["harvard_forest_tables"] = {"source": HF_TABLE_SOURCE, "tables": rows}
+    _write_manifest(m, path)
+    json.loads(path.read_text(encoding="utf-8"))
+    dest = BASELINE_TABLES / date
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(stage, dest)
+    shutil.rmtree(stage)
+    print(f"added {len(rows)} tables to {path.relative_to(ROOT).as_posix()}; release file "
+          f"{tgz.relative_to(ROOT).as_posix()} ({tgz.stat().st_size / 1e6:.1f} MB); tables in "
+          f"{dest.relative_to(ROOT).as_posix()}/")
+    return path
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -284,11 +414,17 @@ def main(argv=None) -> int:
     k = sub.add_parser("make", help="record the files in data/ as a new baseline")
     k.add_argument("date")
     k.add_argument("--note", default="")
+    t = sub.add_parser("tables", help="download Harvard Forest data tables fresh and add them to a baseline")
+    t.add_argument("date")
+    t.add_argument("names", nargs="+", help="dataset/file, e.g. hf001/hf001-06-daily-m.csv")
     a = ap.parse_args(argv)
     if a.cmd == "fetch":
         return fetch(a.date, a.force, a.eml)
     if a.cmd == "check":
         return 0 if all(r["state"] == "ok" for r in check(a.date)) else 1
+    if a.cmd == "tables":
+        tables(a.date, a.names)
+        return 0
     make(a.date, a.note)
     return 0
 

@@ -3,7 +3,7 @@
 This is a hybrid search engine over all 10,772 research data packages in the [Environmental Data Initiative](https://edirepository.org) (EDI). It matches both the words you type and their meaning, then merges the two rankings. EDI is the repository that Harvard Forest and 36 other long-term ecological research sites publish into.
 
 - It runs on your own machine.
-- Its data is a dated baseline: one command downloads the corpus and its vectors (about 50 MB) and checks them against the manifest in git.
+- Its data is a dated baseline: one command downloads the corpus, its vectors and the data tables the analysis agent reads (about 90 MB) and checks them against the manifest in git.
 - It comes with a benchmark built from sentences in papers that cite the data.
 
 ![the EDI search bar: keyword vs meaning on one query, a scope filter, and the evaluation view](reports/edi-demo.gif)
@@ -32,7 +32,7 @@ Needs Python 3.12+ and [Ollama](https://ollama.com), which turns your query into
 ```bash
 python -m venv .venv                   # then activate it, or call .venv/bin/python (Windows: .venv\Scripts\python)
 pip install -e ".[notebooks]"          # add -c requirements-lock.txt for the exact versions the saved runs were checked with
-python -m edisearch.baseline fetch     # the data baseline, about 50 MB, one time
+python -m edisearch.baseline fetch     # the data baseline, about 90 MB, one time
 ollama pull bge-m3                     # 1.1 GB, one time
 
 python -m edisearch.serve.server       # all of EDI     -> http://localhost:8001

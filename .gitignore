@@ -32,6 +32,7 @@ data/records.jsonl.gz
 data/edi_embeddings.f16.npy
 data/edi_embedding_ids.json
 data/baseline-eml/
+data/baseline-tables/
 *.part
 # Working files made from your own download (see edisearch/baseline.py)
 data/records.working.json

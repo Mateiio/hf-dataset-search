@@ -46,6 +46,11 @@
       "sha256": "f4d48da108d2c3ac384984f5727cf52dcca9a90e772845aa6e90321861fdf1bb",
       "bytes": 2756436,
       "what": "Harvard Forest: the EML files the records were parsed from"
+    },
+    "hf-tables.tar.gz": {
+      "sha256": "a5e2d2249dbe9af83cee8731ada7969c66667cc7ac3a0691e07fda784075e41e",
+      "bytes": 34458479,
+      "what": "Harvard Forest: the data tables the analysis agent reads"
     }
   },
   "harvard_forest": {
@@ -11336,6 +11341,34 @@
       {"package_id": "msb-tempbiodev.1111181.1", "scope": "msb-tempbiodev", "sha256": "5ade7a52ecd736e832e5563a76561ce9c2a283defd11667d0592b351421939b7", "bytes": 14437, "downloaded": "2026-12-27T16:33:08+00:00"},
       {"package_id": "msb-tempbiodev.1111182.1", "scope": "msb-tempbiodev", "sha256": "501c282c6a6f5c20b99b917796eebc04103279671f79fffcf152fb353c9bdc33", "bytes": 14571, "downloaded": "2026-12-27T16:33:09+00:00"},
       {"package_id": "msb-tempbiodev.1111183.1", "scope": "msb-tempbiodev", "sha256": "1e0d6af2757ed77a349c50338c5de2b912146cf5ffd11a0dcaaa5ff63f8aff00", "bytes": 20937, "downloaded": "2026-12-27T16:33:10+00:00"}
+    ]
+  },
+  "harvard_forest_tables": {
+    "source": "https://harvardforest1.fas.harvard.edu/data/p{group:02d}/{dataset}/{file}",
+    "tables": [
+      {"dataset": "hf001", "file": "hf001-01-station-log.csv", "bytes": 22906, "sha256": "28d7117e9e993fd1339ff2ec66f93eb3c20b95dd556c37da364b782a2befb075", "downloaded": "2026-12-27T21:29:26+00:00", "sha256_served": "28d7117e9e993fd1339ff2ec66f93eb3c20b95dd556c37da364b782a2befb075", "utf8_resaved": false},
+      {"dataset": "hf001", "file": "hf001-04-monthly-m.csv", "bytes": 27762, "sha256": "418df0160dae5a76a7ed9b8465e3c8fd3781c4633c1aa71fafc4186c8c4a3474", "downloaded": "2026-12-27T21:29:27+00:00", "sha256_served": "418df0160dae5a76a7ed9b8465e3c8fd3781c4633c1aa71fafc4186c8c4a3474", "utf8_resaved": false},
+      {"dataset": "hf001", "file": "hf001-06-daily-m.csv", "bytes": 1209795, "sha256": "48108052cc451d882ccd4479eabf5b9fd39e0c1046354e12d4aa0efa6ec47004", "downloaded": "2026-12-27T21:29:28+00:00", "sha256_served": "48108052cc451d882ccd4479eabf5b9fd39e0c1046354e12d4aa0efa6ec47004", "utf8_resaved": false},
+      {"dataset": "hf004", "file": "hf004-01-final.csv", "bytes": 69028915, "sha256": "3aadde014eb2649c8e96bca066e19ba81a742cd2a2f9cb0c4376457140d9d12a", "downloaded": "2026-12-27T21:29:30+00:00", "sha256_served": "3aadde014eb2649c8e96bca066e19ba81a742cd2a2f9cb0c4376457140d9d12a", "utf8_resaved": false},
+      {"dataset": "hf005", "file": "hf005-04-soil-temp.csv", "bytes": 2822262, "sha256": "446e1abbfdb717725b92325553d610b3ffd0aca7ebe3f6371486115f80729ca4", "downloaded": "2026-12-27T21:29:31+00:00", "sha256_served": "446e1abbfdb717725b92325553d610b3ffd0aca7ebe3f6371486115f80729ca4", "utf8_resaved": false},
+      {"dataset": "hf006", "file": "hf006-01-soil-respiration.csv", "bytes": 291202, "sha256": "56983742f8a7498afc4691e3508a25fb70450d7774bd5ae9ef69081b4a043da4", "downloaded": "2026-12-27T21:29:32+00:00", "sha256_served": "56983742f8a7498afc4691e3508a25fb70450d7774bd5ae9ef69081b4a043da4", "utf8_resaved": false},
+      {"dataset": "hf008", "file": "hf008-01-foliage.csv", "bytes": 11632, "sha256": "2cc408ad5ea19b3418db7df60e5b19b0dc076f9227c2bc493b848d0229aa7ea8", "downloaded": "2026-12-27T21:29:32+00:00", "sha256_served": "2cc408ad5ea19b3418db7df60e5b19b0dc076f9227c2bc493b848d0229aa7ea8", "utf8_resaved": false},
+      {"dataset": "hf008", "file": "hf008-02-litter.csv", "bytes": 11833, "sha256": "881578760305b9ee582e711859e53c7658700606b56a86a9378c8ad06b56671a", "downloaded": "2026-12-27T21:29:33+00:00", "sha256_served": "881578760305b9ee582e711859e53c7658700606b56a86a9378c8ad06b56671a", "utf8_resaved": false},
+      {"dataset": "hf018", "file": "hf018-01-trace-gas.csv", "bytes": 41076, "sha256": "368884ec78980dc953994ab4f4b30d552d0ab29d9ca696992df22efc774dfb00", "downloaded": "2026-12-27T21:29:33+00:00", "sha256_served": "368884ec78980dc953994ab4f4b30d552d0ab29d9ca696992df22efc774dfb00", "utf8_resaved": false},
+      {"dataset": "hf018", "file": "hf018-03-soil-temp.csv", "bytes": 12342977, "sha256": "e3d45a239cd35f5b4a754df547e15166ab907cb11bfddc8406b79e00282a6e3f", "downloaded": "2026-12-27T21:29:34+00:00", "sha256_served": "e3d45a239cd35f5b4a754df547e15166ab907cb11bfddc8406b79e00282a6e3f", "utf8_resaved": false},
+      {"dataset": "hf036", "file": "hf036-01-tree.csv", "bytes": 117421, "sha256": "4851c1142ec2376d5c8844b5aaafe2fb8ffd0f62159db9650f69ea288d8f0288", "downloaded": "2026-12-27T21:29:35+00:00", "sha256_served": "4851c1142ec2376d5c8844b5aaafe2fb8ffd0f62159db9650f69ea288d8f0288", "utf8_resaved": false},
+      {"dataset": "hf069", "file": "hf069-04-canopy-chem.csv", "bytes": 200146, "sha256": "60ed23ee16f4891b54bdecc51846fa21a4e65c5b74160b76bb5dd3257acd2830", "downloaded": "2026-12-27T21:29:36+00:00", "sha256_served": "60ed23ee16f4891b54bdecc51846fa21a4e65c5b74160b76bb5dd3257acd2830", "utf8_resaved": false},
+      {"dataset": "hf108", "file": "hf108-01-air-soil-temp-2004-2011.csv", "bytes": 28410155, "sha256": "a7ece7a3de080b4d8aa120a788e1ed44ec773704092bc7863193471cab7158b8", "downloaded": "2026-12-27T21:29:37+00:00", "sha256_served": "a7ece7a3de080b4d8aa120a788e1ed44ec773704092bc7863193471cab7158b8", "utf8_resaved": false},
+      {"dataset": "hf162", "file": "hf162-01-plots.csv", "bytes": 4033, "sha256": "83de1e0f26f90c1f40c07ebd4234c1ffd5a05768ffa729cd16a945b770ff44ef", "downloaded": "2026-12-27T21:29:37+00:00", "sha256_served": "83de1e0f26f90c1f40c07ebd4234c1ffd5a05768ffa729cd16a945b770ff44ef", "utf8_resaved": false},
+      {"dataset": "hf253", "file": "hf253-03-coordinates.csv", "bytes": 233, "sha256": "de7ddf5f3a7179435c9bcdbd8dc7fdf5a96b9aecf070e2540b881919a814a51f", "downloaded": "2026-12-27T21:29:38+00:00", "sha256_served": "de7ddf5f3a7179435c9bcdbd8dc7fdf5a96b9aecf070e2540b881919a814a51f", "utf8_resaved": false},
+      {"dataset": "hf253", "file": "hf253-05-stems-2014.csv", "bytes": 13407924, "sha256": "1f788262ff77ba5bb24394d6674914962cd393438680c16e9d6eecba3be864cb", "downloaded": "2026-12-27T21:29:39+00:00", "sha256_served": "1f788262ff77ba5bb24394d6674914962cd393438680c16e9d6eecba3be864cb", "utf8_resaved": false},
+      {"dataset": "hf253", "file": "hf253-06-stems-2019.csv", "bytes": 12687409, "sha256": "bb48448b8a2cd920fcac7df21a352a0c70174652f11d76423b03770a565ce2e7", "downloaded": "2026-12-27T21:29:40+00:00", "sha256_served": "bb48448b8a2cd920fcac7df21a352a0c70174652f11d76423b03770a565ce2e7", "utf8_resaved": false},
+      {"dataset": "hf267", "file": "hf267-01-bird-survey.csv", "bytes": 46800, "sha256": "d5384c3a5b39974d42a9e3f7399f752503cbf36d8c18af4028ee23aa93adac6f", "downloaded": "2026-12-27T21:29:40+00:00", "sha256_served": "d5384c3a5b39974d42a9e3f7399f752503cbf36d8c18af4028ee23aa93adac6f", "utf8_resaved": false},
+      {"dataset": "hf267", "file": "hf267-02-vegetation.csv", "bytes": 4272, "sha256": "694fa4c5ae0473348d9954483acf75c018902acbe17fd0c383d87db5dce85d08", "downloaded": "2026-12-27T21:29:41+00:00", "sha256_served": "694fa4c5ae0473348d9954483acf75c018902acbe17fd0c383d87db5dce85d08", "utf8_resaved": false},
+      {"dataset": "hf297", "file": "hf297-01-pine-site-data.csv", "bytes": 146649, "sha256": "188f4438c0bef18b60ace41f9bbe88e65962a9b9c0a10512827428371140b803", "downloaded": "2026-12-27T21:29:42+00:00", "sha256_served": "188f4438c0bef18b60ace41f9bbe88e65962a9b9c0a10512827428371140b803", "utf8_resaved": false},
+      {"dataset": "hf297", "file": "hf297-02-hw-site-oak.csv", "bytes": 128909, "sha256": "00ef3f090d231a0c0c0c3c5e25ff62057f701f05dd32de66b0d1c1b97c2b0006", "downloaded": "2026-12-27T21:29:42+00:00", "sha256_served": "00ef3f090d231a0c0c0c3c5e25ff62057f701f05dd32de66b0d1c1b97c2b0006", "utf8_resaved": false},
+      {"dataset": "hf300", "file": "hf300-01-annual-m.csv", "bytes": 2149, "sha256": "b6f3268d7184fac875e123c80411ac974d3a0694399e8ca6a70816cee9faa9fa", "downloaded": "2026-12-27T21:29:43+00:00", "sha256_served": "b6f3268d7184fac875e123c80411ac974d3a0694399e8ca6a70816cee9faa9fa", "utf8_resaved": false},
+      {"dataset": "hf453", "file": "hf453-01-tree-census-2021-2024.csv", "bytes": 5524493, "sha256": "969a0cd4aca5cab7c02172624cf3ab65bbc4bcf70f9b120d0ef663a734bc446a", "downloaded": "2026-12-27T21:29:44+00:00", "sha256_served": "0b5fd6072fc5a5b5a315dca4609e3023a85430e5e24a96a2cfa3307a0d431e74", "utf8_resaved": true}
     ]
   }
 }

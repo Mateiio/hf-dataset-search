@@ -49,10 +49,35 @@ def test_a_download_with_the_wrong_checksum_replaces_nothing(release):
     assert not list(data.glob("*.part"))
 
 
+def test_fetch_unpacks_the_data_tables_and_checks_each(release, monkeypatch):
+    rel, data = release
+    src = rel / "tables-src" / "hf001"
+    src.mkdir(parents=True)
+    (src / "hf001-06-daily-m.csv").write_text("date,airt\n2001-01-01,-3.2\n", encoding="utf-8")
+    baseline._deterministic_tgz(rel / baseline.TABLES_ARCHIVE, rel / "tables-src")
+    m = baseline.load()
+    m["files"][baseline.TABLES_ARCHIVE] = {"sha256": baseline.sha256(rel / baseline.TABLES_ARCHIVE), "bytes": 1}
+    m["harvard_forest_tables"] = {"tables": [{"dataset": "hf001", "file": "hf001-06-daily-m.csv",
+                                              "sha256": baseline.sha256(src / "hf001-06-daily-m.csv")}]}
+    baseline.manifest_path().write_text(json.dumps(m), encoding="utf-8")
+    monkeypatch.setattr(baseline, "BASELINE_TABLES", data / "baseline-tables")
+    assert [r["state"] for r in baseline.check(verbose=False)] == ["missing", "missing"]
+    assert baseline.fetch() == 0
+    assert (baseline.tables_dir() / "hf001" / "hf001-06-daily-m.csv").exists()
+    assert [r["state"] for r in baseline.check(verbose=False)] == ["ok", "ok"]
+    first = (rel / baseline.TABLES_ARCHIVE).read_bytes()
+    baseline._deterministic_tgz(rel / "again.tar.gz", rel / "tables-src")
+    assert (rel / "again.tar.gz").read_bytes() == first          # the archive is reproducible
+
+
 def test_the_committed_manifest_is_complete():
     m = baseline.load()
-    assert set(m["files"]) == set(baseline.BASELINE_FILES) | {baseline.EML_ARCHIVE}
+    extra = {baseline.EML_ARCHIVE} | ({baseline.TABLES_ARCHIVE} if "harvard_forest_tables" in m else set())
+    assert set(m["files"]) == set(baseline.BASELINE_FILES) | extra
     assert all(len(f["sha256"]) == 64 for f in m["files"].values())
     pids = [p["package_id"] for p in m["edi"]["packages"]]
     assert len(pids) == len(set(pids)) and all(len(p["sha256"]) == 64 for p in m["edi"]["packages"])
     assert len(m["harvard_forest"]["datasets"]) == len({d["id"] for d in m["harvard_forest"]["datasets"]})
+    tables = m.get("harvard_forest_tables", {}).get("tables", [])
+    assert len(tables) == len({(t["dataset"], t["file"]) for t in tables})
+    assert all(len(t["sha256"]) == 64 and t["downloaded"] for t in tables)
