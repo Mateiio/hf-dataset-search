@@ -9,6 +9,11 @@
 
 DATE defaults to the newest manifest in data/baselines/.
 
+The files are published as a GitHub release only at milestones. Until a baseline's
+release is published, `fetch` stops and names the rebuild commands (REBUILD): they
+download the archives as they are today and rebuild the files, and `check` then shows
+which files differ from the baseline.
+
 The downloaded and derived data are not in git. Git holds one manifest per
 baseline, data/baselines/<date>.json:
 
@@ -46,6 +51,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -63,6 +69,14 @@ BASELINE_EML = DATA / "baseline-eml"
 TABLES_ARCHIVE = "hf-tables.tar.gz"
 BASELINE_TABLES = DATA / "baseline-tables"
 HF_TABLE_SOURCE = "https://harvardforest1.fas.harvard.edu/data/p{group:02d}/{dataset}/{file}"
+
+# Until a baseline's release is published: download today's archives and rebuild its files.
+REBUILD = """python -m hf_search.harvest --replace-baseline   # Harvard Forest EML -> data/records.json, about 6 min
+python -m hf_search.semantic --build             # its vectors (Ollama with bge-m3), about 5 min
+python -m edisearch.acquire.harvest_all          # EDI research tier (EDI access key), about 2.5 h
+python -m edisearch.index.semantic --build       # its vectors, about 3 h
+python -m edisearch.index.store --pack           # the packed EDI records and vectors
+python -m edisearch.baseline check               # which files differ from the baseline"""
 
 # The files the code reads, all in data/: name -> what it is.
 BASELINE_FILES = {
@@ -182,7 +196,23 @@ def _fetch_tables(m: dict) -> None:
 
 def fetch(date: str | None = None, force: bool = False, eml: bool = False) -> int:
     """Download every baseline file that is missing. A file that is there but different
-    (your own rebuild, say) is left alone unless force=True."""
+    (your own rebuild, say) is left alone unless force=True. Returns 0 if every file is
+    the baseline's, 1 if some are not, 2 if the baseline's release is not published."""
+    try:
+        return _fetch(date, force, eml)
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        m = load(date)
+        print(f"\nBaseline {m['baseline']} has no published release yet: its files are published at "
+              f"milestones ({e.url}).\nThe manifest {_show(manifest_path(date))} still "
+              "records what every result was computed from. To rebuild the files from the archives as they "
+              f"are today:\n\n{REBUILD}\n\nEDI files can differ where packages were revised since; "
+              "Harvard Forest files where datasets were changed in place.")
+        return 2
+
+
+def _fetch(date: str | None, force: bool, eml: bool) -> int:
     m = load(date)
     DATA.mkdir(parents=True, exist_ok=True)
     kept = []

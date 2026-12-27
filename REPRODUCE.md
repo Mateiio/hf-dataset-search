@@ -12,6 +12,8 @@ python -m edisearch.baseline fetch        # the data baseline (about 90 MB, with
 python -m pytest -q                       # every test runs offline
 ```
 
+Baselines are published as GitHub releases at milestones. Until the newest one is, `fetch` prints the commands that rebuild its files from the archives as they are today (about 6 hours, most of it EDI's download and vectors; Ollama and the EDI access key needed), and `python -m edisearch.baseline check` then shows which files differ from the baseline.
+
 `requirements-lock.txt` lists exact versions. `requirements.txt` lists looser minimum versions for everyday use. Every new run also records its Python and package versions in its `run.json`, under `environment`.
 
 ## 1. Metrics, scorecard and results pages, from the saved runs

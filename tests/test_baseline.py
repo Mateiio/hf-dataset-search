@@ -81,3 +81,14 @@ def test_the_committed_manifest_is_complete():
     tables = m.get("harvard_forest_tables", {}).get("tables", [])
     assert len(tables) == len({(t["dataset"], t["file"]) for t in tables})
     assert all(len(t["sha256"]) == 64 and t["downloaded"] for t in tables)
+
+
+def test_an_unpublished_release_names_the_rebuild_commands(release, monkeypatch, capsys):
+    import urllib.error
+
+    def not_published(url, out, sha):
+        raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
+    monkeypatch.setattr(baseline, "_download", not_published)
+    assert baseline.fetch() == 2
+    out = capsys.readouterr().out
+    assert "no published release yet" in out and "python -m edisearch.acquire.harvest_all" in out
