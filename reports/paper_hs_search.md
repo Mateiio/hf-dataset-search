@@ -6,13 +6,13 @@ Draft, December 2026. Code and data: https://github.com/Mateiio/hf-dataset-searc
 
 ## Abstract
 
-Researchers looking for ecological data must guess the words a dataset's authors used. We built a search engine over all 10,772 research data packages of the Environmental Data Initiative (EDI) that combines word matching with meaning matching (bge-m3 sentence embeddings, fused by reciprocal rank), and compared it with EDI's own portal search on 186 questions, each with one known target dataset. On questions that reuse a dataset's own words, every competent search finds almost every target (EDI 37–39 of 40; ours 38 of 40). On questions worded differently from the dataset, EDI's portal found 6 of 40 targets in its top 5 and our best hybrid 11 of 40 (sign test, p = 0.0501), and on 40 fresh datasets whose questions were written after our settings were fixed the gap narrowed to 10 against 15 (p = 0.20); neither difference was statistically significant. Having a language model (Claude Haiku) rewrite the question into dataset vocabulary and appending it to the question raised our search to 22 of 40 on the fresh set, against EDI's 10: better than EDI on 29 questions and worse on 8 (p < 0.001), with no clear loss on own-words questions. On 26 questions written by people, no search was clearly better than EDI's (12 of 26); rewriting with a larger model (Claude Sonnet, 15 of 26) is a lead that remains to be confirmed. We then used the search as the first step of an analysis agent: a language model that searches the archive, downloads tables, writes and runs its own analysis scripts, and reports an answer. On three questions a Harvard Forest scientist reported researchers actually ask, the agent with Claude Opus 5.5 finished 15 of 15 runs at $0.16–0.33 each; the canopy nitrogen question gave the same result in all five repeats (4 of 5 in the second batch), the soil temperature question the same direction but not always from the same record (4 of 5 runs led with the same one; 3 of 5 in a second batch with a trend tool added), and the spatial question (recent canopy openings) no consistent answer; 99% of the answers' numbers were traceable to script output. A free local model (gpt-oss:20b) finished 7 of 18 runs. Most remaining errors come from choosing the wrong dataset and from data problems the agent does not detect, which points to where expert review is still needed.
+Researchers looking for ecological data must guess the words a dataset's authors used. We built a search engine over all 10,772 research data packages of the Environmental Data Initiative (EDI) that combines word matching with meaning matching (bge-m3 sentence embeddings, fused by reciprocal rank), and compared it with EDI's own portal search on 186 questions, each with one known target dataset. On questions that use terms from a dataset's metadata, every competent search finds almost every target (EDI 37–39 of 40; ours 38 of 40). On paraphrased questions, EDI's portal found 6 of 40 targets in its top 5 and our best hybrid 11 of 40 (sign test, p = 0.0501), and on 40 fresh datasets whose questions were written after our settings were fixed the gap narrowed to 10 against 15 (p = 0.20); neither difference was statistically significant. Having a language model (Claude Haiku) rewrite the question into dataset vocabulary and appending it to the question raised our search to 22 of 40 on the fresh set, against EDI's 10: better than EDI on 29 questions and worse on 8 (p < 0.001), with no significant loss on questions in metadata terms. On 26 questions curated by the author with AI assistance, no search was significantly better than EDI's (12 of 26); rewriting with a larger model (Claude Sonnet, 15 of 26) is a lead that remains to be confirmed. We then used the search as the first step of an analysis agent: a language model that searches the archive, downloads tables, writes and runs its own analysis scripts, and reports an answer. On three questions a Harvard Forest scientist reported researchers actually ask, the agent with Claude Opus 5.5 finished 15 of 15 runs at $0.16–0.33 each; the canopy nitrogen question gave the same result in all five repeats (4 of 5 in the second batch), the soil temperature question the same direction but not always from the same record (4 of 5 runs led with the same one; 3 of 5 in a second batch with a trend tool added), and the spatial question (recent canopy openings) no consistent answer; 99% of the answers' numbers were traceable to script output. A free local model (gpt-oss:20b) finished 7 of 18 runs. Most remaining errors come from choosing the wrong dataset and from data problems the agent does not detect, which points to where expert review is still needed.
 
 ## 1. Introduction
 
-Long-term ecological research sites publish thousands of datasets. The Environmental Data Initiative (EDI) holds the data of the US Long Term Ecological Research (LTER) network and many other projects: about 10,800 current research packages from 37 publishing sites and projects. EDI publishes each dataset as a data package, which combines the data files with structured metadata in the Ecological Metadata Language (EML): a title, abstract, keywords, methods, and a description of every column of every table. In this paper, "package" and "dataset" refer to the same unit. One LTER site, Harvard Forest in Petersham, Massachusetts, publishes its datasets both in its own online archive and in EDI, where it has 460 packages.
+Long-term ecological research sites publish thousands of datasets, but relevant data are often hard to find (Gregory et al., 2020; Löffler et al., 2021b), which limits their reuse and impact. The Environmental Data Initiative (EDI) holds the data of the US Long Term Ecological Research (LTER) network and many other projects: about 10,800 current research packages from 37 publishing sites and projects. EDI publishes each dataset as a data package, which combines the data files with structured metadata in the Ecological Metadata Language (EML): a title, abstract, keywords, methods, and a description of every column of every table. In this paper, "package" and "dataset" refer to the same unit. One LTER site, Harvard Forest in Petersham, Massachusetts, publishes its datasets both in its own online archive and in EDI, where it has 460 packages.
 
-Finding a dataset is the first barrier to reusing it. Search methods fall into three broad groups. Lexical search matches the words in a query to the words in a document. Semantic search compares meaning by representing queries and documents as vectors produced by a language model. Hybrid search combines the two. The public searches of the Harvard Forest archive and of EDI are both lexical. The Harvard Forest archive's site search returns datasets whose text contains the typed string, unranked and in alphabetical order. EDI's portal uses Apache Solr, an open-source search engine. As used in the portal, it is lexical: it scores each dataset by how closely its words match those in the query and lists the highest-scoring datasets first. Because lexical search does not compare meaning, its results depend on the searcher using the same terms as the dataset's authors. For example, a search for "how much sunlight reaches the forest floor" does not find the dataset whose title contains "understory light" and "walkup tower".
+In curated data repositories of this scale, identifying relevant datasets is the first barrier to their reuse. Search methods fall into three broad groups. Lexical search matches the words in a query to the words in a document. Semantic search compares meaning by representing queries and documents as vectors produced by a language model. Hybrid search combines the two. The public searches of the Harvard Forest archive and of EDI are both lexical. The Harvard Forest archive's site search returns datasets whose text contains the typed string, unranked and in alphabetical order. EDI's portal uses Apache Solr, an open-source search engine. As used in the portal, it is lexical: it scores each dataset by how closely its words match those in the query and lists the highest-scoring datasets first. Because lexical search does not compare meaning, its results depend on the searcher using the same terms as the dataset's authors. For example, a search for "how much sunlight reaches the forest floor" does not find the dataset whose title contains "understory light" and "walkup tower".
 
 Semantic search is designed to address this limitation, and hybrid search has already been applied to dataset search elsewhere (Terrenzi et al., 2025). However, neither is available in the public searches of EDI or the Harvard Forest archive, two important sources of data for ecological research. This study brings hybrid search to EDI's 10,772 research packages and measures it against the repository's own search. Because these methods depend less on specialist terms, they could also make ecological data easier to find for researchers in other fields, educators and the general public.
 
@@ -29,38 +29,55 @@ This paper reports both parts. Section 2 describes the search engines, the test 
 
 ### 2.1 Corpus
 
-We downloaded the EML metadata of every current contributed data package in EDI, that is, packages submitted by research sites and projects: 10,772 packages from 37 sites and projects, including the 460 Harvard Forest packages. We excluded the EcoTrends and Landsat collections (about 36,000 packages), which were generated and loaded in bulk rather than submitted by a site or project. The metadata were retrieved through PASTA+, the software that runs EDI's repository (Servilla et al., 2016), using its application programming interface (API), which lets programs request records directly. All results use the data baseline of 27 December 2026, whose manifest in the repository lists every package with its version, checksum and download time (data/baselines/2026-12-27.json). Each package was parsed into a record containing its title, abstract, keywords, creators, coverage, methods, and every data table with each column's name, definition and unit: 406,680 columns in 21,843 tables, 282,928 distinct column definitions.
+We downloaded the EML metadata of every current contributed data package in EDI, that is, packages submitted by research sites and projects: 10,772 packages from 37 sites and projects, including the 460 Harvard Forest packages. We excluded the EcoTrends and Landsat collections (about 36,000 packages), which were generated and loaded in bulk rather than submitted by a site or project. The metadata were retrieved through PASTA+, the software that runs EDI's repository (Servilla et al., 2016), using its application programming interface (API), which lets programs request records directly. The code, test questions and agent runs of this study are available in a public GitHub repository, https://github.com/Mateiio/hf-dataset-search (hereafter, the project repository). For reproducibility, the data snapshot analyzed here is recorded in a manifest in the project repository, which lists every package with its version and checksum. Each package was parsed into a record containing its title, abstract, keywords, creators, coverage, methods, and every data table with each column's name, definition and unit: 406,680 columns in 21,843 tables, 282,928 distinct column definitions.
 
 ### 2.2 Search engines
 
-Five engines share one search box: two lexical (tf-idf and bm25), one semantic, and two hybrid (hybrid and hybrid-bm25).
+We implemented five search engines, all accessible through a single search interface: two lexical (tf-idf and bm25), one semantic, and two hybrid (hybrid-tf-idf and hybrid-bm25). Each engine gives every package a score for the question and lists the packages from the highest score to the lowest.
 
-- **tf-idf** (named `lexical` in the code): field-weighted TF-IDF (term frequency–inverse document frequency, which gives more weight to words that are frequent in a package but rare across packages) over each package (title weight 4, keywords 3, abstract 2, then table descriptions, file names and column names), with single words and two-word phrases. A second index holds one small document per column definition; a match there promotes the parent package.
-- **bm25:** plain Okapi BM25, a standard lexical scoring formula that also accounts for text length, over the same text, as a textbook baseline.
-- **semantic:** each package is embedded as one 1,024-dimensional vector with bge-m3 (Chen et al., 2024; run locally through Ollama, a program for running language models on one's own computer) from its title, keywords, abstract and distinct column definitions. A question is embedded the same way and packages are ranked by cosine similarity, a measure of how closely two vectors point in the same direction.
-- **hybrid** and **hybrid-bm25:** reciprocal rank fusion (Cormack et al., 2009), which combines rankings by position rather than score, of the semantic ranking with the top 60 of a lexical engine (tf-idf or bm25). A package scores
+1. **tf-idf:** field-weighted TF-IDF (term frequency–inverse document frequency, which gives more weight to words that are frequent in a package but rare across packages; Salton and Buckley, 1988) over each package, with single words and two-word phrases. The score of a package is the cosine similarity between its TF-IDF vector *d* and that of the question, *q*, which measures how closely the two vectors point in the same direction:
 
-  score = 1 / (20 + rank_semantic) + w / (20 + rank_words),
+    <p align="center" style="text-align: center"><i>score</i> = (<i>q</i> · <i>d</i>) / (‖<i>q</i>‖ ‖<i>d</i>‖)&emsp;&emsp;(1)</p>
 
-  with the word term omitted if the package is not in the lexical engine's top 60. The word weight w is 0.5 (Section 2.5).
+    Fields are weighted by repeating their text (title 4 times, keywords 3, abstract 2; table descriptions, file names and column names once). This approach, introduced for BM25 (Robertson et al., 2004), has been adapted here for TF-IDF.
 
-Everything runs on one laptop, offline once built; a typical hybrid query takes 0.6 s.
+    Column definitions are kept in a second index, because a package can have hundreds of them and they would outweigh its title in the first. Each definition is indexed separately, so a query can find a package through a single column, even when the package's title and abstract do not contain the query's words. Packages added through this second index are placed after those from the first, in max(2, ⌊<i>n</i>/4⌋) of the <i>n</i> places in a result list that are reserved for them (e.g., 15 of the 60 places hybrid-tf-idf uses). These places go to the packages with the best-matching single column definition that are not already in the list.
+
+2. **bm25:** plain Okapi BM25 (Robertson and Zaragoza, 2009), a standard lexical ranking function, as a textbook baseline. The score of a package is the sum, over the words of the question, of the word's rarity across packages multiplied by its frequency in the package:
+
+    <p align="center" style="text-align: center"><i>score</i> = Σ<sub><i>t</i></sub> ln(1 + (<i>N</i> − <i>n<sub>t</sub></i> + 0.5) / (<i>n<sub>t</sub></i> + 0.5)) · <i>f<sub>t</sub></i> (<i>k</i><sub>1</sub> + 1) / (<i>f<sub>t</sub></i> + <i>k</i><sub>1</sub> (1 − <i>b</i> + <i>b</i> <i>L</i> / <i>L</i><sub>avg</sub>))&emsp;&emsp;(2)</p>
+
+    where the sum is over the distinct words *t* of the question, *N* is the number of packages, *n<sub>t</sub>* the number of packages that contain the word, *f<sub>t</sub>* the number of times it appears in the package, *L* the length of the package's text in words, and *L*<sub>avg</sub> the average length. The parameters are set to the common values *k*<sub>1</sub> = 1.2 and *b* = 0.75. Each further repetition of a word adds less to the score, and the score is adjusted for text length, so that long texts are not favored only because they contain more words. The engine uses the same text as tf-idf, with single words only and no column-definition index.
+
+3. **semantic:** each package is embedded as one 1,024-dimensional vector with bge-m3 (Chen et al., 2024; run locally through Ollama [Ollama, 2026], a program for running language models on one's own computer) from its title, keywords, abstract and distinct column definitions. A question is embedded the same way, and the score of a package is the cosine similarity between its vector and that of the question (Equation 1).
+
+4. **hybrid-tf-idf:** combines the semantic ranking with the top 60 of tf-idf. The score of a package is computed by reciprocal rank fusion (Cormack et al., 2009), which combines rankings by position rather than score:
+
+    <p align="center" style="text-align: center"><i>score</i> = 1 / (20 + <i>r</i><sub>semantic</sub>) + <i>w</i> / (20 + <i>r</i><sub>lexical</sub>)&emsp;&emsp;(3)</p>
+
+    where *r*<sub>semantic</sub> and *r*<sub>lexical</sub> are the positions of the package in the semantic and lexical rankings (counted from 0), 20 is the fusion constant, and *w* is the word weight, set to 0.5 (Section 2.5). The second term is omitted if the package is not in the top 60 of the lexical engine.
+
+    Equation (3) is the formula of Cormack et al. (2009) with one addition, the word weight *w*, which reduces the influence of the lexical ranking. Cormack et al. used a fusion constant of 60 and reported that the choice was not critical, whereas Bruch et al. (2023) found the method to be sensitive to its parameters. The constant of 20 was carried over from an earlier version of the engine, built for the Harvard Forest archive. A smaller constant gives more influence to the first positions. With *w* = 0.5, a package ranked first by the semantic engine but missing from the lexical ranking is outscored by a package that holds the same position in both rankings only if that position is among the first 10; with a constant of 60, it would be among the first 30.
+
+5. **hybrid-bm25:** the same as hybrid-tf-idf, with the top 60 of bm25 in place of tf-idf (Equation 3).
+
+All five engines run on a single Windows laptop and require no internet connection once the indexes have been built.
 
 ### 2.3 Test questions
 
-Each question has exactly one target dataset (any revision of it counts). Questions are reported in separate groups and never pooled, because who wrote them matters.
+To evaluate the performance of the search engines, we created a test set of 186 questions. Each question is a search request that a researcher might enter, and is paired with one target dataset that the search is expected to return (any revision of that dataset is accepted; for one question, any of three datasets is accepted). For example, the target of both "crustacean zooplankton species richness in North American lakes" and "how many kinds of tiny swimming animals a lake holds depending on its size" is the dataset "Crustacean Zooplankton Species Richness in 66 North American Lakes" ([knb-lter-ntl.223](https://doi.org/10.6073/pasta/b4a10f2b96c3799838a9193ac2cf5956)): the first question uses terms from the dataset's metadata (its title, keywords and abstract), and the second paraphrases them in plain language. The engine receives only the question, and the higher it ranks the target dataset, the better its performance on that question. The test set has three parts: a curated set (26 questions) and a search tuning set (80), which were both used to tune the search settings, and a held-out set (80), which was kept aside and used only afterwards, to test the tuned settings on questions that had played no part in the tuning. The rewriting instruction (Section 2.6) was developed on the search tuning set only.
+
+The test set was developed in two stages. First, the author compiled a curated set of 26 questions with AI assistance, based on dataset metadata: 18 of them target Harvard Forest datasets and 8 target other EDI datasets, including sentences from papers that cite a dataset. This process was then streamlined and scaled up to the rest of EDI: a language model, working under the author's direction, generated 160 further questions from the metadata of 80 randomly selected datasets. These form the search tuning set and the held-out set, each with 80 questions on 40 datasets. Results are reported separately for each group, because the origin and wording of a question may affect how difficult it is.
 
 | Group | Questions | Written by | How |
 |---|---:|---|---|
-| People | 26 | People | 17 queries written for this project to test the Harvard Forest engine (10 in the datasets' own words, 7 reworded), 6 queries written for an earlier comparison with EDI's search, 3 sentences from papers citing an EDI dataset |
-| First set (development set, used to choose the settings), own words | 40 | AI | 40 EDI datasets drawn at random by code (fixed seed; not Harvard Forest; at most 4 per site; 18 sites). A query using the dataset's own terms |
-| First set, different words | 40 | AI | The same 40 datasets, asked the way a researcher who has never seen the dataset might: plain language, no title words, site names, acronyms or Latin names, places as regions |
-| Held-out set, own words | 40 | AI | 40 other datasets (new seed, none of the first set's series; 20 sites), written after the fusion weight was fixed |
-| Held-out set, different words | 40 | AI | The same 40, reworded |
+| Curated set | 26 | Author, with AI assistance | 17 questions on Harvard Forest datasets (10 in metadata terms, 7 paraphrased), 4 further questions from an earlier comparison with EDI's search, 3 sentences from papers citing an EDI dataset, and shortened versions of 2 of these sentences (all listed in Appendix B) |
+| Search tuning set, metadata terms | 40 | AI | 40 EDI datasets drawn at random by code (fixed seed; not Harvard Forest; at most 4 per site; 18 sites). Each question uses terms from the dataset's metadata |
+| Search tuning set, paraphrased | 40 | AI | The same 40 datasets, asked the way a researcher who has never seen the dataset might: plain language, no title words, site names, acronyms or Latin names, places as regions |
+| Held-out set, metadata terms | 40 | AI | 40 other datasets (new seed, none of the search tuning set's series; 20 sites), written after the fusion weight was fixed |
+| Held-out set, paraphrased | 40 | AI | The same 40 datasets, paraphrased as in the search tuning set |
 
-We refer to the different-words questions as reworded. Held-out questions were used only after all search settings were fixed.
-
-The AI-written questions were written by Claude Opus 5.5 from each dataset's title, keywords and the first 900 characters of its abstract. The held-out questions were written by a separate instance that saw only those descriptions and the rules, never any search results. Rewording was checked by **word overlap**, the share of a question's content words found in the target's title, abstract and keywords. People's 7 reworded Harvard Forest queries average 0.33 (range 0.00–0.60); we required AI reworded questions to stay at or below 0.50 and to average no more than 0.33. They average 0.25 (first set) and 0.26 (held-out set); own-words questions average 0.98 and 0.99.
+The 160 further questions were generated by Claude Opus 5.5 from each dataset's title, keywords and the first 900 characters of its abstract. The held-out questions were generated in a separate session, in which the model was given only these descriptions and the writing rules. It was not shown any search results, so the questions could not be adapted to favor a particular engine. Paraphrasing was checked by **word overlap**, the share of a question's content words found in the target's title, abstract and keywords. The 7 paraphrased Harvard Forest questions in the curated set average 0.33 (range 0.00–0.60); we required the generated paraphrased questions to stay at or below 0.50 and to average no more than 0.33. They average 0.25 (search tuning set) and 0.26 (held-out set); questions in metadata terms average 0.98 and 0.99.
 
 ### 2.4 Comparison with EDI
 
@@ -68,15 +85,15 @@ Each question was sent, on 27 December 2026, to EDI's search service (the Solr i
 
 ### 2.5 The fusion weight
 
-With equal weights (w = 1.0), the hybrid engine found only 5 of the 40 first-set reworded targets, fewer than the semantic engine alone (12). In 6 of the 7 questions where the semantic engine had the target in its top 5 and the hybrid did not, the target was missing from the lexical engine's top 60, so datasets that matched a few words scored twice and passed it. We tried w in {1.0, 0.75, 0.5, 0.35, 0.25} and fusion constants 20 and 60 on the first set, and chose w = 0.5 with constant 20. Because w was chosen on the first set, we wrote the held-out set afterwards to measure it fairly.
+With equal weights (w = 1.0), hybrid-tf-idf found only 5 of the 40 paraphrased targets of the search tuning set, fewer than the semantic engine alone (12). In 6 of the 7 questions where the semantic engine had the target in its top 5 and hybrid-tf-idf did not, the target was missing from the lexical engine's top 60, so datasets that matched a few words scored twice and passed it. We tried w in {1.0, 0.75, 0.5, 0.35, 0.25} and fusion constants 20 and 60 on the search tuning set and the curated set (106 questions), and chose w = 0.5 with constant 20. With these values hybrid-tf-idf found 11 of the 40 paraphrased targets instead of 5, and still found 38 of 40 on questions in metadata terms. Because w was chosen on these questions, we wrote the held-out set afterwards to measure it fairly.
 
 ### 2.6 Rewriting the question
 
-A language model rewrites each question into the vocabulary a dataset record would use: measured variables, method or instrument, organism group, habitat, and kind of study, keeping every place and year and inventing no site or dataset name (one fixed instruction, written once and never revised). We used Claude Haiku 5.5 and Claude Sonnet 5.5 through the API, and searched either with the rewrite alone or with the question followed by the rewrite (appended). The instruction and the two ways of searching were tried on the first set. Before running the held-out set, we fixed one primary test: Haiku, appended, hybrid-bm25; every other combination is reported as exploratory. We then ran the held-out set once, and the 26 people's questions.
+A language model rewrites each question into the vocabulary a dataset record would use: measured variables, method or instrument, organism group, habitat, and kind of study, keeping every place and year and inventing no site or dataset name (one fixed instruction, written once and never revised). We used Claude Haiku 5.5 and Claude Sonnet 5.5 through the API, and searched either with the rewrite alone or with the question followed by the rewrite (appended). The instruction and the two ways of searching were tried on the search tuning set. Before running the held-out set, we fixed one primary test: Haiku, appended, hybrid-bm25; every other combination is reported as exploratory. We then ran the held-out set once, and the 26 curated questions.
 
 ### 2.7 The analysis agent
 
-The agent (package `hf_analyst`) is a loop in which a language model calls tools until it hands in an answer, with at most 25 model turns. It has six tools. **search_datasets** is the Harvard Forest hybrid engine over the 458 datasets in Harvard Forest's own archive when the runs were made (459 at the 27 December baseline; EDI lists 460 packages), identified by codes such as hf005: the fusion of Section 2.2 with the word weight kept at 1.0 (only the EDI engines use 0.5); **describe_dataset**, a dataset's title, years, place, abstract, methods and every column with units and definitions; **load_table**, which downloads one table and shows its first rows and a summary of each column; **run_python**, which runs a script the model writes (pandas, numpy, scipy, statsmodels, matplotlib) with no network, reading only downloaded tables and writing only in its own run folder, for at most 300 s; **trend_over_years**, which takes a table, a value column, a year or date column, the rows to keep, a group column, months, years and a completeness share, and writes a plain script, saved and re-run like any run_python step, that averages groups first, leaves out incomplete years by a printed rule, and fits ordinary least squares with a Newey-West confidence interval (which allows for correlation between successive years), the Theil-Sen slope (a median slope, less affected by outliers) and the Mann-Kendall test (a rank-based test for trend); and **final_answer**, which takes the answer, whether the data can answer the question (yes, partly, no), the datasets used, figures, caveats and the main result in fixed fields, and refuses invalid dataset ids or figures. Dataset choice and analysis are left to the model. Every script, its output and every model turn are saved.
+The agent (package `hf_analyst`) is a loop in which a language model calls tools until it hands in an answer, with at most 25 model turns. It has six tools. **search_datasets** is the Harvard Forest version of hybrid-tf-idf over the 458 datasets in Harvard Forest's own archive when the runs were made (459 in the data snapshot; EDI lists 460 packages), identified by codes such as hf005: the fusion of Section 2.2 with the word weight kept at 1.0 (only the EDI engines use 0.5); **describe_dataset**, a dataset's title, years, place, abstract, methods and every column with units and definitions; **load_table**, which downloads one table and shows its first rows and a summary of each column; **run_python**, which runs a script the model writes (pandas, numpy, scipy, statsmodels, matplotlib) with no network, reading only downloaded tables and writing only in its own run folder, for at most 300 s; **trend_over_years**, which takes a table, a value column, a year or date column, the rows to keep, a group column, months, years and a completeness share, and writes a plain script, saved and re-run like any run_python step, that averages groups first, leaves out incomplete years by a printed rule, and fits ordinary least squares with a Newey-West confidence interval (which allows for correlation between successive years), the Theil-Sen slope (a median slope, less affected by outliers) and the Mann-Kendall test (a rank-based test for trend); and **final_answer**, which takes the answer, whether the data can answer the question (yes, partly, no), the datasets used, figures, caveats and the main result in fixed fields, and refuses invalid dataset ids or figures. Dataset choice and analysis are left to the model. Every script, its output and every model turn are saved.
 
 As examples, we ran three questions provided by a Harvard Forest scientist, word for word:
 
@@ -96,69 +113,71 @@ As examples, we ran three questions provided by a Harvard Forest scientist, word
 
 Found = target in the top 5. Higher/lower = questions where our engine ranked the target above/below EDI.
 
-**People's questions (26).** EDI found 12.
+**Curated set (26).** EDI found 12.
 
 | Our engine | Found | Higher | Lower | Same | p | Verdict |
 |---|---:|---:|---:|---:|---:|---|
 | tf-idf | 8 | 8 | 10 | 8 | 0.81 | not significant |
 | bm25 | 10 | 7 | 8 | 11 | 1.00 | not significant |
 | semantic | 7 | 9 | 11 | 6 | 0.82 | not significant |
-| hybrid | 9 | 10 | 9 | 7 | 1.00 | not significant |
+| hybrid-tf-idf | 9 | 10 | 9 | 7 | 1.00 | not significant |
 | hybrid-bm25 | 10 | 12 | 9 | 5 | 0.66 | not significant |
 
-**First set, own words (40).** EDI found 37.
+**Search tuning set, metadata terms (40).** EDI found 37.
 
 | Our engine | Found | Higher | Lower | Same | p | Verdict |
 |---|---:|---:|---:|---:|---:|---|
 | tf-idf | 33 | 2 | 10 | 28 | 0.04 | significantly worse than EDI |
 | bm25 | 36 | 3 | 10 | 27 | 0.09 | not significant |
 | semantic | 38 | 3 | 1 | 36 | 0.63 | not significant |
-| hybrid | 38 | 3 | 4 | 33 | 1.00 | not significant |
+| hybrid-tf-idf | 38 | 3 | 4 | 33 | 1.00 | not significant |
 | hybrid-bm25 | 38 | 3 | 2 | 35 | 1.00 | not significant |
 
-**First set, different words (40).** EDI found 6.
+**Search tuning set, paraphrased (40).** EDI found 6.
 
 | Our engine | Found | Higher | Lower | Same | p | Verdict |
 |---|---:|---:|---:|---:|---:|---|
 | tf-idf | 2 | 5 | 19 | 16 | 0.007 | significantly worse than EDI |
 | bm25 | 2 | 9 | 16 | 15 | 0.23 | not significant |
 | semantic | 12 | 20 | 11 | 9 | 0.15 | not significant |
-| hybrid | 11 | 21 | 10 | 9 | 0.07 | not significant |
+| hybrid-tf-idf | 11 | 21 | 10 | 9 | 0.07 | not significant |
 | hybrid-bm25 | 11 | 22 | 10 | 8 | 0.0501 | not significant |
 
-**Held-out set, different words (40).** EDI found 10.
+**Held-out set, paraphrased (40).** EDI found 10.
 
 | Our engine | Found | Higher | Lower | Same | p | Verdict |
 |---|---:|---:|---:|---:|---:|---|
 | tf-idf | 3 | 6 | 20 | 14 | 0.009 | significantly worse than EDI |
 | bm25 | 4 | 8 | 15 | 17 | 0.21 | not significant |
 | semantic | 13 | 20 | 10 | 10 | 0.10 | not significant |
-| hybrid | 15 | 17 | 12 | 11 | 0.46 | not significant |
+| hybrid-tf-idf | 15 | 17 | 12 | 11 | 0.46 | not significant |
 | hybrid-bm25 | 15 | 19 | 11 | 10 | 0.20 | not significant |
 
-**Held-out set, own words (40).** EDI found 39; our engines 35–38. Only tf-idf was significantly worse than EDI (3 higher, 13 lower, p = 0.02); the differences for the others were not significant.
+**Held-out set, metadata terms (40).** EDI found 39; our engines 35–38. Only tf-idf was significantly worse than EDI (3 higher, 13 lower, p = 0.02); the differences for the others were not significant.
 
-Even on the first set our advantage on reworded questions was not significant (p = 0.0501). On the held-out datasets EDI itself found more reworded targets (10, against 6 on the first set), and our advantage was again not significant (p = 0.20): the first-set result was partly a property of those 40 datasets.
+Even on the search tuning set our advantage on paraphrased questions was not significant (p = 0.0501). On the held-out datasets EDI itself found more targets of paraphrased questions (10, against 6 on the search tuning set), and our advantage was again not significant (p = 0.20): the result on the search tuning set was partly a property of those 40 datasets.
+
+Once the indexes were loaded, a typical hybrid query took approximately 0.6 s on the laptop described in Section 2.2.
 
 ### 3.2 The fusion weight on new questions
 
 ![Figure 1](figures/fig1-found-in-top5.png)
 
-*Figure 1. Share of questions whose target dataset is in the top 5, for EDI's portal and two of our engines, by question group. Own-words questions are easy for every search; different-words questions separate them.*
+*Figure 1. Share of questions whose target dataset is in the top 5, for EDI's portal and two of our engines, by question group. Questions in metadata terms are easy for every search; paraphrased questions separate them.*
 
 
 On the held-out set, written after w was fixed, we compared w = 1.0 with w = 0.5:
 
-| Engine | Reworded: found, w 1.0 → 0.5 | Target ranked higher / lower with w = 0.5 | p | Own words: found, w 1.0 → 0.5 |
+| Engine | Paraphrased: found, w 1.0 → 0.5 | Target ranked higher / lower with w = 0.5 | p | Metadata terms: found, w 1.0 → 0.5 |
 |---|---:|---:|---:|---:|
-| hybrid | 13 → 15 | 21 / 2 | < 0.001 | 38 → 38 |
+| hybrid-tf-idf | 13 → 15 | 21 / 2 | < 0.001 | 38 → 38 |
 | hybrid-bm25 | 13 → 15 | 15 / 3 | 0.008 | 38 → 38 |
 
-The lower weight moves the target up far more often than down, and does not hurt own-words questions. The gain in the top 5 (+2 of 40) is smaller than on the set used to choose the weight (+6 for hybrid), as expected when a setting is tuned on its test. On the people's questions the change cost the hybrid one Harvard Forest own-words question and hybrid-bm25 two.
+The lower weight moves the target up far more often than down, and does not hurt questions in metadata terms. The gain in the top 5 (+2 of 40) is smaller than on the set used to choose the weight (+6 for hybrid-tf-idf), as expected when a setting is tuned on its test. On the curated set the change cost hybrid-tf-idf one Harvard Forest question in metadata terms and hybrid-bm25 two.
 
 ![Figure 2](figures/fig2-fusion-weight.png)
 
-*Figure 2. Different-words targets in the top 5 (of 40) by the two hybrids at word weight 1.0 and 0.5. Left: the set the weight was chosen on. Right: 40 new datasets, questions written after the weight was fixed.*
+*Figure 2. Targets of paraphrased questions in the top 5 (of 40) by the two hybrids at word weight 1.0 and 0.5. Left: the set the weight was chosen on. Right: 40 new datasets, questions written after the weight was fixed.*
 
 ### 3.3 Rewriting the question
 
@@ -166,18 +185,18 @@ Targets found in the top 5 by hybrid-bm25. Higher/lower compares each question's
 
 | Questions | No rewriting | Haiku, appended | Higher / lower | p | Sonnet, appended | Higher / lower | p |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| First set, different words (40; development) | 11 | 21 | 26 / 4 | < 0.001 | 24 | 28 / 7 | < 0.001 |
-| **Held-out set, different words (40; test)** | 15 | **22** | 22 / 8 | **0.016** | 26 | 21 / 5 | 0.003 |
-| Held-out set, own words (40) | 38 | 38 | 4 / 3 | 1.00 | 36 | 2 / 9 | 0.07 |
-| People's questions (26) | 10 | 9 | 13 / 9 | 0.52 | 15 | 15 / 4 | 0.019 |
+| Search tuning set, paraphrased (40) | 11 | 21 | 26 / 4 | < 0.001 | 24 | 28 / 7 | < 0.001 |
+| **Held-out set, paraphrased (40; test)** | 15 | **22** | 22 / 8 | **0.016** | 26 | 21 / 5 | 0.003 |
+| Held-out set, metadata terms (40) | 38 | 38 | 4 / 3 | 1.00 | 36 | 2 / 9 | 0.07 |
+| Curated set (26) | 10 | 9 | 13 / 9 | 0.52 | 15 | 15 / 4 | 0.019 |
 
 ![Figure 3](figures/fig3-rewrite.png)
 
 *Figure 3. Targets in the top 5 with hybrid-bm25, without rewriting and with a Haiku or Sonnet rewrite appended to the question.*
 
-Against EDI's portal on the same held-out reworded questions (EDI found 10), our hybrid-bm25 with the Haiku rewrite appended ranked the target higher on 29 questions and lower on 8 (p < 0.001); with Sonnet, 29 and 6 (p < 0.001). On held-out own-words questions (EDI found 39) Haiku appended was not significantly different from EDI (38 found; 3 higher / 6 lower, p = 0.51) and Sonnet appended was significantly worse (36 found; 2 / 10, p = 0.04), and on the people's questions neither differed significantly from EDI (EDI 12; Haiku 9, 13 higher / 9 lower, p = 0.52; Sonnet 15, 14 / 7, p = 0.19).
+Against EDI's portal on the same held-out paraphrased questions (EDI found 10), our hybrid-bm25 with the Haiku rewrite appended ranked the target higher on 29 questions and lower on 8 (p < 0.001); with Sonnet, 29 and 6 (p < 0.001). On held-out questions in metadata terms (EDI found 39) Haiku appended was not significantly different from EDI (38 found; 3 higher / 6 lower, p = 0.51) and Sonnet appended was significantly worse (36 found; 2 / 10, p = 0.04), and on the curated set neither differed significantly from EDI (EDI 12; Haiku 9, 13 higher / 9 lower, p = 0.52; Sonnet 15, 14 / 7, p = 0.19).
 
-The primary test held: on held-out reworded questions, appending a Haiku rewrite raised the targets found from 15 to 22 of 40 (p = 0.016) without losing any own-words question. Searching with the rewrite alone was riskier: it dropped the question's exact words, and with Sonnet own-words questions fell from 38 to 29–30 found. On the people's questions the primary setup made no significant difference; Sonnet appended found 15 of 26 against 10 without rewriting and EDI's 12, but this was one of 15 combinations examined and is a lead to confirm, not a result. All rewrites of 186 questions by both models used about 86,000 input and 27,000 output tokens, a cost of cents.
+The primary test held: on held-out paraphrased questions, appending a Haiku rewrite raised the targets found from 15 to 22 of 40 (p = 0.016) without losing any question in metadata terms. Searching with the rewrite alone was riskier: it dropped the question's exact words, and with Sonnet the questions in metadata terms fell from 38 to 29–30 found. On the curated set the primary setup made no significant difference; Sonnet appended found 15 of 26 against 10 without rewriting and EDI's 12, but this was one of 15 combinations examined and is a lead to confirm, not a result. All rewrites of 186 questions by both models used about 86,000 input and 27,000 output tokens, a cost of cents.
 
 ### 3.4 The analysis agent on the three example questions
 
@@ -208,35 +227,44 @@ Other measured properties:
 
 ## 4. Discussion
 
-**Semantic search alone found more reworded targets than EDI's lexical search, but the lead was not significant and was smaller on the held-out set.** When a question shares the dataset's words, EDI's lexical search is hard to beat: none of our engines was significantly better, and tf-idf was significantly worse. On reworded questions our hybrid's lead was not significant on the first set (11 against 6) or on the held-out datasets (15 against 10); with the question rewritten and appended it was large on both (21 against 6, and 22 against 10). On questions written by people, 26 is too few to separate any engine from EDI; the people's questions mix both kinds of wording. The practical conclusion is a hybrid, not a replacement: keep the lexical engine's precision on exact terms and add semantic search for everything else.
+**On paraphrased questions, semantic search alone found more targets than EDI's lexical search, but the lead was not significant and was smaller on the held-out set.** When a question uses terms from the dataset's metadata, EDI's lexical search is hard to beat: none of our engines was significantly better, and tf-idf was significantly worse. On paraphrased questions our hybrid's lead was not significant on the search tuning set (11 against 6) or on the held-out datasets (15 against 10); with the question rewritten and appended it was large on both (21 against 6, and 22 against 10). The curated set, with 26 questions, is too small to separate any engine from EDI, and it mixes both kinds of wording. The practical conclusion is a hybrid, not a replacement: keep the lexical engine's precision on exact terms and add semantic search for everything else.
 
-**Plain rank fusion can undo the gain.** Equal weights assume both rankings are equally reliable; on reworded questions they are not: the lexical engine's top 60 rarely contains the target, and its partial matches outvote the semantic engine's correct answer. Halving the word weight fixed most of this. The held-out set shows the effect is real (the target moves up in 21 of 23 changed questions for the hybrid), and also that the first estimate was optimistic (+2 instead of +6 found in the top 5). We therefore treat the held-out results as the main estimate.
+**Plain rank fusion can undo the gain.** Equal weights assume both rankings are equally reliable; on paraphrased questions they are not: the lexical engine's top 60 rarely contains the target, and its partial matches outvote the semantic engine's correct answer. Halving the word weight fixed most of this. The held-out set shows the effect is real (the target moves up in 21 of 23 changed questions for hybrid-tf-idf), and also that the first estimate was optimistic (+2 instead of +6 found in the top 5). We therefore treat the held-out results as the main estimate.
 
-**Rewriting the question closes much of the remaining gap.** A cheap model that translates the question into the vocabulary of dataset records, appended to the question rather than replacing it, found more than half, on questions written after the method was fixed. Appending matters: the original words still carry exact names and places, and a rewrite alone can lose them. The people's questions did not improve with the cheaper model, which suggests that AI-written reworded questions are easier for an AI rewriter to undo than real ones; more people's questions are needed. Some remaining failures are near-duplicates (the same survey another year), which one-target scoring counts as misses. Scale also matters: the 10 Harvard Forest own-words benchmark queries find their target for 9–10 of 10 among the 460 Harvard Forest packages, but 3–8 of 10 among all of EDI, mostly because they do not name the site.
+**Rewriting the question closes much of the remaining gap.** A cheap model that translates the question into the vocabulary of dataset records, appended to the question rather than replacing it, found more than half, on questions written after the method was fixed. Appending matters: the original words still carry exact names and places, and a rewrite alone can lose them. The curated questions did not improve with the cheaper model, which suggests that fully AI-generated paraphrases are easier for an AI rewriter to undo than curated questions; more questions from researchers are needed. Some remaining failures are near-duplicates (the same survey another year), which one-target scoring counts as misses. Scale also matters: the 10 Harvard Forest questions in metadata terms find their target for 9–10 of 10 among the 460 Harvard Forest packages, but 3–8 of 10 among all of EDI, mostly because they do not name the site.
 
 **The agent is useful on two of three questions, and its errors are the instructive part.** On canopy nitrogen, Opus picked the right data and gave the same result in every repeat on 5 December and in 4 of 5 on 10 December; on soil temperature, every run found warming from the right kinds of data, but runs differed in which record they led with. Nearly every number was traceable to a script. Its two weaknesses are the ones a domain expert would catch first: choosing among candidate datasets (4 of 5 soil runs on 5 December, and 2 of 5 on 10 December, led with a 23-year station record for a 30-year question; 3 of 5 openings runs used a dataset that cannot locate openings), and data problems that are not in the metadata (the hf005 date error). Neither is detected by checks that only verify the arithmetic: a run can trace every number to a script and still answer from the wrong rows. This is why we built measures of dataset choice, agreement across repeats and data sanity, and why expert judgment remains the reference.
 
-**Limits.** 160 of the 186 search questions were written by one AI model, which read each dataset before writing; a different writer, or a researcher who has never seen the dataset, would phrase questions differently. The search was also not tested with users from outside ecology, so its benefit to them remains to be measured. The rewrites come from Claude models too, so the AI-written questions and their rewrites share a writer family, which may flatter rewriting. Each question has one target. The agent was tested on three questions, which shows behaviour but supports no general claim; its dataset grades, main results and known issues come from AI judges and have not yet been reviewed by a person; methods and data problems are detected by code patterns, which can miss or over-count. Our engines do not index methods, people or place names, which EDI's portal does. All code, questions, rankings and agent runs are in the repository and can be rerun.
+**Limits.** All 186 search questions were based on existing datasets and written with AI assistance, except for sentences taken from papers, and 160 of them were generated by a single AI model from each dataset's metadata; a researcher who has never seen the dataset would phrase questions differently. The search was also not tested with users from outside ecology, so its benefit to them remains to be measured. The rewrites come from Claude models too, so the AI-generated questions and their rewrites share a writer family, which may flatter rewriting. Each question has one target. The agent was tested on three questions, which shows behaviour but supports no general claim; its dataset grades, main results and known issues come from AI judges and have not yet been reviewed by a person; methods and data problems are detected by code patterns, which can miss or over-count. Our engines do not index methods, people or place names, which EDI's portal does. All code, questions, rankings and agent runs are in the project repository and can be rerun.
 
-**Next steps.** (1) Relevance judgments from a Harvard Forest scientist on the three questions: which datasets they would accept as answers, to replace the AI judges. (2) More questions written by people, especially from citing papers, so the people's group can separate engines. (3) Rewriting with a larger model on a new set of people's questions, to confirm the lead above, and rewriting as an option in the search page. (4) Ways for the agent to choose between candidate records: the trend tool made the analysis uniform (autocorrelation checked in every run) but did not settle which soil record leads. (5) Further studies are needed to test the agent on a wider range of questions and topics, including questions that the archive's data cannot answer, to establish how well it works beyond the three examples.
+**Next steps.** (1) Relevance judgments from a Harvard Forest scientist on the three questions: which datasets they would accept as answers, to replace the AI judges. (2) More questions from researchers and from citing papers, written without AI assistance, so that this group is large enough to separate the engines. (3) Rewriting with a larger model on a new set of such questions, to confirm the lead above, and rewriting as an option in the search page. (4) Ways for the agent to choose between candidate records: the trend tool made the analysis uniform (autocorrelation checked in every run) but did not settle which soil record leads. (5) Further studies are needed to test the agent on a wider range of questions and topics, including questions that the archive's data cannot answer, to establish how well it works beyond the three examples.
 
 ## Acknowledgements
 
 We thank a Harvard Forest scientist for the three test questions and for guidance on the Harvard Forest data.
 
-**Author contributions and use of AI.** The author designed the study, developed the search engines and the analysis agent, and made the research, data and modelling decisions. Claude Code, Anthropic's coding assistant running Claude Opus 5.5, was used under the author's direction to write and revise parts of the code and tests, run analyses, produce figures, and help draft and edit the text. Every number in the paper is produced by the code and data in the repository. The author reviewed the code, results and text, and takes full responsibility for the content. The AI-written test questions are identified as such throughout.
+**Author contributions and use of AI.** The author designed the study, developed the search engines and the analysis agent, and made the research, data and modelling decisions. Claude Code, Anthropic's coding assistant running Claude Opus 5.5, was used under the author's direction to write and revise parts of the code and tests, run analyses, produce figures, and help draft and edit the text. Every number in the paper is produced by the code and data in the project repository. The author reviewed the code, results and text, and takes full responsibility for the content. The test questions were written with AI assistance or generated by AI, as described in Section 2.3.
 
 ## References
 
 - Kolyada, N., Potthast, M., Stein, B. (2025). A Test Collection for Dataset Retrieval. ECIR 2025.
-- Löffler, F., et al. (2021). A Test Collection for Dataset Retrieval in Biodiversity Research. Research Ideas and Outcomes.
-- Löffler, F., et al. (2021). Dataset search in biodiversity research: do metadata in data repositories reflect scholarly information needs? PLOS ONE.
+- Löffler, F., et al. (2021a). A Test Collection for Dataset Retrieval in Biodiversity Research. Research Ideas and Outcomes.
+- Löffler, F., Wesp, V., König-Ries, B., Klan, F. (2021b). Dataset search in biodiversity research: do metadata in data repositories reflect scholarly information needs? PLOS ONE, 16(3), e0246099. doi:10.1371/journal.pone.0246099.
+- Gregory, K., Groth, P., Scharnhorst, A., Wyatt, S. (2020). Lost or found? Discovering data needed for research. Harvard Data Science Review, 2(2). doi:10.1162/99608f92.e38165eb.
 - Building a Test Collection for Social Science Dataset Retrieval (2026). CHIIR 2026. doi:10.1145/3786304.3787949.
 - Rahmani, H. A., Craswell, N., Yilmaz, E., Mitra, B., Campos, D. (2024). Synthetic Test Collections for Retrieval Evaluation.
 - Terrenzi, et al. (2025). Hybrid BM25 and dense retrieval with reciprocal rank fusion for dataset search.
-- Cormack, G. V., Clarke, C. L. A., Büttcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. SIGIR 2009.
+- Ollama (2026). Ollama (version 0.40.21) [Computer software]. https://github.com/ollama/ollama.
+- Robertson, S., Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. Foundations and Trends in Information Retrieval, 3(4), 333–389. doi:10.1561/1500000019.
+- Robertson, S., Zaragoza, H., Taylor, M. (2004). Simple BM25 extension to multiple weighted fields. CIKM 2004, 42–49. doi:10.1145/1031171.1031181.
+- Salton, G., Buckley, C. (1988). Term-weighting approaches in automatic text retrieval. Information Processing & Management, 24(5), 513–523. doi:10.1016/0306-4573(88)90021-0.
+- Cormack, G. V., Clarke, C. L. A., Büttcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. SIGIR 2009, 758–759. doi:10.1145/1571941.1572114.
+- Bruch, S., Gai, S., Ingber, A. (2023). An analysis of fusion functions for hybrid retrieval. ACM Transactions on Information Systems, 42(1), 20. doi:10.1145/3596512.
 - Servilla, M., Brunt, J., Costa, D., McGann, J., Waide, R. (2016). The contribution and reuse of LTER data in the Provenance Aware Synthesis Tracking Architecture (PASTA) data repository. Ecological Informatics.
 - Chen, J., Xiao, S., Zhang, P., Luo, K., Lian, D., Liu, Z. (2024). M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text Embeddings Through Self-Knowledge Distillation. Findings of the Association for Computational Linguistics: ACL 2024, 2318–2335. doi:10.18653/v1/2024.findings-acl.137.
+- Holbrook, S. J., Adam, T. C., Edmunds, P. J., Schmitt, R. J., Carpenter, R. C., Brooks, A. J., Lenihan, H. S., Briggs, C. J. (2018). Recruitment drives spatial variation in recovery rates of resilient coral reefs. Scientific Reports, 8, 7338. doi:10.1038/s41598-018-25414-8.
+- Kirchner, J. W., Allen, S. T. (2020). Seasonal partitioning of precipitation between streamflow and evapotranspiration, inferred from end-member splitting analysis. Hydrology and Earth System Sciences, 24, 17–39. doi:10.5194/hess-24-17-2020.
+- Moore, A. C. (2023). A call to expand global change research in LTER coastal wetlands. EcoEvoRxiv (preprint). doi:10.32942/X2Z31Q.
 
 ## Appendix A. Abbreviations
 
@@ -249,3 +277,53 @@ We thank a Harvard Forest scientist for the three test questions and for guidanc
 | LTER | Long Term Ecological Research |
 | PASTA+ | The software and API behind EDI's repository |
 | TF-IDF | Term frequency–inverse document frequency |
+
+## Appendix B. The curated questions
+
+The 26 questions of the curated set (Section 2.3), with the dataset each one is expected to return. Datasets are identified by their EDI series; each link leads to the revision in our data snapshot. "Matching metadata" quotes the parts of the dataset's metadata record that the question refers to. Any of the three datasets listed is accepted for question 4; its metadata strings are quoted in the same order. Questions are printed exactly as they were searched, including spacing errors from the text extraction in questions 23 and 25.
+
+**B1. Harvard Forest datasets, in metadata terms (10 questions)**
+
+| No. | Question | Target dataset | Matching metadata |
+|---:|---|---|---|
+| 1 | 30-minute below-canopy understory PAR at the EMS tower | [knb-lter-hfr.206](https://doi.org/10.6073/pasta/43f37233c7c9ee1513d674ea2a0510c7), Microclimate at Harvard Forest HEM, LPH and EMS Towers since 2005 | "forest understory PAR at 1 m height"; "EMS Towers" |
+| 2 | microclimate at the hemlock and upper-slope towers | [knb-lter-hfr.206](https://doi.org/10.6073/pasta/43f37233c7c9ee1513d674ea2a0510c7), Microclimate at Harvard Forest HEM, LPH and EMS Towers since 2005 | "Hemlock microclimate"; "Microclimate at Harvard Forest HEM, LPH and EMS Towers" |
+| 3 | microclimate at the hardwood walk-up tower | [knb-lter-hfr.282](https://doi.org/10.6073/pasta/28a6484059ff4619a24d064483bfd23d), Microclimate at Harvard Forest HDW Tower since 2014 | "HDW (Hardwood) microclimate and walkup tower" |
+| 4 | measured direct and diffuse solar radiation | [knb-lter-hfr.249](https://doi.org/10.6073/pasta/763bb2443c8e15ba88e6a895cf44b381), Radiometric and Meteorological Data from Harvard Forest Barn Tower 2011-2017; [knb-lter-hfr.4](https://doi.org/10.6073/pasta/56c6fe02a07e8a8aaff44a43a9d9a6a5), Canopy-Atmosphere Exchange of Carbon, Water and Energy at Harvard Forest EMS Tower since 1991; [knb-lter-hfr.102](https://doi.org/10.6073/pasta/f3adbe87e7e506c720d0d9ee91d2b6c4), Radiation Measurements at Harvard Forest EMS Tower 1991-2007 | "total (=sum of direct and diffuse components)"; "diffuse component of PAR at 29 meters"; "solar radiation" |
+| 5 | eddy covariance net ecosystem exchange carbon flux tower | [knb-lter-hfr.4](https://doi.org/10.6073/pasta/56c6fe02a07e8a8aaff44a43a9d9a6a5), Canopy-Atmosphere Exchange of Carbon, Water and Energy at Harvard Forest EMS Tower since 1991 | "eddy covariance"; "net ecosystem exchange" |
+| 6 | leaf area index measured at HEM and LPH towers | [knb-lter-hfr.150](https://doi.org/10.6073/pasta/ed73b2b6a0bf3475001f2d6bf35f80a6), Leaf Area Index at Harvard Forest HEM and LPH Towers since 1998 | "Leaf Area Index at Harvard Forest HEM and LPH Towers" |
+| 7 | biomass inventory biometric plots EMS tower coarse woody debris | [knb-lter-hfr.69](https://doi.org/10.6073/pasta/83d7c9df96f1a151b5375662d81784ad), Biomass Inventories at Harvard Forest EMS Tower since 1993 | "biometric plots in the footprint of the EMS tower"; "coarse woody debris" |
+| 8 | harmonized Landsat Sentinel vegetation indices NDVI EVI2 | [knb-lter-hfr.365](https://doi.org/10.6073/pasta/9d868526ee6ea8618d5096f5a64d6089), Spectral Vegetation Indices from Harmonized Landsat and Sentinel-2 Data for Harvard Forest 2015-2020 | "Harmonized Landsat and Sentinel-2 Data"; "(EVI2, NDVI, NIRV)" |
+| 9 | spectral vegetation indices at 30 m resolution for plots | [knb-lter-hfr.365](https://doi.org/10.6073/pasta/9d868526ee6ea8618d5096f5a64d6089), Spectral Vegetation Indices from Harmonized Landsat and Sentinel-2 Data for Harvard Forest 2015-2020 | "Spectral Vegetation Indices"; "vegetation index for this plot" |
+| 10 | plot coordinates latitude longitude for long-term research sites | [knb-lter-hfr.375](https://doi.org/10.6073/pasta/836870e77aeffcf7e4959db5490bc138), Long-Term Field Research Sites at Harvard Forest since 1937 | "Long-Term Field Research Sites"; "latitude in decimal degrees" |
+
+**B2. Harvard Forest datasets, paraphrased (7 questions).** The last column gives the question in B1 that asks for the same data.
+
+| No. | Question | Target dataset | Matching metadata | Same data as |
+|---:|---|---|---|---|
+| 11 | light below the canopy | [knb-lter-hfr.206](https://doi.org/10.6073/pasta/43f37233c7c9ee1513d674ea2a0510c7), Microclimate at Harvard Forest HEM, LPH and EMS Towers since 2005 | "forest understory PAR at 1 m height" | 1 |
+| 12 | how much sunlight reaches the forest floor | [knb-lter-hfr.206](https://doi.org/10.6073/pasta/43f37233c7c9ee1513d674ea2a0510c7), Microclimate at Harvard Forest HEM, LPH and EMS Towers since 2005 | "photosynthetically active radiation (PAR)"; "forest understory PAR at 1 m height" | 1 |
+| 13 | cloudy versus clear sky sunlight split | [knb-lter-hfr.249](https://doi.org/10.6073/pasta/763bb2443c8e15ba88e6a895cf44b381), Radiometric and Meteorological Data from Harvard Forest Barn Tower 2011-2017 | "total (=sum of direct and diffuse components)" | 4 |
+| 14 | carbon dioxide breathing in and out of the forest | [knb-lter-hfr.4](https://doi.org/10.6073/pasta/56c6fe02a07e8a8aaff44a43a9d9a6a5), Canopy-Atmosphere Exchange of Carbon, Water and Energy at Harvard Forest EMS Tower since 1991 | "Canopy-Atmosphere Exchange of Carbon"; "net ecosystem exchange" | 5 |
+| 15 | how much leaf material falls each autumn | [knb-lter-hfr.151](https://doi.org/10.6073/pasta/f4e89abef140b70b3e073512ac81007d), Litterfall at Harvard Forest HEM and LPH Towers since 2002 | "Litterfall"; "leaves and fine twigs that abscise each year" | none |
+| 16 | satellite greenness of the forest over time | [knb-lter-hfr.365](https://doi.org/10.6073/pasta/9d868526ee6ea8618d5096f5a64d6089), Spectral Vegetation Indices from Harmonized Landsat and Sentinel-2 Data for Harvard Forest 2015-2020 | "Spectral Vegetation Indices"; "Landsat and Sentinel-2" | 8, 9 |
+| 17 | where exactly are the research plots located | [knb-lter-hfr.375](https://doi.org/10.6073/pasta/836870e77aeffcf7e4959db5490bc138), Long-Term Field Research Sites at Harvard Forest since 1937 | "locations of most long-term research studies" | 10 |
+
+**B3. Questions from an earlier comparison with EDI's search (4 questions)**
+
+| No. | Question | Target dataset | Matching metadata |
+|---:|---|---|---|
+| 18 | understory light sensors at the walk-up tower | [knb-lter-hfr.206](https://doi.org/10.6073/pasta/43f37233c7c9ee1513d674ea2a0510c7), Microclimate at Harvard Forest HEM, LPH and EMS Towers since 2005 | "understory PAR sensors"; "walkup tower" |
+| 19 | weekly temperature profiles in a lake | [edi.552](https://doi.org/10.6073/pasta/7b67399344129afc63cd57e99e778160), Weekly and high frequency temperature profile data and Secchi depth, Mohonk Lake, NY, USA, 1985 to 2017 | "Weekly and high frequency temperature profile data"; "Lake profiles" |
+| 20 | citizen collected secchi depth measurements upper midwest | [knb-lter-ntl.300](https://doi.org/10.6073/pasta/f37505aaaa55ddb812cc4b3dc6da87f2), Upper Midwest Great Lakes Region Citizen Secchi Data 1938 - 2012 | "Upper Midwest Great Lakes Region Citizen Secchi Data"; "secchi depth" |
+| 21 | coral community structure photoquadrats fore reef | [knb-lter-mcr.4](https://doi.org/10.6073/pasta/65f9aad0f4332a144238593e28be395d), MCR LTER: Coral Reef: Long-term Population and Community Dynamics: Corals, ongoing since 2005 | "Photoquadrats"; "coral community structure of the fringing, and outer reef habitats" |
+
+**B4. Sentences from papers that cite an EDI dataset (3 sentences and 2 shortened versions)**
+
+| No. | Question | Target dataset | Matching metadata | Source of the sentence |
+|---:|---|---|---|---|
+| 22 | As a proof-of-concept demonstration, here we apply endmember splitting analysis to Campbell and Green’s (2019) measurements of δ18O and δ2H at Hubbard Brook Experimental Forest, Watershed 3. | [knb-lter-hbr.223](https://doi.org/10.6073/pasta/f5740876b68ec42b695c39d8ad790cee), Water isotope samples from Watershed 3 at Hubbard Brook Experimental Forest, 2006-2010 | "Water isotope samples from Watershed 3 at Hubbard Brook Experimental Forest" | [Kirchner and Allen (2020)](https://doi.org/10.5194/hess-24-17-2020), p. 20, Section 2.1 |
+| 23 | Coral community structure on the fore reef is quantified using photoquadrats (0.25 m 2 ) taken at 40 fixed locations located along a 50 m long transect placed along the 10 m isobath at each of six sites; photoquadrat positions were randomly selected in 2005, but thereafter the same locations have been recorded [49],[50] . | [knb-lter-mcr.4](https://doi.org/10.6073/pasta/65f9aad0f4332a144238593e28be395d), MCR LTER: Coral Reef: Long-term Population and Community Dynamics: Corals, ongoing since 2005 | "Photoquadrats"; "coral community structure"; "There are 40 quadrats per transect" | [Holbrook et al. (2018)](https://doi.org/10.1038/s41598-018-25414-8), p. 8, Methods |
+| 24 | Coral community structure on the fore reef is quantified using photoquadrats taken at 40 fixed locations along a 50 m transect at the 10 m isobath at six sites | [knb-lter-mcr.4](https://doi.org/10.6073/pasta/65f9aad0f4332a144238593e28be395d), MCR LTER: Coral Reef: Long-term Population and Community Dynamics: Corals, ongoing since 2005 | "Photoquadrats"; "coral community structure"; "There are 40 quadrats per transect" | Shortened version of question 23 |
+| 25 | Three studies (Byrnes 2019, 2021, 2022) were conducted at the Plum Island Ecosystems LTER, where permanent plots are arrang ed along the landscape at varying distances from the creekbank to simulate different stages of sea-level rise. | [knb-lter-pie.539](https://doi.org/10.6073/pasta/ab7c87401f08db2e682b428e524fec03), PIE LTER predation and herbivory rates associated with marsh sites used in space for time sea level rise study, Rowley, MA | "marsh sites used in space for time sea level rise study" | [Moore (2023)](https://doi.org/10.32942/X2Z31Q), Section 3.3 |
+| 26 | Three studies were conducted at the Plum Island Ecosystems LTER, where permanent plots are arranged along the landscape at varying distances from the creekbank to simulate different stages of sea-level rise | [knb-lter-pie.539](https://doi.org/10.6073/pasta/ab7c87401f08db2e682b428e524fec03), PIE LTER predation and herbivory rates associated with marsh sites used in space for time sea level rise study, Rowley, MA | "marsh sites used in space for time sea level rise study" | Shortened version of question 25 |

@@ -47,7 +47,7 @@ python -m edisearch.search "coral photoquadrats" --method bm25 --scope knb-lter-
 python -m edisearch.search "understory light" --trace
 ```
 
-The word-only modes (`lexical`, `bm25`) work offline. `semantic` and the hybrid modes need Ollama, but only to embed your query. Every search has its own shareable link: `?q=…&mode=…&scope=…`.
+The word-only modes (`lexical`, `bm25`) work offline. The paper calls the `lexical` mode tf-idf, because bm25 is a lexical method too, and the `hybrid` mode hybrid-tf-idf. `semantic` and the hybrid modes need Ollama, but only to embed your query. Every search has its own shareable link: `?q=…&mode=…&scope=…`.
 
 ## Results at a glance
 

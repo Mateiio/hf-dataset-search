@@ -36,12 +36,14 @@ PAPER = REPORTS / "paper_hs_search.md"
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 INK, INK2, GRID = "#1f1f1f", "#6b6b6b", "#e7e7e7"
 
+NAMES = {"hybrid": "hybrid-tf-idf", "hybrid-bm25": "hybrid-bm25"}  # engine mode -> name in the paper
+
 GROUPS = [  # (label, test)
-    ("People\n(26)", lambda r: not r["source"].startswith("ai ")),
-    ("First set,\nown words (40)", lambda r: r["source"] == "ai own words"),
-    ("First set,\ndifferent words (40)", lambda r: r["source"] == "ai different words"),
-    ("Held-out,\nown words (40)", lambda r: r["source"] == "ai heldout own words"),
-    ("Held-out,\ndifferent words (40)", lambda r: r["source"] == "ai heldout different words"),
+    ("Curated set\n(26)", lambda r: not r["source"].startswith("ai ")),
+    ("Search tuning set,\nmetadata terms (40)", lambda r: r["source"] == "ai own words"),
+    ("Search tuning set,\nparaphrased (40)", lambda r: r["source"] == "ai different words"),
+    ("Held-out,\nmetadata terms (40)", lambda r: r["source"] == "ai heldout own words"),
+    ("Held-out,\nparaphrased (40)", lambda r: r["source"] == "ai heldout different words"),
 ]
 SERIES = [("edi_portal", "EDI portal", BLUE), ("semantic", "semantic (ours)", ORANGE),
           ("hybrid-bm25", "hybrid-bm25 (ours)", AQUA)]
@@ -112,7 +114,7 @@ def weights() -> dict:
 
 def fig_weights(wt) -> Path:
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.2), dpi=200, sharey=True)
-    for ax, (which, title) in zip(axes, [("first", "First set (weight tuned here)"),
+    for ax, (which, title) in zip(axes, [("first", "Search tuning set"),
                                          ("heldout", "Held-out set (written afterwards)")]):
         _style(ax)
         vals = {m: [wt[f"{which}|{m}|{w}"]["different_words"] for w in (1.0, 0.5)]
@@ -120,20 +122,20 @@ def fig_weights(wt) -> Path:
         for mode, color, style in (("hybrid", BLUE, "-"), ("hybrid-bm25", ORANGE, (0, (3, 2)))):
             ys = vals[mode]
             ax.plot([0, 1], ys, color=color, linewidth=2, linestyle=style, marker="o",
-                    markersize=7, markeredgecolor="white", markeredgewidth=1.5, label=mode)
+                    markersize=7, markeredgecolor="white", markeredgewidth=1.5, label=NAMES[mode])
         for x, ha, dx in ((0, "right", -0.06), (1, "left", 0.06)):
             a, b = vals["hybrid"][x], vals["hybrid-bm25"][x]
             if a == b:
                 ax.text(x + dx, a, f"{a}  both" if x else str(a), ha=ha, va="center", fontsize=8, color=INK)
             else:
                 for m, v in vals.items():
-                    ax.text(x + dx, v[x], f"{v[x]}  {m}" if x else str(v[x]), ha=ha, va="center",
+                    ax.text(x + dx, v[x], f"{v[x]}  {NAMES[m]}" if x else str(v[x]), ha=ha, va="center",
                             fontsize=8, color=INK)
         ax.yaxis.set_major_locator(matplotlib.ticker.MultipleLocator(5))
         ax.set_xticks([0, 1], ["weight 1.0", "weight 0.5"], fontsize=8, color=INK)
         ax.set_xlim(-0.4, 1.9)
         ax.set_title(title, fontsize=9, color=INK)
-    axes[0].set_ylabel("Different-words targets in top 5 (of 40)", fontsize=8, color=INK2)
+    axes[0].set_ylabel("Paraphrased questions: targets in top 5 (of 40)", fontsize=8, color=INK2)
     axes[0].set_ylim(0, 20)
     axes[0].legend(frameon=False, fontsize=8, loc="lower right")
     out = FIG / "fig2-fusion-weight.png"
@@ -168,9 +170,9 @@ def fig_agent() -> Path:
     return out
 
 
-REWRITE_SETS = [("first", "different_words", "First set,\ndifferent words (40)"),
-                ("heldout", "different_words", "Held-out set,\ndifferent words (40)"),
-                ("people", "people", "People's\nquestions (26)")]
+REWRITE_SETS = [("first", "different_words", "Search tuning set,\nparaphrased (40)"),
+                ("heldout", "different_words", "Held-out set,\nparaphrased (40)"),
+                ("people", "people", "Curated set\n(26)")]
 REWRITE_SERIES = [("none|alone", "No rewriting", BLUE),
                   ("claude-haiku-5-5|appended", "Haiku rewrite, appended", ORANGE),
                   ("claude-sonnet-5-5|appended", "Sonnet rewrite, appended", AQUA)]
