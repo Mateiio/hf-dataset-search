@@ -35,7 +35,7 @@ We downloaded the EML metadata of every current contributed data package in EDI,
 
 We implemented five search engines, all accessible through a single search interface: two lexical (tf-idf and bm25), one semantic, and two hybrid (hybrid-tf-idf and hybrid-bm25). Each engine gives every package a score for the question and lists the packages from the highest score to the lowest.
 
-1. **tf-idf:** field-weighted TF-IDF (term frequency–inverse document frequency, which gives more weight to words that are frequent in a package but rare across packages; Salton and Buckley, 1988) over each package, with single words and two-word phrases. The score of a package is the cosine similarity between its TF-IDF vector *d* and that of the question, *q*, which measures how closely the two vectors point in the same direction:
+1. **tf-idf:** field-weighted TF-IDF (term frequency–inverse document frequency, which gives more weight to words that are frequent in a package but rare across packages; Salton and Buckley, 1988) over each package, with single words and two-word phrases. Each word or phrase in a text receives one TF-IDF value, and the values of all words and phrases together form the text's TF-IDF vector. The score of a package is the cosine similarity between its vector *d* and the vector of the question, *q*, which measures how closely the two vectors point in the same direction:
 
     <p align="center" style="text-align: center"><i>score</i> = (<i>q</i> · <i>d</i>) / (‖<i>q</i>‖ ‖<i>d</i>‖)&emsp;&emsp;(1)</p>
 
@@ -57,7 +57,7 @@ We implemented five search engines, all accessible through a single search inter
 
     where *r*<sub>semantic</sub> and *r*<sub>lexical</sub> are the positions of the package in the semantic and lexical rankings (counted from 0), 20 is the fusion constant, and *w* is the word weight, set to 0.5 (Section 2.5). The second term is omitted if the package is not in the top 60 of the lexical engine.
 
-    Equation (3) is the formula of Cormack et al. (2009) with one addition, the word weight *w*, which reduces the influence of the lexical ranking. Cormack et al. used a fusion constant of 60 and reported that the choice was not critical, whereas Bruch et al. (2023) found the method to be sensitive to its parameters. The constant of 20 was carried over from an earlier version of the engine, built for the Harvard Forest archive. A smaller constant gives more influence to the first positions. With *w* = 0.5, a package ranked first by the semantic engine but missing from the lexical ranking is outscored by a package that holds the same position in both rankings only if that position is among the first 10; with a constant of 60, it would be among the first 30.
+    Equation (3) is the formula of Cormack et al. (2009) with one addition, the word weight *w*, which reduces the influence of the lexical ranking. Cormack et al. used a fusion constant of 60 and reported that the choice was not critical, whereas Bruch et al. (2023) found the method to be sensitive to its parameters. A smaller constant of 20 was chosen here to give more influence to the first positions and to separate the scores of the top results more clearly. For example, with *w* = 0.5, a package ranked first by the semantic engine but missing from the lexical ranking is outscored by a package that holds the same position in both rankings only if that position is among the first 10; with a constant of 60, it would be among the first 30.
 
 5. **hybrid-bm25:** the same as hybrid-tf-idf, with the top 60 of bm25 in place of tf-idf (Equation 3).
 
@@ -65,9 +65,9 @@ All five engines run on a single Windows laptop and require no internet connecti
 
 ### 2.3 Test questions
 
-To evaluate the performance of the search engines, we created a test set of 186 questions. Each question is a search request that a researcher might enter, and is paired with one target dataset that the search is expected to return (any revision of that dataset is accepted; for one question, any of three datasets is accepted). For example, the target of both "crustacean zooplankton species richness in North American lakes" and "how many kinds of tiny swimming animals a lake holds depending on its size" is the dataset "Crustacean Zooplankton Species Richness in 66 North American Lakes" ([knb-lter-ntl.223](https://doi.org/10.6073/pasta/b4a10f2b96c3799838a9193ac2cf5956)): the first question uses terms from the dataset's metadata (its title, keywords and abstract), and the second paraphrases them in plain language. The engine receives only the question, and the higher it ranks the target dataset, the better its performance on that question. The test set has three parts: a curated set (26 questions) and a search tuning set (80), which were both used to tune the search settings, and a held-out set (80), which was kept aside and used only afterwards, to test the tuned settings on questions that had played no part in the tuning. The rewriting instruction (Section 2.6) was developed on the search tuning set only.
+Test collections for dataset retrieval have been built in general (Kolyada et al., 2025), for biodiversity research (Löffler et al., 2021a) and for the social sciences, from datasets and the publications linked to them (Kim et al., 2026). To evaluate the performance of the search engines on EDI's archive, we created a test set of 186 questions. Each question is a search request that a researcher might enter, and is paired with one target dataset that the search is expected to return (any revision of that dataset is accepted; for one question, any of three datasets is accepted). For example, the target of both "crustacean zooplankton species richness in North American lakes" and "how many kinds of tiny swimming animals a lake holds depending on its size" is the dataset "Crustacean Zooplankton Species Richness in 66 North American Lakes" ([knb-lter-ntl.223](https://doi.org/10.6073/pasta/b4a10f2b96c3799838a9193ac2cf5956)): the first question uses terms from the dataset's metadata (its title, keywords and abstract), and the second paraphrases them in plain language. The engine receives only the question, and the higher it ranks the target dataset, the better its performance on that question. The test set has three parts: a curated set (26 questions) and a search tuning set (80), which were both used to tune the search settings, and a held-out set (80), which was kept aside and used only afterwards, to test the tuned settings on questions that had played no part in the tuning. The rewriting instruction (Section 2.6) was developed on the search tuning set only.
 
-The test set was developed in two stages. First, the author compiled a curated set of 26 questions with AI assistance, based on dataset metadata: 18 of them target Harvard Forest datasets and 8 target other EDI datasets, including sentences from papers that cite a dataset. This process was then streamlined and scaled up to the rest of EDI: a language model, working under the author's direction, generated 160 further questions from the metadata of 80 randomly selected datasets. These form the search tuning set and the held-out set, each with 80 questions on 40 datasets. Results are reported separately for each group, because the origin and wording of a question may affect how difficult it is.
+The test set was developed in two stages. First, the author compiled a curated set of 26 questions with AI assistance, based on dataset metadata: 18 of them target Harvard Forest datasets and 8 target other EDI datasets, including sentences from papers that cite a dataset. This process was then streamlined and scaled up to the rest of EDI: a language model, working under the author's direction, generated 160 further questions from the metadata of 80 randomly selected datasets, a way of building test collections that has been studied for retrieval evaluation (Rahmani et al., 2024). These form the search tuning set and the held-out set, each with 80 questions on 40 datasets. Results are reported separately for each group, because the origin and wording of a question may affect how difficult it is.
 
 | Group | Questions | Written by | How |
 |---|---:|---|---|
@@ -159,11 +159,11 @@ Even on the search tuning set our advantage on paraphrased questions was not sig
 
 Once the indexes were loaded, a typical hybrid query took approximately 0.6 s on the laptop described in Section 2.2.
 
-### 3.2 The fusion weight on new questions
-
 ![Figure 1](figures/fig1-found-in-top5.png)
 
 *Figure 1. Share of questions whose target dataset is in the top 5, for EDI's portal and two of our engines, by question group. Questions in metadata terms are easy for every search; paraphrased questions separate them.*
+
+### 3.2 The fusion weight on new questions
 
 
 On the held-out set, written after w was fixed, we compared w = 1.0 with w = 0.5:
@@ -251,7 +251,7 @@ We thank a Harvard Forest scientist for the three test questions and for guidanc
 - Löffler, F., et al. (2021a). A Test Collection for Dataset Retrieval in Biodiversity Research. Research Ideas and Outcomes.
 - Löffler, F., Wesp, V., König-Ries, B., Klan, F. (2021b). Dataset search in biodiversity research: do metadata in data repositories reflect scholarly information needs? PLOS ONE, 16(3), e0246099. doi:10.1371/journal.pone.0246099.
 - Gregory, K., Groth, P., Scharnhorst, A., Wyatt, S. (2020). Lost or found? Discovering data needed for research. Harvard Data Science Review, 2(2). doi:10.1162/99608f92.e38165eb.
-- Building a Test Collection for Social Science Dataset Retrieval (2026). CHIIR 2026. doi:10.1145/3786304.3787949.
+- Kim, J. E., Lafia, S., Hemphill, L. (2026). Building a Test Collection for Social Science Dataset Retrieval. CHIIR 2026. doi:10.1145/3786304.3787949.
 - Rahmani, H. A., Craswell, N., Yilmaz, E., Mitra, B., Campos, D. (2024). Synthetic Test Collections for Retrieval Evaluation.
 - Terrenzi, et al. (2025). Hybrid BM25 and dense retrieval with reciprocal rank fusion for dataset search.
 - Ollama (2026). Ollama (version 0.40.21) [Computer software]. https://github.com/ollama/ollama.
