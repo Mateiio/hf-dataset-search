@@ -125,7 +125,7 @@ python -m edisearch.measure.reproduce                 # -> reports/reproduction.
 python -m edisearch.measure.run && python -m edisearch.measure.report   # -> reports/evaluation.md
 ```
 
-The citation test set is built in three steps:
+The citation test set is built in four steps:
 
 1. `python -m edisearch.evalset.candidates` finds candidate sentences and writes a worksheet to `data/evalset/`.
 2. A person marks each candidate. The marks are kept in `data/evalset/verdicts.json`.
