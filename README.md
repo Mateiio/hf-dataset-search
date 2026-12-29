@@ -130,6 +130,7 @@ The citation test set is built in three steps:
 1. `python -m edisearch.evalset.candidates` finds candidate sentences and writes a worksheet to `data/evalset/`.
 2. A person marks each candidate. The marks are kept in `data/evalset/verdicts.json`.
 3. `python -m edisearch.evalset.build` turns the usable ones into `data/queries.jsonl` and `data/qrels.jsonl`.
+4. A newly judged sentence is searched only after it is added to the curated set, `data/testset_curated.jsonl`, with its judged target; `tests/test_curated.py` fails until it is.
 
 ## The Harvard Forest engine
 

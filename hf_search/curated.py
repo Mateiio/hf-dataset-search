@@ -19,9 +19,10 @@ Every measurement reads the questions from here: edisearch.measure.portal (EDI
 and every engine), the Harvard Forest benchmark (hf_search.benchmark, groups
 hf-metadata-terms and hf-paraphrased) and the measurements built on them.
 
-New sentences from citing papers still arrive through edisearch.evalset.build
-(data/queries.jsonl and data/qrels.jsonl); they join the set when they are added
-here (tests/test_curated.py fails until they are).
+Adding a sentence from a citing paper: it arrives through edisearch.evalset.build
+(data/queries.jsonl and data/qrels.jsonl), but is searched only after it is added
+to data/testset_curated.jsonl, with its judged target and its query_id in
+provenance. tests/test_curated.py fails until it is.
 """
 
 from __future__ import annotations
