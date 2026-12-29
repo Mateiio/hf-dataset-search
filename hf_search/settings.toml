@@ -262,3 +262,31 @@ controls = "the query sent to EDI's search (edisearch.measure.portal)"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
 evidence = "17c4954; python -m edisearch.measure.portal --check reproduces the 8 hand-recorded portal ranks"
+
+[evaluation.SPLIT_SEED]
+value = 20261229
+controls = "random 20/20 splits of the search tuning set's datasets (python -m edisearch.measure.weight --halves)"
+range = "not investigated (a seed)"
+chosen_on = "not tuned (the date the check was added)"
+evidence = "edisearch.measure.weight.halves"
+
+[evaluation.SPLITS]
+value = 1000
+controls = "how many random 20/20 splits --halves draws"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "edisearch.measure.weight.halves"
+
+[evaluation.BOOTSTRAP_SEED]
+value = 20261229
+controls = "bootstrap resampling of datasets for the interval of the gain (--halves)"
+range = "not investigated (a seed)"
+chosen_on = "not tuned (the date the check was added)"
+evidence = "edisearch.measure.weight.halves"
+
+[evaluation.BOOTSTRAP_RESAMPLES]
+value = 10000
+controls = "how many bootstrap resamples --halves draws for the 95% interval"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "edisearch.measure.weight.halves"
