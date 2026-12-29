@@ -24,6 +24,7 @@ from datetime import date
 from hf_search import corpus as hf_corpus
 from hf_search.benchmark import NATURAL, PARAPHRASE, rank_of
 from hf_search.hybrid import get_engine as hf_engine
+from hf_search.settings import LEX_WEIGHT_HF
 from edisearch.index import store
 from edisearch.paths import REPORTS
 
@@ -52,11 +53,11 @@ def run(verbose: bool = True) -> dict:
     engines = {f"archive/{m}": hf_engine(m, hf_records) for m in HF_MODES}
     # Like for like with the original engine: plain RRF (lex_weight 1.0), not
     # the weight EDI's own search uses (store.LEX_WEIGHT).
-    engines.update({f"edi/{m}": store.get_engine(m, edi_records, lex_weight=1.0) for m in store.MODES})
+    engines.update({f"edi/{m}": store.get_engine(m, edi_records, lex_weight=LEX_WEIGHT_HF) for m in store.MODES})
     # the same queries against everything harvested, if more than one scope is
     all_records = store.load_records()
     if len(all_records) > len(edi_records):
-        engines.update({f"all/{m}": store.get_engine(m, all_records, lex_weight=1.0) for m in store.MODES})
+        engines.update({f"all/{m}": store.get_engine(m, all_records, lex_weight=LEX_WEIGHT_HF) for m in store.MODES})
 
     rows = []
     for text, want, family in queries:

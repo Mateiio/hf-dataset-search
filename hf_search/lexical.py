@@ -15,11 +15,13 @@ import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from hf_search import corpus
+from hf_search.settings import (COLUMN_CANDIDATES, COLUMN_PLACES_DIVISOR, COLUMN_PLACES_MIN,
+                                FIELD_WEIGHTS, TFIDF_COLUMN_MAX_DF, TFIDF_MAX_DF, TFIDF_MIN_DF,
+                                TFIDF_NGRAM_RANGE, TFIDF_SUBLINEAR_TF, TOKEN_RE)
 from hf_search.trace import NULL
 
-# Keep underscores and digits attached so "par_ac_down" survives as one token
-# instead of three useless fragments.
-TOKEN_RE = r"[A-Za-z][A-Za-z0-9_]{1,}"
+# TOKEN_RE keeps underscores and digits attached so "par_ac_down" survives as one
+# token instead of three useless fragments.
 
 
 def normalise(text: str) -> str:
@@ -50,8 +52,8 @@ class LexicalIndex:
         self.by_id = {r.id: r for r in self.records}
         docs = [normalise(corpus.lexical_doc(r)) for r in self.records]
         self.vec = TfidfVectorizer(lowercase=True, token_pattern=TOKEN_RE,
-                                   sublinear_tf=True, ngram_range=(1, 2),
-                                   min_df=1, max_df=0.6)
+                                   sublinear_tf=TFIDF_SUBLINEAR_TF, ngram_range=TFIDF_NGRAM_RANGE,
+                                   min_df=TFIDF_MIN_DF, max_df=TFIDF_MAX_DF)
         self.X = self.vec.fit_transform(docs)
         self.terms = np.array(self.vec.get_feature_names_out())
 
@@ -66,8 +68,8 @@ class LexicalIndex:
                 adocs.append(normalise(text))
                 owners.append(r.id)
         self.attr_vec = TfidfVectorizer(lowercase=True, token_pattern=TOKEN_RE,
-                                        sublinear_tf=True, ngram_range=(1, 2),
-                                        min_df=1, max_df=0.5)
+                                        sublinear_tf=TFIDF_SUBLINEAR_TF, ngram_range=TFIDF_NGRAM_RANGE,
+                                        min_df=TFIDF_MIN_DF, max_df=TFIDF_COLUMN_MAX_DF)
         self.A = self.attr_vec.fit_transform(adocs) if adocs else None
         self.attr_owner = np.array(owners)
         self.attr_terms = (np.array(self.attr_vec.get_feature_names_out())
@@ -95,7 +97,7 @@ class LexicalIndex:
         q = self.attr_vec.transform([normalise(query)])
         s = (self.A @ q.T).toarray().ravel()
         best: dict[str, tuple[float, str]] = {}
-        top = np.argsort(-s)[:400]
+        top = np.argsort(-s)[:COLUMN_CANDIDATES]
         for i in top:
             if s[i] <= 0:
                 break
@@ -135,8 +137,10 @@ class LexicalIndex:
                 oov = sorted(t for t in toks if t not in self.vec.vocabulary_)
                 st.fact("matrix", f"{self.X.shape[0]} datasets x "
                                   f"{self.X.shape[1]:,} terms (sparse)")
+                w = FIELD_WEIGHTS
                 st.fact("field weights",
-                        "title x4 / keywords x3 / abstract x2 / tables x1")
+                        f"title x{w['title']} / keywords x{w['keywords']} / "
+                        f"abstract x{w['abstract']} / tables x{w['table']}")
                 st.fact("query terms in vocabulary",
                         " / ".join(f"{t} ({w})" for t, w in qt) or "(none)")
                 if oov:
@@ -158,7 +162,8 @@ class LexicalIndex:
             boost = self._attr_best(query, st if trace.on else None)
 
         with trace.stage("lex_merge", "Reserve slots, merge column matches") as st:
-            reserved = min(max(2, k // 4), len(boost)) if boost else 0
+            reserved = (min(max(COLUMN_PLACES_MIN, k // COLUMN_PLACES_DIVISOR), len(boost))
+                        if boost else 0)
             order = [i for i in np.argsort(-scores)[:k - reserved] if scores[i] > 0]
             have = {self.ids[i] for i in order}
             floor = scores[order[-1]] if order else 1.0
@@ -179,7 +184,7 @@ class LexicalIndex:
                 st.fact("injected from column index",
                         ", ".join(injected) if injected else "none")
                 st.fact("score floor for injected", round(float(floor * 0.99), 4))
-                st.note("Reserved slots are max(2, k/4), capped by how many "
+                st.note(f"Reserved slots are max({COLUMN_PLACES_MIN}, k/{COLUMN_PLACES_DIVISOR}), capped by how many "
                         "datasets the column index promoted. Injected datasets "
                         "are pinned just below the lowest TF-IDF score kept, so "
                         "they rank last among lexical hits -- but they do rank.")

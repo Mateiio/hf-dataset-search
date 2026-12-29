@@ -26,6 +26,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import matplotlib.ticker  # noqa: E402
 
+from hf_search.settings import FOUND_TOP  # noqa: E402
 from edisearch.paths import REPORTS, ROOT  # noqa: E402
 
 DATA = ROOT / "data"
@@ -68,7 +69,7 @@ def _style(ax):
 
 
 def found(rows, name):
-    return sum(1 for r in rows if (r["ranks"].get(name) or 999) <= 5)
+    return sum(1 for r in rows if (r["ranks"].get(name) or 999) <= FOUND_TOP)
 
 
 def fig_portal(res) -> Path:
@@ -196,7 +197,7 @@ def fig_rewrite() -> Path | None:
     for i, (key, label, color) in enumerate(REWRITE_SERIES):
         xs, ys, ns = [], [], []
         for g, (_, ranks, texts) in enumerate(groups):
-            n = sum(1 for t in texts if (ranks.get((*key.split("|"), "hybrid-bm25", t)) or 999) <= 5)
+            n = sum(1 for t in texts if (ranks.get((*key.split("|"), "hybrid-bm25", t)) or 999) <= FOUND_TOP)
             xs.append(g + (i - 1) * (w + 0.02))
             ys.append(100 * n / len(texts))
             ns.append(f"{n}/{len(texts)}")

@@ -12,6 +12,7 @@ import re
 
 from hf_search import eml
 from hf_search.paths import EML_CACHE, RECORDS
+from hf_search.settings import FIELD_WEIGHTS, SEMANTIC_DOC_CHARS
 
 _CACHE: list | None = None
 FETCH = "python -m edisearch.baseline fetch"
@@ -51,8 +52,7 @@ def rebuild(verbose: bool = False) -> list:
 # attribute names, but flat TF-IDF treats them alike -- which is why an
 # unweighted index ranked hf206 ("Microclimate at ... Towers") seventh for
 # "microclimate hemlock tower". Repeating high-value fields is the standard way
-# to weight fields inside a single TF-IDF space.
-FIELD_WEIGHTS = {"title": 4, "keywords": 3, "abstract": 2, "table": 1}
+# to weight fields inside a single TF-IDF space. The weights: hf_search.settings.FIELD_WEIGHTS.
 
 
 def lexical_doc(rec) -> str:
@@ -99,7 +99,7 @@ def attribute_docs(rec) -> list[tuple[str, str]]:
     return out
 
 
-def semantic_doc(rec, limit: int = 20000) -> str:
+def semantic_doc(rec, limit: int = SEMANTIC_DOC_CHARS) -> str:
     """Text that gets embedded.
 
     Includes column definitions, unlike `lexical_doc`. Tested: abstract-only

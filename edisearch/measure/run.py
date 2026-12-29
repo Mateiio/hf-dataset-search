@@ -24,6 +24,7 @@ import sys
 import time
 from collections import defaultdict
 
+from hf_search.settings import DEPTH, FOUND_TOP
 from edisearch.index import store
 from edisearch.measure import metrics, overlap
 from edisearch.paths import DATA
@@ -31,7 +32,6 @@ from edisearch.paths import DATA
 QUERIES = DATA / "queries.jsonl"
 QRELS = DATA / "qrels.jsonl"
 RESULTS = DATA / "results.jsonl"
-DEPTH = 100
 
 
 def load_ground_truth() -> tuple[list[dict], dict[str, set[str]], dict[str, set[str]]]:
@@ -89,7 +89,7 @@ def run(methods=store.MODES, verbose: bool = True) -> list[dict]:
                          "rank": rank,
                          "ndcg10": metrics.ndcg_at(ranked, rel_series[q["query_id"]], series_of)})
         if verbose:
-            hits = sum(1 for r in rows if r["method"] == m and r["rank"] and r["rank"] <= 5)
+            hits = sum(1 for r in rows if r["method"] == m and r["rank"] and r["rank"] <= FOUND_TOP)
             print(f"  {m:12s} recall@5 {hits}/{len(queries)}  ({time.perf_counter() - t0:.0f}s)")
     RESULTS.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
     if verbose:

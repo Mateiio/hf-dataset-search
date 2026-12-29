@@ -17,12 +17,13 @@ import argparse
 import json
 import sys
 
+from hf_search.settings import FOUND_TOP, LEX_WEIGHT, LEX_WEIGHT_HF
 from edisearch.index import store
 from edisearch.measure import portal, testset
 from edisearch.paths import ROOT
 
 MODES = ("hybrid", "hybrid-bm25")
-WEIGHTS = (1.0, 0.5)
+WEIGHTS = (LEX_WEIGHT_HF, LEX_WEIGHT)     # 1.0 and 0.5 (hf_search.settings)
 CACHE = ROOT / "runs" / "tier3" / "weight-ranks.json"
 
 
@@ -70,13 +71,13 @@ def table(rk: dict) -> list[dict]:
     for which, kind in dict.fromkeys((s, k) for s, k, _, _ in qs):
         group = [t for s, k, t, _ in qs if (s, k) == (which, kind)]
         for m in MODES:
-            old = [rk[f"{m}|1.0|{t}"] or deep for t in group]
-            new = [rk[f"{m}|0.5|{t}"] or deep for t in group]
+            old = [rk[f"{m}|{LEX_WEIGHT_HF}|{t}"] or deep for t in group]
+            new = [rk[f"{m}|{LEX_WEIGHT}|{t}"] or deep for t in group]
             up = sum(a < b for a, b in zip(new, old))
             dn = sum(a > b for a, b in zip(new, old))
             rows.append({"set": which, "kind": kind, "n": len(group), "engine": m,
-                         "found at 1.0": sum(x <= 5 for x in old),
-                         "found at 0.5": sum(x <= 5 for x in new),
+                         "found at 1.0": sum(x <= FOUND_TOP for x in old),
+                         "found at 0.5": sum(x <= FOUND_TOP for x in new),
                          "higher at 0.5": up, "lower at 0.5": dn,
                          "p": round(portal.sign_test(up, dn), 4)})
     return rows

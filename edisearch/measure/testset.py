@@ -51,25 +51,24 @@ import subprocess
 import sys
 
 from hf_search import eml
+from hf_search.settings import (TESTSET_DIFFERENT_MAX as DIFFERENT_MAX, TESTSET_DRAWN_FROM as DRAWN_FROM,
+                                TESTSET_HELDOUT_SEED, TESTSET_MIN_ABSTRACT as MIN_ABSTRACT,
+                                TESTSET_N as N, TESTSET_PER_SCOPE as PER_SCOPE, TESTSET_SEED as SEED)
 from edisearch.index import store
 from edisearch.paths import DATA, ROOT
 
-N = 40
-SEED = 20261206
-PER_SCOPE = 4
-MIN_ABSTRACT = 200
+# N, SEED, PER_SCOPE, MIN_ABSTRACT, DIFFERENT_MAX: hf_search.settings.
 # The 7 hand-written Harvard Forest paraphrases overlap their targets 0.00-0.60,
 # mean 0.33 (10 natural queries: mean 0.75). Different-words questions here should
-# be at least as different: none above 0.50.
-DIFFERENT_MAX = 0.50
+# be at least as different: none above 0.50 (DIFFERENT_MAX).
 QUESTIONS = DATA / "testset_ai.jsonl"
 SETS = {"first": (SEED, QUESTIONS),
-        "heldout": (20261209, DATA / "testset_heldout.jsonl")}
+        "heldout": (TESTSET_HELDOUT_SEED, DATA / "testset_heldout.jsonl")}
 WRITTEN_BY = "Claude Opus 5.5 (AI)"
 # The sets are fixed lists: the datasets in the files above. Both were drawn from the
 # corpus committed in this git commit. The archive changes, so a draw from a newer
-# corpus can pick other datasets; drawn_corpus() reads the original one back from git.
-DRAWN_FROM = "efd304f"
+# corpus can pick other datasets; drawn_corpus() reads the original one back from git
+# (commit DRAWN_FROM).
 
 _STOP = set("""a an and are as at be by can data dataset datasets do does for from has have how
 in into is it its of on or over that the their there these this those to was were what when

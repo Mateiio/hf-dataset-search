@@ -25,6 +25,7 @@ from hf_search import corpus, ollama
 from hf_search.lexical import Hit
 from hf_search.paths import (EMBEDDING_IDS, EMBEDDINGS, EMBED_MODEL, OLLAMA_HOST,
                              ensure_data_dir)
+from hf_search.settings import QUERY_CHARS
 from hf_search.trace import NULL
 
 
@@ -80,7 +81,7 @@ class SemanticIndex:
         # honest outcome for a query that could not be embedded -- better than
         # killing a benchmark run of 1,360 queries.
         with trace.stage("embed", f"Embed query with {EMBED_MODEL} via Ollama") as st:
-            text = (text or "").strip()[:6000]
+            text = (text or "").strip()[:QUERY_CHARS]
             st.fact("endpoint", f"POST {OLLAMA_HOST}/api/embed")
             st.fact("model", EMBED_MODEL)
             st.fact("input characters", len(text))

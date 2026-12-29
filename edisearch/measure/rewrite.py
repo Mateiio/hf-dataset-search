@@ -29,6 +29,7 @@ import argparse
 import json
 import sys
 
+from hf_search.settings import FOUND_TOP
 from edisearch import gateway
 from edisearch.index import store
 from edisearch.measure import portal, testset
@@ -159,7 +160,7 @@ def found_table(which: str, its: list, ranks: dict) -> list[dict]:
                 for e in ENGINES:
                     row = {"set": which, "kind": kind, "n": len(group), "rewrite": m,
                            "search with": "question" if m == "none" else how, "engine": e,
-                           "found": sum(1 for t in group if _deep(ranks[(m, how, e, t)]) <= 5)}
+                           "found": sum(1 for t in group if _deep(ranks[(m, how, e, t)]) <= FOUND_TOP)}
                     if m != "none":
                         new = [_deep(ranks[(m, how, e, t)]) for t in group]
                         old = [_deep(ranks[("none", "alone", e, t)]) for t in group]
@@ -188,8 +189,8 @@ def vs_edi(which: str, its: list, ranks: dict, portal_rows: list[dict],
             dn = sum(a > b for a, b in zip(ours, theirs))
             rows.append({"set": which, "kind": kind, "n": len(group), "rewrite": m,
                          "search with": "question" if m == "none" else h, "engine": engine,
-                         "found": sum(1 for x in ours if x <= 5),
-                         "EDI found": sum(1 for x in theirs if x <= 5),
+                         "found": sum(1 for x in ours if x <= FOUND_TOP),
+                         "EDI found": sum(1 for x in theirs if x <= FOUND_TOP),
                          "higher than EDI": up, "lower than EDI": dn,
                          "p": round(portal.sign_test(up, dn), 4)})
     return rows
