@@ -142,10 +142,12 @@ MODES = ("lexical", "bm25", "semantic", "hybrid", "hybrid-bm25")
 # hybrids (plain RRF is 1.0). On
 # questions worded differently from their dataset, the word half's top 60 are
 # mostly wrong datasets, and at 1.0 their second score pushes a target that only
-# semantic found out of the top 5. 0.5, measured on the 106 questions of
-# edisearch.measure.portal (top 5 found, people/own words/different words):
+# semantic found out of the top 5. 1.0 -> 0.5 on the 106 questions of
+# edisearch.measure.portal (top 5 found, people/own words/different words), on
+# data baseline 2026-12-27 (python -m edisearch.measure.sweep, K 20):
 #   hybrid       9/38/5  -> 9/38/11
-#   hybrid-bm25  11/38/10 -> 10/38/11
+#   hybrid-bm25  12/38/9 -> 10/38/11
+# (On the 9 December corpus, when w was chosen, hybrid-bm25 was 11/38/10 -> 10/38/11.)
 # Chosen on those same questions; see reports/findings.md for the caveat. The full
 # grid of w and the fusion constant: python -m edisearch.measure.sweep.
 
