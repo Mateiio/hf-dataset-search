@@ -4,6 +4,8 @@
 
 The questions are hf_search.curated's; this module adds what only the EDI corpus
 knows: each target's DOI and title in the data baseline (data/records.jsonl.gz).
+Titles are printed without a final period (the baseline title of knb-lter-pie.539
+ends "Rowley, MA."; Appendix B prints "Rowley, MA").
 tests/test_curated.py checks that the paper's Appendix B equals this text.
 """
 
