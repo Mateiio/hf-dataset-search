@@ -10,7 +10,7 @@ BM25 is what the published dataset-search work uses as the lexical baseline
 want beside the dense and hybrid ones. This is plain Okapi BM25 over the same
 document text the TF-IDF engine indexes (`corpus.lexical_doc`, so the field
 repetition it uses for weighting is present here too), unigrams, same token
-pattern and hyphen handling, the textbook k1 and b (hf_search.settings: BM25_K1 = 1.2,
+pattern and hyphen handling, the textbook k1 and b (hf_search/settings.toml: BM25_K1 = 1.2,
 BM25_B = 0.75). No column-definition second
 index and no reserved slots: a baseline should be the textbook thing.
 

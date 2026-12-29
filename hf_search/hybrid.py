@@ -32,7 +32,7 @@ from hf_search.trace import NULL
 
 # RRF_K, the fusion constant, is small because both input rankings are short and
 # trustworthy. Larger values flatten the fusion toward a constant. Its value, and
-# how it was chosen: hf_search.settings.
+# how it was chosen: hf_search/settings.toml.
 
 
 class HybridIndex:

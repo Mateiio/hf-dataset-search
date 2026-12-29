@@ -112,7 +112,7 @@ def load_semantic(records: list[eml.Record], working: bool = False) -> SemanticI
 def get_engine(mode: str = "hybrid", records: list[eml.Record] | None = None,
                verbose: bool = False, lex_weight: float | None = None, rrf_k: int = RRF_K):
     """lex_weight: the hybrids' word-matching weight; None means LEX_WEIGHT.
-    rrf_k: the hybrids' fusion constant. Both from hf_search.settings."""
+    rrf_k: the hybrids' fusion constant. Both from hf_search/settings.toml."""
     from edisearch.index.lexical import BM25Index
     records = records if records is not None else load_records()
     if mode == "lexical":
@@ -138,7 +138,7 @@ def get_engine(mode: str = "hybrid", records: list[eml.Record] | None = None,
 
 MODES = ("lexical", "bm25", "semantic", "hybrid", "hybrid-bm25")
 
-# LEX_WEIGHT (hf_search.settings): weight of the word-matching half in EDI's
+# LEX_WEIGHT (hf_search/settings.toml): weight of the word-matching half in EDI's
 # hybrids (plain RRF is 1.0). On
 # questions worded differently from their dataset, the word half's top 60 are
 # mostly wrong datasets, and at 1.0 their second score pushes a target that only

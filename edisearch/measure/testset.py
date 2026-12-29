@@ -57,7 +57,7 @@ from hf_search.settings import (TESTSET_DIFFERENT_MAX as DIFFERENT_MAX, TESTSET_
 from edisearch.index import store
 from edisearch.paths import DATA, ROOT
 
-# N, SEED, PER_SCOPE, MIN_ABSTRACT, DIFFERENT_MAX: hf_search.settings.
+# N, SEED, PER_SCOPE, MIN_ABSTRACT, DIFFERENT_MAX: hf_search/settings.toml.
 # The 7 hand-written Harvard Forest paraphrases overlap their targets 0.00-0.60,
 # mean 0.33 (10 natural queries: mean 0.75). Different-words questions here should
 # be at least as different: none above 0.50 (DIFFERENT_MAX).

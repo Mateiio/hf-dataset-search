@@ -23,7 +23,7 @@ from edisearch.measure import portal, testset
 from edisearch.paths import ROOT
 
 MODES = ("hybrid", "hybrid-bm25")
-WEIGHTS = (LEX_WEIGHT_HF, LEX_WEIGHT)     # 1.0 and 0.5 (hf_search.settings)
+WEIGHTS = (LEX_WEIGHT_HF, LEX_WEIGHT)     # 1.0 and 0.5 (hf_search/settings.toml)
 CACHE = ROOT / "runs" / "tier3" / "weight-ranks.json"
 
 

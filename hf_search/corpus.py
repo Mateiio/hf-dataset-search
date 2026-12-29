@@ -52,7 +52,7 @@ def rebuild(verbose: bool = False) -> list:
 # attribute names, but flat TF-IDF treats them alike -- which is why an
 # unweighted index ranked hf206 ("Microclimate at ... Towers") seventh for
 # "microclimate hemlock tower". Repeating high-value fields is the standard way
-# to weight fields inside a single TF-IDF space. The weights: hf_search.settings.FIELD_WEIGHTS.
+# to weight fields inside a single TF-IDF space. The weights: FIELD_WEIGHTS in hf_search/settings.toml.
 
 
 def lexical_doc(rec) -> str:

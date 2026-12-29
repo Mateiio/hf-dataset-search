@@ -28,7 +28,7 @@ EDI refuses anonymous API calls since 2026-07-30, so an EDI access key is
 needed (see that module for where the key file goes). The portal page may add its own settings, so --check first
 re-asks the 8 queries whose portal ranks were recorded by hand (data/edi_vs_ours.json,
 kept for those ranks) and reports how many still match. PORTAL_PARAMS, DEPTH and
-FOUND_TOP are in hf_search.settings.
+FOUND_TOP are in hf_search/settings.toml.
 """
 
 from __future__ import annotations
