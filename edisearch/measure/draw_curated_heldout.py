@@ -27,13 +27,14 @@ import json
 import random
 import sys
 
+from hf_search.settings import (CURATED_HELDOUT_MIN_ABSTRACT as MIN_ABSTRACT, CURATED_HELDOUT_N_HF as N_HF,
+                                CURATED_HELDOUT_N_OTHER as N_OTHER, CURATED_HELDOUT_PER_SCOPE as PER_SCOPE,
+                                CURATED_HELDOUT_SEED as SEED)
 from edisearch import baseline
 from edisearch.index import store
 from edisearch.measure import portal, testset
 from edisearch.paths import ROOT
 
-SEED = 20261227
-N_HF, N_OTHER, PER_SCOPE, MIN_ABSTRACT = 20, 20, 2, 200
 OUT = ROOT / "local" / "heldout-curated"
 
 

@@ -48,6 +48,7 @@ from hf_search import eml
 from hf_search.hybrid import HybridIndex
 from hf_search.lexical import LexicalIndex
 from hf_search.semantic import SemanticIndex
+from hf_search.settings import LEX_WEIGHT, RRF_K
 from edisearch.paths import DATA, RECORDS
 
 EMBEDDINGS = DATA / "edi_embeddings.npy"
@@ -109,8 +110,9 @@ def load_semantic(records: list[eml.Record], working: bool = False) -> SemanticI
 
 
 def get_engine(mode: str = "hybrid", records: list[eml.Record] | None = None,
-               verbose: bool = False, lex_weight: float | None = None):
-    """lex_weight: the hybrids' word-matching weight; None means LEX_WEIGHT."""
+               verbose: bool = False, lex_weight: float | None = None, rrf_k: int = RRF_K):
+    """lex_weight: the hybrids' word-matching weight; None means LEX_WEIGHT.
+    rrf_k: the hybrids' fusion constant. Both from hf_search/settings.toml."""
     from edisearch.index.lexical import BM25Index
     records = records if records is not None else load_records()
     if mode == "lexical":
@@ -123,26 +125,31 @@ def get_engine(mode: str = "hybrid", records: list[eml.Record] | None = None,
         return HybridIndex(semantic=load_semantic(records),
                            lexical=LexicalIndex(records, verbose=verbose),
                            records=records,
-                           lex_weight=LEX_WEIGHT if lex_weight is None else lex_weight)
+                           lex_weight=LEX_WEIGHT if lex_weight is None else lex_weight,
+                           rrf_k=rrf_k)
     if mode == "hybrid-bm25":
         return HybridIndex(semantic=load_semantic(records),
                            lexical=BM25Index(records), records=records,
-                           lex_weight=LEX_WEIGHT if lex_weight is None else lex_weight)
+                           lex_weight=LEX_WEIGHT if lex_weight is None else lex_weight,
+                           rrf_k=rrf_k)
     raise ValueError(f"unknown mode {mode!r}; use lexical, bm25, semantic, "
                      "hybrid or hybrid-bm25")
 
 
 MODES = ("lexical", "bm25", "semantic", "hybrid", "hybrid-bm25")
 
-# Weight of the word-matching half in EDI's hybrids (plain RRF is 1.0). On
+# LEX_WEIGHT (hf_search/settings.toml): weight of the word-matching half in EDI's
+# hybrids (plain RRF is 1.0). On
 # questions worded differently from their dataset, the word half's top 60 are
 # mostly wrong datasets, and at 1.0 their second score pushes a target that only
-# semantic found out of the top 5. 0.5, measured on the 106 questions of
-# edisearch.measure.portal (top 5 found, people/own words/different words):
+# semantic found out of the top 5. 1.0 -> 0.5 on the 106 questions of
+# edisearch.measure.portal (top 5 found, people/own words/different words), on
+# data baseline 2026-12-27 (python -m edisearch.measure.sweep, K 20):
 #   hybrid       9/38/5  -> 9/38/11
-#   hybrid-bm25  11/38/10 -> 10/38/11
-# Chosen on those same questions; see reports/findings.md for the caveat.
-LEX_WEIGHT = 0.5
+#   hybrid-bm25  12/38/9 -> 10/38/11
+# (On the 9 December corpus, when w was chosen, hybrid-bm25 was 11/38/10 -> 10/38/11.)
+# Chosen on those same questions; see reports/findings.md for the caveat. The full
+# grid of w and the fusion constant: python -m edisearch.measure.sweep.
 
 
 def pack() -> None:

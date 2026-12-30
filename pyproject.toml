@@ -35,3 +35,7 @@ dependencies = { file = ["requirements.txt"] }
 
 [tool.setuptools.packages.find]
 include = ["hf_search*", "hf_analyst*", "edisearch*"]
+
+[tool.setuptools.package-data]
+# the settings file, read by hf_search/settings.py
+hf_search = ["settings.toml"]

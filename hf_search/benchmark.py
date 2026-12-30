@@ -2,7 +2,8 @@
 
 Two query sets, kept separate on purpose.
 
-**Hand-written** (17 queries). Real phrasing, including deliberately adversarial
+**Hand-written** (17 queries: the Harvard Forest questions of the curated set,
+data/testset_curated.jsonl). Real phrasing, including deliberately adversarial
 paraphrases that share no vocabulary with their target. Small, so treat single
 points with suspicion -- but it is the only set that tests what a person would
 actually type.
@@ -29,34 +30,18 @@ import random
 import re
 from dataclasses import dataclass
 
-from hf_search import corpus
+from hf_search import corpus, curated
 from hf_search.hybrid import get_engine
 
-# --- hand-written: natural phrasing, the everyday case -----------------------
-NATURAL = [
-    ("30-minute below-canopy understory PAR at the EMS tower", {"hf206"}),
-    ("plot coordinates latitude longitude for long-term research sites", {"hf375"}),
-    ("eddy covariance net ecosystem exchange carbon flux tower", {"hf004"}),
-    ("leaf area index measured at HEM and LPH towers", {"hf150"}),
-    ("biomass inventory biometric plots EMS tower coarse woody debris", {"hf069"}),
-    ("harmonized Landsat Sentinel vegetation indices NDVI EVI2", {"hf365"}),
-    ("measured direct and diffuse solar radiation", {"hf249", "hf004", "hf102"}),
-    ("microclimate at the hemlock and upper-slope towers", {"hf206"}),
-    ("microclimate at the hardwood walk-up tower", {"hf282"}),
-    ("spectral vegetation indices at 30 m resolution for plots", {"hf365"}),
-]
+# --- hand-written: the Harvard Forest questions of the curated set ------------
+# (data/testset_curated.jsonl, read through hf_search.curated). Targets are ids of
+# the Harvard Forest archive (hf206), the same datasets as the curated targets.
+# Natural phrasing, the everyday case:
+NATURAL = curated.harvard_forest("hf-metadata-terms")
 
-# --- hand-written: adversarial paraphrase, no shared vocabulary --------------
-# These are the reason a dense encoder is here at all. Lexical scores 0.00.
-PARAPHRASE = [
-    ("light below the canopy", {"hf206"}),
-    ("how much sunlight reaches the forest floor", {"hf206"}),
-    ("where exactly are the research plots located", {"hf375"}),
-    ("carbon dioxide breathing in and out of the forest", {"hf004"}),
-    ("how much leaf material falls each autumn", {"hf151"}),
-    ("satellite greenness of the forest over time", {"hf365"}),
-    ("cloudy versus clear sky sunlight split", {"hf249"}),
-]
+# Adversarial paraphrase, no shared vocabulary. These are the reason a dense
+# encoder is here at all. Lexical scores 0.00.
+PARAPHRASE = curated.harvard_forest("hf-paraphrased")
 
 TITLE_STOP = {
     "harvard", "forest", "at", "the", "of", "in", "and", "for", "on", "since",

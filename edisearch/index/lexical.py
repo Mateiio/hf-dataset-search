@@ -10,7 +10,8 @@ BM25 is what the published dataset-search work uses as the lexical baseline
 want beside the dense and hybrid ones. This is plain Okapi BM25 over the same
 document text the TF-IDF engine indexes (`corpus.lexical_doc`, so the field
 repetition it uses for weighting is present here too), unigrams, same token
-pattern and hyphen handling, k1 = 1.2, b = 0.75. No column-definition second
+pattern and hyphen handling, the textbook k1 and b (hf_search/settings.toml: BM25_K1 = 1.2,
+BM25_B = 0.75). No column-definition second
 index and no reserved slots: a baseline should be the textbook thing.
 
 Scoring is a sparse matrix product: the term weights are precomputed once
@@ -28,11 +29,12 @@ from sklearn.feature_extraction.text import CountVectorizer
 
 from hf_search import corpus
 from hf_search.lexical import TOKEN_RE, Hit, normalise
+from hf_search.settings import BM25_B, BM25_K1
 from hf_search.trace import NULL
 
 
 class BM25Index:
-    def __init__(self, records, k1: float = 1.2, b: float = 0.75):
+    def __init__(self, records, k1: float = BM25_K1, b: float = BM25_B):
         self.records = records
         self.ids = [r.id for r in records]
         self.by_id = {r.id: r for r in records}

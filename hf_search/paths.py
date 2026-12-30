@@ -11,6 +11,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from hf_search.settings import EMBED_MODEL  # noqa: F401  (the model is a setting)
+
 ROOT = Path(__file__).resolve().parent.parent
 
 # Overridable so a large EML cache can live outside the repo if you prefer.
@@ -23,7 +25,6 @@ EMBEDDING_IDS = DATA / "embedding_ids.json"
 EML_CACHE = DATA / "eml"                 # raw XML, NOT shipped; harvest.py fills it
 
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
-EMBED_MODEL = os.environ.get("HF_SEARCH_EMBED_MODEL", "bge-m3")
 
 
 def ensure_data_dir() -> Path:

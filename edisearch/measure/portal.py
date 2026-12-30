@@ -4,11 +4,11 @@
     python -m edisearch.measure.portal             the full comparison -> data/portal_compare.json, reports/portal-comparison.md
     python -m edisearch.measure.portal --report    rewrite the report from the saved data/portal_compare.json
 
-Queries written by people:
-- the 8 queries of findings section 4 (data/edi_vs_ours.json)
-- the 17 hand-written Harvard Forest queries (hf_search/benchmark.py, NATURAL and PARAPHRASE)
-- every judged citation sentence (data/queries.jsonl + data/qrels.jsonl)
-The set grows by itself as more citation sentences are judged.
+Queries written by people: the 26 questions of the curated set
+(data/testset_curated.jsonl, read through hf_search.curated): the 17 hand-written
+Harvard Forest queries, 4 more from findings section 4, 3 judged citation
+sentences and 2 shortened versions of them. A newly judged citation sentence
+(data/queries.jsonl + data/qrels.jsonl) joins once it is added to that file.
 
 Queries written by an AI, reported as their own kinds, never mixed with the above:
 - 40 random EDI datasets, each asked for in its own words and in different words
@@ -26,8 +26,9 @@ EDI's side calls PASTA's Solr search (the index behind the EDI portal) with
 PORTAL_PARAMS, through the authenticated client in edisearch.acquire.pasta:
 EDI refuses anonymous API calls since 2026-07-30, so an EDI access key is
 needed (see that module for where the key file goes). The portal page may add its own settings, so --check first
-re-asks the 8 queries whose portal ranks were recorded by hand and reports how
-many still match.
+re-asks the 8 queries whose portal ranks were recorded by hand (data/edi_vs_ours.json,
+kept for those ranks) and reports how many still match. PORTAL_PARAMS, DEPTH and
+FOUND_TOP are in hf_search/settings.toml.
 """
 
 from __future__ import annotations
@@ -39,6 +40,8 @@ import re
 import sys
 from datetime import date
 
+from hf_search import curated
+from hf_search.settings import DEPTH, FOUND_TOP, PORTAL_PARAMS
 from edisearch.acquire import pasta
 from edisearch.index import store
 from edisearch.paths import REPORTS, ROOT
@@ -47,8 +50,6 @@ DATA = ROOT / "data"
 OUT_JSON = DATA / "portal_compare.json"
 RESULTS = DATA / "results"               # committed: data/results/<baseline>/portal_compare.json
 OUT_MD = REPORTS / "portal-comparison.md"
-PORTAL_PARAMS = {"defType": "edismax", "fl": "packageid", "sort": "score,desc", "rows": 100}
-DEPTH = 100
 _PKG = re.compile(r"<packageid>([^<]+)</packageid>")
 _NUM = re.compile(r"numFound=['\"](\d+)['\"]")
 
@@ -59,34 +60,31 @@ def series(pid: str) -> str:
     return ".".join(parts[:-1]) if len(parts) >= 3 and parts[-1].isdigit() else pid
 
 
+# The kind of each curated question, as recorded in the "source" field of every
+# comparison (data/results/*/portal_compare.json) and grouped by by_source().
+CURATED_SOURCE = {"hf-metadata-terms": "hand-written natural",
+                  "hf-paraphrased": "hand-written paraphrase",
+                  "edi-comparison": "findings section 4"}
+
+
+def curated_source(q: dict) -> str:
+    """The comparison's kind of question for a curated question."""
+    if q["group"] == "citing-papers":
+        return "citation sentence" if q["source"] == "citing paper" else "findings section 4"
+    return CURATED_SOURCE[q["group"]]
+
+
 def queries() -> list[dict]:
-    """Every query with a known target, deduplicated by text. Targets are series ids."""
-    from hf_search.benchmark import NATURAL, PARAPHRASE
-    from edisearch.measure.reproduce import edi_targets
+    """Every query with a known target, deduplicated by text. Targets are series ids.
+    The curated set first, in Appendix B order, then the AI-written sets."""
     out: dict[str, dict] = {}
 
     def add(text, targets, source):
         if text not in out and targets:
             out[text] = {"query": text, "targets": sorted(targets), "source": source}
 
-    saved = json.loads((DATA / "edi_vs_ours.json").read_text(encoding="utf-8"))
-    for q in saved:
-        add(q["query"], {series(q["target"]) if q["target"].count(".") >= 2 else q["target"]},
-            "findings section 4")
-    to_edi = edi_targets(store.load_records(scope="knb-lter-hfr"))
-    for family, qs in (("hand-written natural", NATURAL), ("hand-written paraphrase", PARAPHRASE)):
-        for text, want in qs:
-            add(text, {series(to_edi[w]) for w in want if w in to_edi}, family)
-    qrels: dict[str, set] = {}
-    for line in (DATA / "qrels.jsonl").read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            r = json.loads(line)
-            if r.get("relevance", 1) > 0:
-                qrels.setdefault(r["query_id"], set()).add(r.get("series_id") or series(r["package_id"]))
-    for line in (DATA / "queries.jsonl").read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            q = json.loads(line)
-            add(q["text"], qrels.get(q["query_id"], set()), "citation sentence")
+    for q in curated.load():
+        add(q["question"], set(q["targets"]), curated_source(q))
     from edisearch.measure import testset
     for q in testset.load_questions():
         add(q["own_words"], {q["dataset"]}, "ai own words")
@@ -134,7 +132,7 @@ def summarize(rows: list[dict], methods: list[str]) -> dict:
         ranks = [r["ranks"][name] for r in rows]
         entry = {
             "top10": sum(1 for x in ranks if x and x <= 10),
-            "recall@5": round(sum(1 for x in ranks if x and x <= 5) / len(ranks), 3),
+            "recall@5": round(sum(1 for x in ranks if x and x <= FOUND_TOP) / len(ranks), 3),
             "mrr": round(sum(1 / x for x in ranks if x) / len(ranks), 3),
         }
         if name != "edi_portal":
@@ -228,13 +226,13 @@ def table(res: dict) -> list[dict]:
     for name, group in author_groups(res["rows"]):
         edi = [r["ranks"]["edi_portal"] or DEPTH + 1 for r in group]
         out.append({"group": name, "n": len(group), "search": "EDI portal",
-                    "found": sum(x <= 5 for x in edi)})
+                    "found": sum(x <= FOUND_TOP for x in edi)})
         for m in methods:
             ours = [r["ranks"][m] or DEPTH + 1 for r in group]
             up = sum(a < b for a, b in zip(ours, edi))
             dn = sum(a > b for a, b in zip(ours, edi))
             out.append({"group": name, "n": len(group), "search": m,
-                        "found": sum(x <= 5 for x in ours), "higher": up, "lower": dn,
+                        "found": sum(x <= FOUND_TOP for x in ours), "higher": up, "lower": dn,
                         "same": len(group) - up - dn, "p": round(sign_test(up, dn), 4),
                         "verdict": verdict(up, dn)})
     return out
@@ -254,11 +252,10 @@ SOURCE_LABELS = {
 
 def by_source(rows: list[dict], names: list[str]) -> list[tuple[str, int, list[int]]]:
     """(kind of query, how many, targets in the top 5 per search), in SOURCE_LABELS order."""
-    from hf_search.benchmark import NATURAL, PARAPHRASE
     # A query in the Harvard Forest benchmark counts by its wording, wherever it was
-    # first added from: two of the findings-section-4 queries are benchmark paraphrases.
-    family = {t: "hand-written natural" for t, _ in NATURAL}
-    family |= {t: "hand-written paraphrase" for t, _ in PARAPHRASE}
+    # first added from: in comparisons saved before the curated file, two of the
+    # findings-section-4 queries are benchmark paraphrases.
+    family = {q["question"]: curated_source(q) for q in curated.load() if q["group"].startswith("hf-")}
     kind = {r["query"]: family.get(r["query"], r["source"]) for r in rows}
     order = list(SOURCE_LABELS) + sorted(set(kind.values()) - set(SOURCE_LABELS))
     out = []
@@ -266,7 +263,7 @@ def by_source(rows: list[dict], names: list[str]) -> list[tuple[str, int, list[i
         group = [r for r in rows if kind[r["query"]] == source]
         if group:
             out.append((source, len(group),
-                        [sum(1 for r in group if (r["ranks"].get(n) or DEPTH + 1) <= 5)
+                        [sum(1 for r in group if (r["ranks"].get(n) or DEPTH + 1) <= FOUND_TOP)
                          for n in names]))
     return out
 

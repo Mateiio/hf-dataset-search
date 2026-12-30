@@ -78,12 +78,17 @@ hf_search/          the Harvard Forest engine; edisearch imports it
   hybrid.py         reciprocal rank fusion
   trace.py          a per-stage trace of each search
   server.py         stdlib web server for web/index.html
+  settings.toml     every tuned or chosen setting: value, what it controls, how it was chosen
+  settings.py       loads settings.toml; python -m hf_search.settings prints it
+  curated.py        loads the 26 curated questions (data/testset_curated.jsonl)
   harvest.py, benchmark.py, ollama.py, paths.py
 edisearch/          the EDI engine
   acquire/          pasta.py (PASTA+ client, read only), harvest.py (one scope), harvest_all.py
   index/            store.py (corpus and packed vectors), lexical.py (BM25), semantic.py
   evalset/          citations.py, fulltext.py, extract.py, candidates.py, build.py
   measure/          overlap.py, metrics.py, run.py, report.py, reproduce.py
+    curated.py      Appendix B of the paper, rendered from the curated set
+    sweep.py        the hybrids' word weight and fusion constant, swept
   serve/            server.py: five engines, trace, scope filter, evaluation view
   search.py         command-line search
 hf_analyst/         the analysis agent: a question in, an answer from the data out
@@ -97,6 +102,7 @@ hf_analyst/         the analysis agent: a question in, an answer from the data o
   web.py            the answer agent's page: python -m hf_analyst.web
 web/                index.html (Harvard Forest), edi.html (EDI), answer.html (answer agent)
 data/               shipped corpus, vectors and evaluation files
+  testset_curated.jsonl   the 26 curated questions, the one list of them
 reports/            findings and generated reports
 tests/              offline tests: python -m unittest discover -s tests
 ```
@@ -119,11 +125,12 @@ python -m edisearch.measure.reproduce                 # -> reports/reproduction.
 python -m edisearch.measure.run && python -m edisearch.measure.report   # -> reports/evaluation.md
 ```
 
-The citation test set is built in three steps:
+The citation test set is built in four steps:
 
 1. `python -m edisearch.evalset.candidates` finds candidate sentences and writes a worksheet to `data/evalset/`.
 2. A person marks each candidate. The marks are kept in `data/evalset/verdicts.json`.
 3. `python -m edisearch.evalset.build` turns the usable ones into `data/queries.jsonl` and `data/qrels.jsonl`.
+4. A newly judged sentence is searched only after it is added to the curated set, `data/testset_curated.jsonl`, with its judged target; `tests/test_curated.py` fails until it is.
 
 ## The Harvard Forest engine
 

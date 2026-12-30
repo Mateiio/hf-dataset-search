@@ -39,7 +39,8 @@ class HybridWeightTests(unittest.TestCase):
     def test_edi_engines_use_the_store_weight(self):
         from edisearch.index import store
         self.assertEqual(store.LEX_WEIGHT, 0.5)
-        self.assertEqual(HybridIndex.__init__.__defaults__[-1], 1.0)
+        import inspect
+        self.assertEqual(inspect.signature(HybridIndex).parameters["lex_weight"].default, 1.0)
 
 
 if __name__ == "__main__":
