@@ -21,8 +21,8 @@ from hf_search.settings import SETTINGS
 HEADING = "## Appendix C. Settings"
 # Every file the appendix names is a link relative to the paper's folder, reports/.
 SETTINGS_LINK = "[hf_search/settings.toml](../hf_search/settings.toml)"
-INTRO = ("Every setting of the search engines and of the evaluation, and the models of the "
-         f"search side, as kept in the project repository ({SETTINGS_LINK}, from which this "
+INTRO = ("Every setting of the search engines and of the evaluation, and the embedding and language "
+         f"models of the search side, as kept in the project repository ({SETTINGS_LINK}, from which this "
          "appendix is generated).")
 TITLES = {"search": "**C1. Search settings**", "evaluation": "**C2. Evaluation settings**",
           "models": "**C3. Models**"}

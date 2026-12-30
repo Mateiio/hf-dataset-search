@@ -93,7 +93,7 @@ class AppendixTests(unittest.TestCase):
         # Read-only: the paper is compared, never written. Line endings are left to git.
         from edisearch.measure import curated as appendix
         paper = (ROOT / "reports" / "paper_hs_search.md").read_text(encoding="utf-8")
-        start = paper.index("**B1. ")
+        start = paper.index(appendix.HEADING + "\n\n") + len(appendix.HEADING) + 2
         end = paper.find("\n## ", start)
         printed = paper[start:] if end < 0 else paper[start:end + 1]
         self.assertEqual(appendix.appendix().rstrip("\n"), printed.rstrip("\n"))

@@ -122,7 +122,7 @@ evidence = "f856d77: 'a baseline should be the textbook thing'"
 [search.EMBED_MODEL]
 value = "bge-m3"
 label = "Embedding model"
-controls = "the model that turns datasets and questions into vectors, for the semantic engine and the hybrids (hf_search.ollama, hf_search.semantic, edisearch.index.semantic)"
+controls = "the embedding model that turns datasets and questions into vectors, for the semantic engine and the hybrids (hf_search.ollama, hf_search.semantic, edisearch.index.semantic)"
 range = "not investigated; other models listed as future work"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only"
@@ -161,7 +161,7 @@ evidence = "65f2107 (first commit), code comment only"
 
 [search.LEX_WEIGHT]
 value = 0.5
-label = "Word weight w, EDI's hybrids"
+label = "Lexical weight w, EDI's hybrids"
 controls = "w in Equation (3), for the hybrids over EDI (edisearch.index.store.get_engine, edisearch.serve.server)"
 range = "1.0, 0.75, 0.5, 0.35, 0.25 (SWEEP_WEIGHTS), each with the fusion constants 10, 20, 40, 60 (SWEEP_CONSTANTS)"
 chosen_on = "search tuning set (80 questions) and curated set (26): 106 questions"
@@ -169,7 +169,7 @@ evidence = "python -m edisearch.measure.sweep (grid SWEEP_WEIGHTS x SWEEP_CONSTA
 
 [search.LEX_WEIGHT_HF]
 value = 1.0
-label = "Word weight w, Harvard Forest engine"
+label = "Lexical weight w, Harvard Forest engine"
 controls = "w in the Harvard Forest engine: plain rank fusion (hf_search.hybrid.HybridIndex default; also edisearch.measure.reproduce's like-for-like run)"
 range = "not investigated: plain rank fusion, as in the original engine"
 chosen_on = "none"
@@ -335,7 +335,7 @@ evidence = "paper section 2.4"
 [evaluation.PORTAL_PARAMS]
 value = { defType = "edismax", fl = "packageid", sort = "score,desc", rows = 100 }
 label = "Query sent to EDI's search"
-controls = "EDI's search (Solr): its extended query parser, edismax, sorted by relevance score, 100 results, package ids only (edisearch.measure.portal)"
+controls = "EDI's search (Solr): its extended query parser, edismax, sorted by relevance score, 100 results, dataset ids only (edisearch.measure.portal)"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
 evidence = "17c4954; python -m edisearch.measure.portal --check reproduces the 8 hand-recorded portal ranks"
@@ -386,7 +386,7 @@ evidence = "edisearch.measure.weight.halves"
 [models.BGE_M3]
 value = "bge-m3"
 label = "bge-m3"
-used_for = "embedding datasets and questions, for the semantic engine and the hybrids (Section 2.2)"
+used_for = "embedding model: turns datasets and questions into vectors, for the semantic engine and the hybrids (Section 2.2)"
 size = "566,703,104 parameters (about 567 million), 24 layers, 1,024-dimensional vectors, inputs up to 8,192 tokens, 16-bit (F16) weights"
 access = "run locally through Ollama"
 evidence = "Ollama /api/show for bge-m3: general.parameter_count, bert.block_count, bert.embedding_length, bert.context_length, quantization_level"
@@ -394,7 +394,7 @@ evidence = "Ollama /api/show for bge-m3: general.parameter_count, bert.block_cou
 [models.CLAUDE_HAIKU]
 value = "claude-haiku-5-5"
 label = "Claude Haiku 5.5"
-used_for = "rewriting the question (Section 2.6)"
+used_for = "language model: rewrites the question (Section 2.6)"
 size = "parameter count not published"
 access = "through the Anthropic API"
 evidence = "the model name the Anthropic API takes, called through edisearch.gateway by edisearch.measure.rewrite"
@@ -402,7 +402,7 @@ evidence = "the model name the Anthropic API takes, called through edisearch.gat
 [models.CLAUDE_SONNET]
 value = "claude-sonnet-5-5"
 label = "Claude Sonnet 5.5"
-used_for = "rewriting the question (Section 2.6)"
+used_for = "language model: rewrites the question (Section 2.6)"
 size = "parameter count not published"
 access = "through the Anthropic API"
 evidence = "the model name the Anthropic API takes, called through edisearch.gateway by edisearch.measure.rewrite"
