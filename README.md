@@ -128,7 +128,7 @@ The citation test set is built in four steps:
 
 1. `python -m edisearch.evalset.candidates` finds candidate sentences and writes a worksheet to `data/evalset/`.
 2. A person marks each candidate. The marks are kept in `data/evalset/verdicts.json`.
-3. `python -m edisearch.evalset.build` turns the usable ones into `data/queries.jsonl` and `data/qrels.jsonl`.
+3. `python -m edisearch.evalset.build` turns the usable ones into `data/queries.jsonl` and `data/qrels.jsonl` (local files, not committed).
 4. A newly judged sentence is searched only after it is added to the curated set, `data/testset_curated.jsonl`, with its judged target; `tests/test_curated.py` fails until it is.
 
 ## The Harvard Forest engine
@@ -220,6 +220,6 @@ The tools, run folder and report are the same. The differences are in `hf_analys
 
 Raw XML is not committed.
 
-The evaluation set (`data/queries.jsonl`) quotes short sentences from published papers under fair use. Each carries its DOI and character offsets, so it can be reconstructed rather than redistributed.
+The curated set (`data/testset_curated.jsonl`) quotes short sentences from published papers under fair use. Each carries the paper's DOI and where in it the sentence is (page or section); `edisearch.evalset.build` also records character offsets locally, so the sentences can be reconstructed rather than redistributed.
 
 The code is MIT licensed; see [LICENSE](LICENSE). If you use the underlying data, cite the individual datasets, not this tool.

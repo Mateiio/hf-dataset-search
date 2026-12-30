@@ -30,11 +30,10 @@ from collections import Counter, defaultdict
 from datetime import date
 
 from edisearch.index import store
-from edisearch.measure.run import RESULTS
-from edisearch.paths import DATA, REPORTS
+from edisearch.measure.run import RESULTS, citation_queries
+from edisearch.paths import REPORTS
 
 REPORT = REPORTS / "evaluation.md"
-QUERIES = DATA / "queries.jsonl"
 METHOD_ORDER = ["lexical", "bm25", "semantic", "hybrid", "hybrid-bm25"]
 
 
@@ -44,8 +43,7 @@ def _rr(rank):
 
 def load():
     rows = [json.loads(l) for l in RESULTS.read_text(encoding="utf-8").splitlines()]
-    queries = {q["query_id"]: q for q in
-               (json.loads(l) for l in QUERIES.read_text(encoding="utf-8").splitlines())}
+    queries = {q["query_id"]: q for q in citation_queries()}
     return rows, queries
 
 
