@@ -24,6 +24,7 @@ from pathlib import Path
 PATH = Path(__file__).with_name("settings.toml")
 FIELDS = ("value", "label", "controls", "range", "chosen_on", "evidence")
 MODEL_FIELDS = ("value", "label", "used_for", "size", "access", "evidence")
+OPTIONAL = ("appendix",)   # appendix = false: left out of the paper's Appendix C
 SECTIONS = {"search": "Search", "test_sets": "Test sets", "evaluation": "Evaluation", "models": "Models"}
 
 with PATH.open("rb") as _f:

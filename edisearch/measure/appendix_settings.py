@@ -3,11 +3,11 @@
     python -m edisearch.measure.appendix_settings      print the appendix
 
 C1 is every [search.*] setting, C2 every [evaluation.*] setting, C3 every
-[models.*] entry, in the file's order. "Setting" is each entry's label; "What it
+[models.*] entry, in the file's order, except entries with appendix = false. "Setting" is each entry's label; "What it
 controls" is its controls text without the final parenthesis naming the code;
-"How it was set" is derived from chosen_on (how_set). Three pairs share a row:
+"How it was set" is derived from chosen_on (how_set). Two pairs share a row:
 the places for column-definition matches (COLUMN_PLACES_MIN, COLUMN_PLACES_DIVISOR),
-the random splits and their seed, the bootstrap resamples and their seed.
+and the bootstrap resamples and their seed.
 Values are the file's, never HF_SEARCH_EMBED_MODEL's.
 tests/test_settings.py checks that the paper's Appendix C equals this text.
 """
@@ -29,10 +29,13 @@ TITLES = {"search": "**C1. Search settings**", "evaluation": "**C2. Evaluation s
 PAIRS = {
     "COLUMN_PLACES_MIN": ("COLUMN_PLACES_DIVISOR", "COLUMN_PLACES_MIN",
                           lambda a, b: f"max({a}, n // {b})"),
-    "SPLIT_SEED": ("SPLITS", "SPLITS", lambda seed, n: f"{n:,}, seed {seed}"),
     "BOOTSTRAP_SEED": ("BOOTSTRAP_RESAMPLES", "BOOTSTRAP_RESAMPLES", lambda seed, n: f"{n:,}, seed {seed}"),
 }
 SECOND = {other for other, _, _ in PAIRS.values()}
+
+
+def in_appendix(entry: dict) -> bool:
+    return entry.get("appendix", True)
 
 
 def how_set(entry: dict) -> str:
@@ -89,7 +92,7 @@ def _rows(section: str) -> list[tuple[str, str, dict]]:
     entries = SETTINGS[section]
     rows = []
     for name, e in entries.items():
-        if name in SECOND:
+        if name in SECOND or not in_appendix(e):
             continue
         if name in PAIRS:
             other, label_of, fmt = PAIRS[name]
@@ -110,7 +113,8 @@ def appendix() -> str:
     blocks.append("\n".join(lines))
     lines = [TITLES["models"], "", "| Model | Used for | Size | How it is run |", "|---|---|---|---|"]
     lines += [f"| {e['label']}{'' if e['label'] == e['value'] else f' (`{e["value"]}`)'} | "
-              f"{e['used_for']} | {e['size']} | {e['access']} |" for e in SETTINGS["models"].values()]
+              f"{e['used_for']} | {e['size']} | {e['access']} |" for e in SETTINGS["models"].values()
+              if in_appendix(e)]
     blocks.append("\n".join(lines))
     return "\n\n".join(blocks) + "\n"
 

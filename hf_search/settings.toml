@@ -10,6 +10,7 @@
 #   range      the values investigated, or "not investigated"
 #   chosen_on  the questions it was chosen on, or "not recorded"
 #   evidence   the script, commit or log entry that shows how it was chosen
+#   appendix   optional: false leaves the setting out of the paper's Appendix C
 #
 # "not recorded": no script, log or commit message shows how the value was chosen
 # (searched: git history, runs/repro-log.md, local/history-2026-12/). Most search
@@ -346,6 +347,7 @@ controls = "random 20/20 splits of the search tuning set's datasets (edisearch.m
 range = "not investigated (a seed)"
 chosen_on = "not tuned (the date the check was added)"
 evidence = "edisearch.measure.weight.halves"
+appendix = false
 
 [evaluation.SPLITS]
 value = 1000
@@ -354,6 +356,7 @@ controls = "how many random 20/20 splits are drawn (edisearch.measure.weight --h
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
 evidence = "edisearch.measure.weight.halves"
+appendix = false
 
 [evaluation.BOOTSTRAP_SEED]
 value = 20261229

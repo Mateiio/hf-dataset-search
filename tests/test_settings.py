@@ -19,7 +19,10 @@ class SettingsFileTests(unittest.TestCase):
     def test_every_setting_has_its_value_and_how_it_was_chosen(self):
         for section, entries in _toml().items():
             for name, entry in entries.items():
-                self.assertEqual(set(entry), set(settings.fields(section)), f"{section}.{name}")
+                self.assertEqual(set(entry) - set(settings.OPTIONAL), set(settings.fields(section)),
+                                 f"{section}.{name}")
+                if "appendix" in entry:
+                    self.assertIs(entry["appendix"], False, f"{section}.{name}: appendix is only ever false")
                 for field in settings.fields(section)[1:]:
                     self.assertIsInstance(entry[field], str, f"{section}.{name}.{field}")
                     self.assertTrue(entry[field].strip(), f"{section}.{name}.{field}")
@@ -96,6 +99,17 @@ class AppendixCTests(unittest.TestCase):
         end = paper.find("\n## ", start)
         printed = paper[start:] if end < 0 else paper[start:end + 1]
         self.assertEqual(appendix_settings.appendix().rstrip("\n"), printed.rstrip("\n"))
+
+    def test_settings_marked_appendix_false_are_left_out(self):
+        from edisearch.measure import appendix_settings
+        text = appendix_settings.appendix()
+        left_out = [(s, n) for s, es in settings.SETTINGS.items() for n, e in es.items()
+                    if e.get("appendix") is False]
+        self.assertIn(("evaluation", "SPLITS"), left_out)
+        self.assertIn(("evaluation", "SPLIT_SEED"), left_out)
+        for section, name in left_out:
+            self.assertNotIn(f"| {settings.SETTINGS[section][name]['label']} |", text, name)
+        self.assertIn("| Bootstrap resamples | 10,000, seed 20261229 |", text)
 
     def test_every_search_setting_has_a_wording_for_how_it_was_set(self):
         from edisearch.measure import appendix_settings
