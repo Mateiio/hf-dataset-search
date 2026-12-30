@@ -51,8 +51,8 @@ The word-only modes (`lexical`, `bm25`) work offline. The paper calls the `lexic
 
 ## Results at a glance
 
-- **Against Harvard Forest's site search:** this engine ranks results, reads column names and definitions, handles spelling variants and matches meaning. The site search does none of these. ([findings §3](reports/findings.md#3-against-harvard-forests-site-search))
-- **Against EDI's portal search:** no advantage shown yet. On eight test queries, the portal and the best engine here each put the target in the top 10 five times. ([findings §4](reports/findings.md#4-against-edis-portal-search))
+- **Against Harvard Forest's site search:** this engine ranks results, reads column names and definitions, handles spelling variants and matches meaning. The site search does none of these. ([paper](reports/paper_hs_search.md), section 1)
+- **Against EDI's portal search:** no advantage shown yet. On eight test queries, the portal and the best engine here each put the target in the top 10 five times.
 - **Scale:** the 17 original queries reproduce exactly on the EDI copy of Harvard Forest. Across all 10,639 packages, recall@5 on the natural queries falls from 1.00 to 0.60 for hybrid, and from 0.90 to 0.30 for semantic. ([reproduction](reports/reproduction.md))
 - **Citation test:** 6,871 paper-to-dataset links are available. So far 3 sentences have been judged and scored, which is a demonstration only. ([evaluation](reports/evaluation.md))
 
@@ -60,8 +60,7 @@ The word-only modes (`lexical`, `bm25`) work offline. The paper calls the `lexic
 
 | Report | What it covers |
 |---|---|
-| [findings.md](reports/findings.md) | The main report: what the EDI engine searches, how it compares with both existing searches, what has been measured, related work |
-| [how-search-works.md](reports/how-search-works.md) | The fields in a dataset description, which ones each search reads, and how rank fusion merges two result lists |
+| [paper_hs_search.md](reports/paper_hs_search.md) | The paper: the search engines, the comparison with EDI's portal search on 186 test questions, the fusion weight, rewriting the question, and the analysis agent |
 | [reproduction.md](reports/reproduction.md) | The 17 original queries over the archive corpus, the EDI copy of it, and the full EDI corpus |
 | [evaluation.md](reports/evaluation.md) | Citation-based queries scored by every engine, reported only as far as the current n allows |
 
@@ -103,7 +102,7 @@ hf_analyst/         the analysis agent: a question in, an answer from the data o
 web/                index.html (Harvard Forest), edi.html (EDI), answer.html (answer agent)
 data/               shipped corpus, vectors and evaluation files
   testset_curated.jsonl   the 26 curated questions, the one list of them
-reports/            findings and generated reports
+reports/            the paper and generated reports
 tests/              offline tests: python -m unittest discover -s tests
 ```
 

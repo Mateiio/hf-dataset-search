@@ -149,7 +149,7 @@ MODES = ("lexical", "bm25", "semantic", "hybrid", "hybrid-bm25")
 #   hybrid       9/38/5  -> 9/38/11
 #   hybrid-bm25  12/38/9 -> 10/38/11
 # (On the 9 December corpus, when w was chosen, hybrid-bm25 was 11/38/10 -> 10/38/11.)
-# Chosen on those same questions; see reports/findings.md for the caveat. The full
+# Chosen on those same questions; see the paper (reports/paper_hs_search.md, section 3.2) for the caveat. The full
 # grid of w and the fusion constant: python -m edisearch.measure.sweep.
 
 
