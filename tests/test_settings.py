@@ -61,7 +61,7 @@ class SettingsFileTests(unittest.TestCase):
     def test_modules_read_their_values_from_the_settings(self):
         from hf_search import corpus, hybrid, paths
         from edisearch.index import store
-        from edisearch.measure import portal, testset
+        from edisearch.measure import portal, sweep, testset
         self.assertIs(corpus.FIELD_WEIGHTS, settings.FIELD_WEIGHTS)
         self.assertEqual(hybrid.HybridIndex(semantic=object(), lexical=object(), records=[]).rrf_k,
                          settings.RRF_K)
@@ -71,6 +71,9 @@ class SettingsFileTests(unittest.TestCase):
         self.assertEqual((testset.N, testset.SEED), (settings.TESTSET_N, settings.TESTSET_SEED))
         self.assertEqual((testset.ABSTRACT_CHARS, testset.DIFFERENT_MEAN_MAX),
                          (settings.TESTSET_ABSTRACT_CHARS, settings.TESTSET_DIFFERENT_MEAN_MAX))
+        self.assertEqual((sweep.WEIGHTS, sweep.CONSTANTS), (settings.SWEEP_WEIGHTS, settings.SWEEP_CONSTANTS))
+        self.assertIn(settings.LEX_WEIGHT, sweep.WEIGHTS)
+        self.assertIn(settings.RRF_K, sweep.CONSTANTS)
 
 
 if __name__ == "__main__":

@@ -128,9 +128,9 @@ evidence = "65f2107 (first commit), code comment only: Ollama returns HTTP 500 o
 [search.RRF_K]
 value = 20
 controls = "fusion constant of the hybrids (hf_search.hybrid.HybridIndex)"
-range = "20 and 60 (paper section 2.5)"
+range = "10, 20, 40, 60 (SWEEP_CONSTANTS; paper section 2.5, Table 1 in section 3.2)"
 chosen_on = "20 since 65f2107 (code comment only); kept after a sweep on the search tuning set (80 questions) and the curated set (26): 106 questions"
-evidence = "python -m edisearch.measure.sweep (written for this record: the 2026-12-08 sweep was not saved; runs/repro-log.md, 'Hybrid fix', step 4, names it only)"
+evidence = "python -m edisearch.measure.sweep, grid SWEEP_WEIGHTS x SWEEP_CONSTANTS (written for this record: the 2026-12-08 sweep, of 20 and 60, was not saved; runs/repro-log.md, 'Hybrid fix', step 4, names it only)"
 
 [search.HYBRID_LEXICAL_DEPTH]
 value = 60
@@ -142,9 +142,9 @@ evidence = "65f2107 (first commit), code comment only"
 [search.LEX_WEIGHT]
 value = 0.5
 controls = "w, the weight of the lexical half in EDI's hybrids (edisearch.index.store.get_engine, edisearch.serve.server)"
-range = "1.0, 0.75, 0.5, 0.35, 0.25"
+range = "1.0, 0.75, 0.5, 0.35, 0.25 (SWEEP_WEIGHTS), each with the fusion constants 10, 20, 40, 60 (SWEEP_CONSTANTS)"
 chosen_on = "search tuning set (80 questions) and curated set (26): 106 questions"
-evidence = "python -m edisearch.measure.sweep (full grid); adb9ea5 and runs/repro-log.md 'Hybrid fix' (2026-12-08: 1.0 vs 0.5); python -m edisearch.measure.weight (1.0 vs 0.5, also on the held-out set, written after w was fixed)"
+evidence = "python -m edisearch.measure.sweep (grid SWEEP_WEIGHTS x SWEEP_CONSTANTS; paper section 2.5, Table 1 in section 3.2); adb9ea5 and runs/repro-log.md 'Hybrid fix' (2026-12-08: 1.0 vs 0.5); python -m edisearch.measure.weight (1.0 vs 0.5, also on the held-out set, written after w was fixed)"
 
 [search.LEX_WEIGHT_HF]
 value = 1.0
@@ -152,6 +152,20 @@ controls = "w in the Harvard Forest engine and in reproduce's like-for-like run 
 range = "not investigated: plain rank fusion, as in the original engine"
 chosen_on = "none"
 evidence = "65f2107 (first commit), code comment only"
+
+[search.SWEEP_WEIGHTS]
+value = [1.0, 0.75, 0.5, 0.35, 0.25]
+controls = "the word weights w of the sweep: the grid of paper section 2.5, Table 1 in section 3.2 (edisearch.measure.sweep.WEIGHTS)"
+range = "-"
+chosen_on = "set by hand: 1.0 (plain rank fusion), the chosen 0.5, and values on either side"
+evidence = "python -m edisearch.measure.sweep"
+
+[search.SWEEP_CONSTANTS]
+value = [10, 20, 40, 60]
+controls = "the fusion constants K of the sweep: the grid of paper section 2.5, Table 1 in section 3.2 (edisearch.measure.sweep.CONSTANTS)"
+range = "-"
+chosen_on = "set by hand: the 20 in use, the 60 of Cormack et al. (2009), and 10 and 40"
+evidence = "python -m edisearch.measure.sweep"
 
 # --- Test sets: how their datasets were drawn (edisearch.measure.testset,
 # --- edisearch.measure.draw_curated_heldout)
