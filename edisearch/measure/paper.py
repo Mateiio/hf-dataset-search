@@ -46,8 +46,8 @@ GROUPS = [  # (label, test)
     ("Held-out,\nmetadata terms (40)", lambda r: r["source"] == "ai heldout own words"),
     ("Held-out,\nparaphrased (40)", lambda r: r["source"] == "ai heldout different words"),
 ]
-SERIES = [("edi_portal", "EDI portal", BLUE), ("semantic", "semantic (ours)", ORANGE),
-          ("hybrid-bm25", "hybrid-bm25 (ours)", AQUA)]
+SERIES = [("edi_portal", "EDI portal", BLUE), ("semantic", "semantic", ORANGE),
+          ("hybrid-bm25", "hybrid-bm25", AQUA)]
 
 # Claude Opus 5.5, 5 December batch, 5 runs per question; gpt-oss:20b, 6 runs per question
 AGENT = {
