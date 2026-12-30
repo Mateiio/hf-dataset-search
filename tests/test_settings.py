@@ -111,6 +111,21 @@ class AppendixCTests(unittest.TestCase):
             self.assertNotIn(f"| {settings.SETTINGS[section][name]['label']} |", text, name)
         self.assertIn("| Bootstrap resamples | 10,000, seed 20261229 |", text)
 
+    def test_every_file_named_is_a_relative_link(self):
+        # A file name is printed only as a markdown link relative to reports/, never as
+        # plain text or in backticks; the link's target exists.
+        import re
+        from edisearch.measure import appendix_settings
+        from edisearch.paths import ROOT
+        text = appendix_settings.appendix()
+        links = re.findall(r"\[([^\]]+)\]\((\.\./[^)]+)\)", text)
+        self.assertIn(("hf_search/settings.toml", "../hf_search/settings.toml"), links)
+        for label, target in links:
+            self.assertEqual(target, "../" + label)
+            self.assertTrue((ROOT / "reports" / target).resolve().exists(), target)
+        bare = re.sub(r"\[[^\]]+\]\(\.\./[^)]+\)", "", text)
+        self.assertIsNone(re.search(r"[\w/.-]+\.(?:py|toml|jsonl?|md|ipynb|csv)\b", bare), "a file name outside a link")
+
     def test_every_search_setting_has_a_wording_for_how_it_was_set(self):
         from edisearch.measure import appendix_settings
         for name, entry in settings.SETTINGS["search"].items():
