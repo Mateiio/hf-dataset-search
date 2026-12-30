@@ -13,14 +13,14 @@ def _toml():
 
 
 class SettingsFileTests(unittest.TestCase):
-    def test_sections_are_search_test_sets_evaluation(self):
+    def test_sections_are_search_test_sets_evaluation_models(self):
         self.assertEqual(list(_toml()), list(settings.SECTIONS))
 
     def test_every_setting_has_its_value_and_how_it_was_chosen(self):
         for section, entries in _toml().items():
             for name, entry in entries.items():
-                self.assertEqual(set(entry), set(settings.FIELDS), f"{section}.{name}")
-                for field in settings.FIELDS[1:]:
+                self.assertEqual(set(entry), set(settings.fields(section)), f"{section}.{name}")
+                for field in settings.fields(section)[1:]:
                     self.assertIsInstance(entry[field], str, f"{section}.{name}.{field}")
                     self.assertTrue(entry[field].strip(), f"{section}.{name}.{field}")
                 self.assertTrue(name.isupper(), name)
@@ -74,6 +74,35 @@ class SettingsFileTests(unittest.TestCase):
         self.assertEqual((sweep.WEIGHTS, sweep.CONSTANTS), (settings.SWEEP_WEIGHTS, settings.SWEEP_CONSTANTS))
         self.assertIn(settings.LEX_WEIGHT, sweep.WEIGHTS)
         self.assertIn(settings.RRF_K, sweep.CONSTANTS)
+        from edisearch.measure import rewrite
+        self.assertEqual(rewrite.MODELS[1:], [settings.CLAUDE_HAIKU, settings.CLAUDE_SONNET])
+        self.assertEqual(portal.SIGNIFICANCE, settings.SIGNIFICANCE)
+
+    def test_the_models_section_names_the_models_the_code_uses(self):
+        models = {e["value"] for e in _toml()["models"].values()}
+        self.assertIn(_toml()["search"]["EMBED_MODEL"]["value"], models)
+        from edisearch.measure import rewrite
+        self.assertLessEqual(set(rewrite.MODELS[1:]), models)
+        self.assertEqual(settings.BGE_M3, "bge-m3")
+
+
+class AppendixCTests(unittest.TestCase):
+    def test_appendix_c_of_the_paper_is_rendered_from_the_settings(self):
+        # Read-only: the paper is compared, never written. Line endings are left to git.
+        from edisearch.measure import appendix_settings
+        from edisearch.paths import ROOT
+        paper = (ROOT / "reports" / "paper_hs_search.md").read_text(encoding="utf-8")
+        start = paper.index(appendix_settings.HEADING + "\n")
+        end = paper.find("\n## ", start)
+        printed = paper[start:] if end < 0 else paper[start:end + 1]
+        self.assertEqual(appendix_settings.appendix().rstrip("\n"), printed.rstrip("\n"))
+
+    def test_every_search_setting_has_a_wording_for_how_it_was_set(self):
+        from edisearch.measure import appendix_settings
+        for name, entry in settings.SETTINGS["search"].items():
+            self.assertTrue(appendix_settings.how_set(entry), name)
+        self.assertEqual(appendix_settings.how_set(settings.SETTINGS["search"]["LEX_WEIGHT"]),
+                         "chosen on test questions (Section 2.5)")
 
 
 if __name__ == "__main__":

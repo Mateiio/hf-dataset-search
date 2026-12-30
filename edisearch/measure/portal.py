@@ -47,7 +47,7 @@ import sys
 from datetime import date
 
 from hf_search import curated
-from hf_search.settings import DEPTH, FOUND_TOP, PORTAL_PARAMS
+from hf_search.settings import DEPTH, FOUND_TOP, PORTAL_PARAMS, SIGNIFICANCE
 from edisearch.acquire import pasta
 from edisearch.index import store
 from edisearch.paths import REPORTS, ROOT
@@ -211,8 +211,9 @@ def load(refresh: bool = False) -> dict:
 
 def verdict(higher: int, lower: int) -> str:
     """The words used in the paper for a paired comparison with EDI (section 2.4):
-    a difference with p < 0.05 is statistically significant; all others are not."""
-    if sign_test(higher, lower) >= 0.05:
+    a difference with p below SIGNIFICANCE (0.05) is statistically significant;
+    all others are not."""
+    if sign_test(higher, lower) >= SIGNIFICANCE:
         return "not significant"
     return f"significantly {'better' if higher > lower else 'worse'} than EDI"
 
@@ -302,7 +303,7 @@ def _write_md(res: dict, methods: list[str]) -> None:
                          f"{e.get('wins', '')} | {e.get('ties', '')} | {e.get('losses', '')} | "
                          f"{e.get('sign_test_p', '')} |")
         lines.append("")
-    lines += ["A sign test p below 0.05 would suggest a real difference; with fewer "
+    lines += [f"A sign test p below {SIGNIFICANCE} would suggest a real difference; with fewer "
               "than about 30 queries, no number supports a claim either way.",
               "", "## By kind of question", "",
               "Targets found in the top 5, out of the queries of each kind.", "",

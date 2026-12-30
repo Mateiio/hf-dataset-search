@@ -29,13 +29,13 @@ import argparse
 import json
 import sys
 
-from hf_search.settings import FOUND_TOP
+from hf_search.settings import CLAUDE_HAIKU, CLAUDE_SONNET, FOUND_TOP
 from edisearch import gateway
 from edisearch.index import store
 from edisearch.measure import portal, testset
 from edisearch.paths import DATA, ROOT
 
-MODELS = ["none", "claude-haiku-5-5", "claude-sonnet-5-5"]
+MODELS = ["none", CLAUDE_HAIKU, CLAUDE_SONNET]   # hf_search/settings.toml, [models]
 ENGINES = ["semantic", "hybrid", "hybrid-bm25"]
 SETS = list(testset.SETS) + ["people"]
 KINDS = ("different_words", "own_words", "people")
