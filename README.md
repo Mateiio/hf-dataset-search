@@ -52,7 +52,7 @@ The word-only modes (`lexical`, `bm25`) work offline. The paper calls the `lexic
 ## Results at a glance
 
 - **Against Harvard Forest's site search:** this engine ranks results, reads column names and definitions, handles spelling variants and matches meaning. The site search does none of these. ([paper](reports/paper_hs_search.md), section 1)
-- **Against EDI's portal search:** no advantage shown yet. On eight test queries, the portal and the best engine here each put the target in the top 10 five times.
+- **Against EDI's search:** on 40 held-out paraphrased questions, EDI's search put the target in its top 5 for 10, the semantic engine for 13 and hybrid-bm25 for 15. The semantic and hybrid engines ranked the target higher than EDI's search more often than lower in all six paraphrased comparisons, but none significantly. With a Claude Haiku 5.5 rewrite appended to the question, hybrid-bm25 found 22 (higher than EDI's search on 29 questions, lower on 8, p < 0.001). See [the paper](reports/paper_hs_search.md), sections 3.1 and 3.3.
 - **Scale:** the 17 original queries reproduce exactly on the EDI copy of Harvard Forest. Across all 10,639 packages, recall@5 on the natural queries falls from 1.00 to 0.60 for hybrid, and from 0.90 to 0.30 for semantic. ([reproduction](reports/reproduction.md))
 - **Citation test:** 6,871 paper-to-dataset links are available. So far 3 sentences have been judged and scored, which is a demonstration only. ([evaluation](reports/evaluation.md))
 

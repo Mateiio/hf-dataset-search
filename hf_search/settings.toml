@@ -90,7 +90,7 @@ evidence = "65f2107 (first commit), code comment only: spare places never occur,
 [search.COLUMN_PLACES_DIVISOR]
 value = 4
 label = "Share of places for column-definition matches"
-controls = "share of a lexical list of length k reserved for column-definition matches, k // COLUMN_PLACES_DIVISOR (hf_search.lexical.LexicalIndex.search)"
+controls = "share of a lexical list of length n reserved for column-definition matches, n // COLUMN_PLACES_DIVISOR (hf_search.lexical.LexicalIndex.search)"
 range = "reserved places vs filling spare places only; no other sizes recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only: spare places never occur, since a generic query scores hundreds of datasets"

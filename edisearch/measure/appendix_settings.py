@@ -22,7 +22,7 @@ HEADING = "## Appendix C. Settings"
 # Every file the appendix names is a link relative to the paper's folder, reports/.
 SETTINGS_LINK = "[hf_search/settings.toml](../hf_search/settings.toml)"
 INTRO = ("Every setting of the search engines and of the evaluation, and the embedding and language "
-         f"models of the search side, as kept in the project repository ({SETTINGS_LINK}, from which this "
+         f"models of the search side, as kept in the code repository ({SETTINGS_LINK}, from which this "
          "appendix is generated).")
 TITLES = {"search": "**C1. Search settings**", "evaluation": "**C2. Evaluation settings**",
           "models": "**C3. Models**"}
@@ -30,7 +30,7 @@ TITLES = {"search": "**C1. Search settings**", "evaluation": "**C2. Evaluation s
 # name -> (the entry it shares a row with, whose label the row takes, value of the row)
 PAIRS = {
     "COLUMN_PLACES_MIN": ("COLUMN_PLACES_DIVISOR", "COLUMN_PLACES_MIN",
-                          lambda a, b: f"max({a}, n // {b})"),
+                          lambda a, b: f"max({a}, ⌊n/{b}⌋)"),
     "BOOTSTRAP_SEED": ("BOOTSTRAP_RESAMPLES", "BOOTSTRAP_RESAMPLES", lambda seed, n: f"{n:,}, seed {seed}"),
 }
 SECOND = {other for other, _, _ in PAIRS.values()}
