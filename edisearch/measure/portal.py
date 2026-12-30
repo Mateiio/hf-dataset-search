@@ -2,7 +2,10 @@
 
     python -m edisearch.measure.portal --check     re-ask the 8 saved queries; do the EDI ranks still match?
     python -m edisearch.measure.portal             the full comparison -> data/portal_compare.json, reports/portal-comparison.md
-    python -m edisearch.measure.portal --report    rewrite the report from the saved data/portal_compare.json
+    python -m edisearch.measure.portal --report    rewrite the report from the saved comparison (data/portal_compare.json,
+                                                   else the committed record of the baseline); no queries
+
+reports/portal-comparison.md is generated, not committed.
 
 The curated set: the 26 questions written by the author with AI assistance
 (data/testset_curated.jsonl, read through hf_search.curated), in the four groups
@@ -321,10 +324,11 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true", help="re-ask the 8 saved queries only")
     ap.add_argument("--methods", default=",".join(store.MODES))
     ap.add_argument("--report", action="store_true",
-                    help="rewrite the report from the saved data/portal_compare.json; no queries")
+                    help="rewrite the report from the saved comparison (data/portal_compare.json, "
+                         "else the committed record of the baseline); no queries")
     a = ap.parse_args(argv)
     if a.report:
-        res = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+        res = json.loads((OUT_JSON if OUT_JSON.exists() else recorded_path()).read_text(encoding="utf-8"))
         _write_md(res, [m for m in res["rows"][0]["ranks"] if m != "edi_portal"])
         return 0
     if a.check:
