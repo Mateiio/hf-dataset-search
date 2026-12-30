@@ -27,7 +27,7 @@ class ComparisonTableTest(unittest.TestCase):
         t = {(r["group"], r["search"]): r for r in portal.table({"rows": rows})}
         ai = t[(portal.SOURCE_LABELS["ai different words"], "semantic")]
         self.assertEqual((ai["found"], ai["higher"], ai["lower"], ai["same"]), (2, 1, 2, 0))
-        self.assertEqual(t[(portal.SOURCE_LABELS["ai different words"], "EDI portal")]["found"], 2)
+        self.assertEqual(t[(portal.SOURCE_LABELS["ai different words"], "EDI's search")]["found"], 2)
         people = t[(portal.CURATED, "semantic")]
         self.assertEqual((people["n"], people["same"]), (1, 1))
 

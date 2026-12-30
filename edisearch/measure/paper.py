@@ -3,7 +3,7 @@
     python -m edisearch.measure.paper            figures -> reports/figures/, PDF -> reports/paper_hs_search.pdf
 
 Reads data/portal_compare.json (from `python -m edisearch.measure.portal`), the
-word-weight ranks of edisearch.measure.weight (built on first use; needs Ollama)
+lexical-weight ranks of edisearch.measure.weight (built on first use; needs Ollama)
 and the rewrite ranks of edisearch.measure.rewrite. The agent
 figure uses the counts in AGENT, from the agent's quality pages
 (`python -m hf_analyst.quality examples`, 8 December 2026). The paper's figure
@@ -39,14 +39,14 @@ INK, INK2, GRID = "#1f1f1f", "#6b6b6b", "#e7e7e7"
 
 NAMES = {"hybrid": "hybrid-tf-idf", "hybrid-bm25": "hybrid-bm25"}  # engine mode -> name in the paper
 
-GROUPS = [  # (label, test)
-    ("Curated set\n(26)", lambda r: not r["source"].startswith("ai ")),
-    ("Search tuning set,\nmetadata terms (40)", lambda r: r["source"] == "ai own words"),
-    ("Search tuning set,\nparaphrased (40)", lambda r: r["source"] == "ai different words"),
-    ("Held-out,\nmetadata terms (40)", lambda r: r["source"] == "ai heldout own words"),
+GROUPS = [  # (label, test), in the column order of the paper's Table 1
     ("Held-out,\nparaphrased (40)", lambda r: r["source"] == "ai heldout different words"),
+    ("Held-out,\nmetadata terms (40)", lambda r: r["source"] == "ai heldout own words"),
+    ("Search tuning,\nparaphrased (40)", lambda r: r["source"] == "ai different words"),
+    ("Search tuning,\nmetadata terms (40)", lambda r: r["source"] == "ai own words"),
+    ("Curated set\n(26)", lambda r: not r["source"].startswith("ai ")),
 ]
-SERIES = [("edi_portal", "EDI portal", BLUE), ("semantic", "semantic", ORANGE),
+SERIES = [("edi_portal", "EDI's search", BLUE), ("semantic", "semantic", ORANGE),
           ("hybrid-bm25", "hybrid-bm25", AQUA)]
 
 # Claude Opus 5.5, 5 December batch, 5 runs per question; gpt-oss:20b, 6 runs per question
@@ -102,7 +102,7 @@ def fig_portal(res) -> Path:
 
 def weights() -> dict:
     """{"set|mode|weight": {"own_words": found, "different_words": found}} for the
-    AI-written sets, from edisearch.measure.weight (cached ranks; needs Ollama once)."""
+    generated sets, from edisearch.measure.weight (cached ranks; needs Ollama once)."""
     from edisearch.measure import weight
     out = {}
     for r in weight.table(weight.ranks()):
@@ -133,7 +133,7 @@ def fig_weights(wt) -> Path:
                     ax.text(x + dx, v[x], f"{v[x]}  {NAMES[m]}" if x else str(v[x]), ha=ha, va="center",
                             fontsize=8, color=INK)
         ax.yaxis.set_major_locator(matplotlib.ticker.MultipleLocator(5))
-        ax.set_xticks([0, 1], ["weight 1.0", "weight 0.5"], fontsize=8, color=INK)
+        ax.set_xticks([0, 1], ["w = 1.0", "w = 0.5"], fontsize=8, color=INK)
         ax.set_xlim(-0.4, 1.9)
         ax.set_title(title, fontsize=9, color=INK)
     axes[0].set_ylabel("Paraphrased questions: targets in top 5 (of 40)", fontsize=8, color=INK2)
@@ -171,8 +171,8 @@ def fig_agent() -> Path:
     return out
 
 
-REWRITE_SETS = [("first", "different_words", "Search tuning set,\nparaphrased (40)"),
-                ("heldout", "different_words", "Held-out set,\nparaphrased (40)"),
+REWRITE_SETS = [("heldout", "different_words", "Held-out set,\nparaphrased (40)"),   # the primary test first
+                ("first", "different_words", "Search tuning set,\nparaphrased (40)"),
                 ("people", "people", "Curated set\n(26)")]
 REWRITE_SERIES = [("none|alone", "No rewriting", BLUE),
                   ("claude-haiku-5-5|appended", "Haiku rewrite, appended", ORANGE),

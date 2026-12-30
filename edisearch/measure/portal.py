@@ -32,7 +32,7 @@ to depth 100. Per engine: hits in the top 10, recall@5, mean reciprocal rank,
 and a paired count against EDI (wins, ties, losses) with a two-sided exact sign
 test. Fewer than ~30 queries supports no claim either way; the report says so.
 
-EDI's side calls PASTA's Solr search (the index behind the EDI portal) with
+EDI's side calls PASTA's Solr search (the index behind EDI's portal; EDI's search in the paper) with
 PORTAL_PARAMS, through the authenticated client in edisearch.acquire.pasta:
 EDI refuses anonymous API calls since 2026-07-30, so an EDI access key is
 needed (see that module for where the key file goes). The portal page may add its own settings, so --check first
@@ -229,7 +229,7 @@ def table(res: dict) -> list[dict]:
     out = []
     for name, group in author_groups(res["rows"]):
         edi = [r["ranks"]["edi_portal"] or DEPTH + 1 for r in group]
-        out.append({"group": name, "n": len(group), "search": "EDI portal",
+        out.append({"group": name, "n": len(group), "search": "EDI's search",
                     "found": sum(x <= FOUND_TOP for x in edi)})
         for m in methods:
             ours = [r["ranks"][m] or DEPTH + 1 for r in group]
