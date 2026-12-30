@@ -81,8 +81,8 @@ evidence = "65f2107 (first commit), code comment only"
 
 [search.COLUMN_PLACES_MIN]
 value = 2
-label = "Places for column-definition matches"
-controls = "places in a lexical list of length n reserved for datasets found by their column definitions, or fewer when fewer are found (min(max(COLUMN_PLACES_MIN, n // COLUMN_PLACES_DIVISOR), found), n being the code's k; hf_search.lexical.LexicalIndex.search)"
+label = "Positions for column-definition matches"
+controls = "positions in a lexical result list of length n reserved for datasets found by their column definitions, or fewer when fewer are found (min(max(COLUMN_PLACES_MIN, n // COLUMN_PLACES_DIVISOR), found), n being the code's k; hf_search.lexical.LexicalIndex.search)"
 range = "reserved places vs filling spare places only; no other sizes recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only: spare places never occur, since a generic query scores hundreds of datasets"
@@ -147,7 +147,7 @@ evidence = "65f2107 (first commit), code comment only: Ollama returns HTTP 500 o
 value = 20
 label = "Fusion constant k"
 controls = "k in Equation (3): the constant added to each rank in the fusion (hf_search.hybrid.HybridIndex)"
-range = "10, 20, 40, 60 (SWEEP_CONSTANTS; paper section 2.5, Table 1 in section 3.2)"
+range = "10, 20, 40, 60 (SWEEP_CONSTANTS; paper section 2.5, Table 2 in section 3.2)"
 chosen_on = "search tuning set (80 questions) and curated set (26): 106 questions, chosen together with LEX_WEIGHT"
 evidence = "python -m edisearch.measure.sweep, grid SWEEP_WEIGHTS x SWEEP_CONSTANTS. History: 20 since 65f2107 (code comment only); the sweep script was written for this record, since the 2026-12-08 sweep, of 20 and 60, was not saved (runs/repro-log.md, 'Hybrid fix', step 4, names it only)"
 
@@ -165,7 +165,7 @@ label = "Lexical weight w, EDI's hybrids"
 controls = "w in Equation (3), for the hybrids over EDI (edisearch.index.store.get_engine, edisearch.serve.server)"
 range = "1.0, 0.75, 0.5, 0.35, 0.25 (SWEEP_WEIGHTS), each with the fusion constants 10, 20, 40, 60 (SWEEP_CONSTANTS)"
 chosen_on = "search tuning set (80 questions) and curated set (26): 106 questions"
-evidence = "python -m edisearch.measure.sweep (grid SWEEP_WEIGHTS x SWEEP_CONSTANTS; paper section 2.5, Table 1 in section 3.2); adb9ea5 and runs/repro-log.md 'Hybrid fix' (2026-12-08: 1.0 vs 0.5); python -m edisearch.measure.weight (1.0 vs 0.5, also on the held-out set, written after w was fixed)"
+evidence = "python -m edisearch.measure.sweep (grid SWEEP_WEIGHTS x SWEEP_CONSTANTS; paper section 2.5, Table 2 in section 3.2); adb9ea5 and runs/repro-log.md 'Hybrid fix' (2026-12-08: 1.0 vs 0.5); python -m edisearch.measure.weight (1.0 vs 0.5, also on the held-out set, written after w was fixed)"
 
 [search.LEX_WEIGHT_HF]
 value = 1.0
@@ -178,7 +178,7 @@ evidence = "65f2107 (first commit), code comment only"
 [search.SWEEP_WEIGHTS]
 value = [1.0, 0.75, 0.5, 0.35, 0.25]
 label = "Values of w tried"
-controls = "values of w combined with each value of k on the 106 questions w and k were chosen on, Section 2.5 and Table 1 (edisearch.measure.sweep.WEIGHTS)"
+controls = "values of w combined with each value of k on the 106 questions w and k were chosen on, Section 2.5 and Table 2 (edisearch.measure.sweep.WEIGHTS)"
 range = "-"
 chosen_on = "set by hand: 1.0 (plain rank fusion), the chosen 0.5, and values on either side"
 evidence = "python -m edisearch.measure.sweep"
@@ -186,7 +186,7 @@ evidence = "python -m edisearch.measure.sweep"
 [search.SWEEP_CONSTANTS]
 value = [10, 20, 40, 60]
 label = "Values of k tried"
-controls = "values of k, the fusion constant, combined with each value of w on the same questions, Section 2.5 and Table 1 (edisearch.measure.sweep.CONSTANTS)"
+controls = "values of k, the fusion constant, combined with each value of w on the same questions, Section 2.5 and Table 2 (edisearch.measure.sweep.CONSTANTS)"
 range = "-"
 chosen_on = "set by hand: the 20 in use, the 60 of Cormack et al. (2009), and 10 and 40"
 evidence = "python -m edisearch.measure.sweep"
