@@ -198,6 +198,20 @@ range = "calibrated, not swept"
 chosen_on = "the 7 paraphrased Harvard Forest questions: overlap 0.00-0.60, mean 0.33"
 evidence = "023b804; runs/repro-log.md (2026-12-07)"
 
+[test_sets.TESTSET_DIFFERENT_MEAN_MAX]
+value = 0.33
+controls = "the mean overlap of a set's paraphrased (different-words) questions may not exceed this (edisearch.measure.testset.check)"
+range = "calibrated, not swept"
+chosen_on = "the mean overlap of the 7 paraphrased Harvard Forest questions of the curated set (0.33)"
+evidence = "data/testset_ai.md, step 3 (rule); data/testset_heldout.md"
+
+[test_sets.TESTSET_ABSTRACT_CHARS]
+value = 900
+controls = "characters of each dataset's abstract shown to the question writer (edisearch.measure.testset.show, --show)"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "023b804; data/testset_ai.md (the writer saw only the --show output)"
+
 [test_sets.TESTSET_DRAWN_FROM]
 value = "efd304f"
 controls = "commit whose corpus both AI-written sets were drawn from"

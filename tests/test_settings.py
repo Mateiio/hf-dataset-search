@@ -69,6 +69,8 @@ class SettingsFileTests(unittest.TestCase):
         self.assertEqual(store.LEX_WEIGHT, settings.LEX_WEIGHT)
         self.assertIs(portal.PORTAL_PARAMS, settings.PORTAL_PARAMS)
         self.assertEqual((testset.N, testset.SEED), (settings.TESTSET_N, settings.TESTSET_SEED))
+        self.assertEqual((testset.ABSTRACT_CHARS, testset.DIFFERENT_MEAN_MAX),
+                         (settings.TESTSET_ABSTRACT_CHARS, settings.TESTSET_DIFFERENT_MEAN_MAX))
 
 
 if __name__ == "__main__":

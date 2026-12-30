@@ -34,7 +34,9 @@ These questions are written by an AI (Claude), not by people, and are reported a
 their own kinds of question, never mixed with the hand-written ones. `--check`
 measures word overlap: the share of a question's content words found in the
 dataset's title, abstract and keywords. Different-words questions should score low;
-any above DIFFERENT_MAX is flagged for rewording.
+any above DIFFERENT_MAX is flagged for rewording, and so is the set if their mean is
+above DIFFERENT_MEAN_MAX. `--show` prints the first ABSTRACT_CHARS characters of
+each abstract, as the question writer saw them.
 
 One target per question. A dataset often has near-twins (the same survey another
 year, another lake); a search that returns a twin first scores a miss here.
@@ -51,16 +53,20 @@ import subprocess
 import sys
 
 from hf_search import eml
-from hf_search.settings import (TESTSET_DIFFERENT_MAX as DIFFERENT_MAX, TESTSET_DRAWN_FROM as DRAWN_FROM,
+from hf_search.settings import (TESTSET_ABSTRACT_CHARS as ABSTRACT_CHARS,
+                                TESTSET_DIFFERENT_MAX as DIFFERENT_MAX,
+                                TESTSET_DIFFERENT_MEAN_MAX as DIFFERENT_MEAN_MAX,
+                                TESTSET_DRAWN_FROM as DRAWN_FROM,
                                 TESTSET_HELDOUT_SEED, TESTSET_MIN_ABSTRACT as MIN_ABSTRACT,
                                 TESTSET_N as N, TESTSET_PER_SCOPE as PER_SCOPE, TESTSET_SEED as SEED)
 from edisearch.index import store
 from edisearch.paths import DATA, ROOT
 
-# N, SEED, PER_SCOPE, MIN_ABSTRACT, DIFFERENT_MAX: hf_search/settings.toml.
-# The 7 hand-written Harvard Forest paraphrases overlap their targets 0.00-0.60,
-# mean 0.33 (10 natural queries: mean 0.75). Different-words questions here should
-# be at least as different: none above 0.50 (DIFFERENT_MAX).
+# N, SEED, PER_SCOPE, MIN_ABSTRACT, ABSTRACT_CHARS, DIFFERENT_MAX, DIFFERENT_MEAN_MAX:
+# hf_search/settings.toml. The 7 hand-written Harvard Forest paraphrases overlap their
+# targets 0.00-0.60, mean 0.33 (10 natural queries: mean 0.75). Different-words
+# questions here should be at least as different: none above 0.50 (DIFFERENT_MAX),
+# and a mean no higher than 0.33 (DIFFERENT_MEAN_MAX).
 QUESTIONS = DATA / "testset_ai.jsonl"
 SETS = {"first": (SEED, QUESTIONS),
         "heldout": (TESTSET_HELDOUT_SEED, DATA / "testset_heldout.jsonl")}
@@ -156,7 +162,7 @@ def show(which: str = "first") -> None:
         print(f"### {i}. {s}  [{store._CACHE_SCOPES.get(r.id)}]")
         print(f"TITLE: {r.title}")
         print(f"KEYWORDS: {', '.join(r.keywords[:15])}")
-        print(f"ABSTRACT: {' '.join(r.abstract.split())[:900]}")
+        print(f"ABSTRACT: {' '.join(r.abstract.split())[:ABSTRACT_CHARS]}")
         print()
 
 
@@ -186,7 +192,10 @@ def check(which: str = "first") -> int:
     if missing:
         print(f"\n{len(missing)} datasets of the set are no longer in the corpus: {', '.join(missing)}")
     print(f"\n{flagged} different-words questions above {DIFFERENT_MAX} overlap")
-    return 1 if (missing or flagged) else 0
+    diff = totals["different_words"]
+    too_close = bool(diff) and sum(diff) / len(diff) > DIFFERENT_MEAN_MAX
+    print(f"mean different-words overlap {'above' if too_close else 'within'} the limit of {DIFFERENT_MEAN_MAX}")
+    return 1 if (missing or flagged or too_close) else 0
 
 
 def main(argv=None) -> int:
