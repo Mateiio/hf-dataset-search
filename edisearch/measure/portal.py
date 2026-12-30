@@ -8,7 +8,7 @@ The curated set: the 26 questions written by the author with AI assistance
 (data/testset_curated.jsonl, read through hf_search.curated), in the four groups
 of that file (tables B1-B4 of the paper's Appendix B): hf-metadata-terms (10
 Harvard Forest questions in metadata terms), hf-paraphrased (7, paraphrased),
-edi-comparison (4 from an earlier comparison with EDI's search) and
+edi-comparison (4 further questions in metadata terms) and
 citing-papers (3 judged citation sentences and 2 shortened versions of them).
 A newly judged citation sentence (data/queries.jsonl + data/qrels.jsonl) joins
 once it is added to that file. The report's table by kind of question counts
@@ -242,7 +242,7 @@ CURATED = "Curated set"
 SOURCE_LABELS = {
     "hf-metadata-terms": "Curated set: Harvard Forest, in metadata terms",
     "hf-paraphrased": "Curated set: Harvard Forest, paraphrased",
-    "edi-comparison": "Curated set: from an earlier comparison with EDI's search",
+    "edi-comparison": "Curated set: further questions in metadata terms",
     "citing-papers": "Curated set: sentences from papers citing a dataset, and shortened versions",
     "ai own words": "Search tuning set, metadata terms",
     "ai different words": "Search tuning set, paraphrased",
@@ -256,8 +256,8 @@ def by_source(rows: list[dict], names: list[str]) -> list[tuple[str, int, list[i
     # A curated question counts in its group of the curated file, whatever label a
     # saved comparison recorded for it: comparisons saved before that file hold older
     # labels (two Harvard Forest paraphrases and the two shortened citation
-    # sentences were recorded as "findings section 4", with the four questions of
-    # the earlier comparison).
+    # sentences were recorded as "findings section 4", with the four further
+    # questions in metadata terms).
     group = {q["question"]: curated_source(q) for q in curated.load()}
     kind = {r["query"]: group.get(r["query"], r["source"]) for r in rows}
     order = list(SOURCE_LABELS) + sorted(set(kind.values()) - set(SOURCE_LABELS))

@@ -22,7 +22,7 @@ HEADINGS = {
     "hf-metadata-terms": "**B1. Harvard Forest datasets, in metadata terms ({n} questions)**",
     "hf-paraphrased": ("**B2. Harvard Forest datasets, paraphrased ({n} questions).** "
                        "The last column gives the question in B1 that asks for the same data."),
-    "edi-comparison": "**B3. Other EDI datasets, in metadata terms ({n} questions)**",
+    "edi-comparison": "**B3. Further questions in metadata terms ({n} questions)**",
     "citing-papers": ("**B4. Sentences from papers that cite an EDI dataset "
                       "({cited} sentences and {shortened} shortened versions)**"),
 }
