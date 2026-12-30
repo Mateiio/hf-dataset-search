@@ -2,6 +2,7 @@
 
     python -m edisearch.measure.sweep                 the full grid, as a markdown table
     python -m edisearch.measure.sweep --json PATH     also write the ranks and the table
+    python -m edisearch.measure.sweep --refresh       search again, ignoring the cache
 
 Paper section 2.5: w in {1.0, 0.75, 0.5, 0.35, 0.25} and K in {20, 60}, for
 hybrid (tf-idf) and hybrid-bm25 over the EDI corpus, on the search tuning set
@@ -11,7 +12,10 @@ are never read here: they exist to check the chosen values.
 
 For each engine, w and K, and each group of questions: targets found in the top
 FOUND_TOP, and the mean reciprocal rank (1/rank of the target to depth DEPTH, 0
-when not found). Needs Ollama with the embedding model.
+when not found). Needs Ollama with the embedding model. Ranks are cached in
+runs/tier3/sweep-ranks.json (not committed): a full run takes a few minutes.
+
+Notebook use: ranks(), table().
 """
 
 from __future__ import annotations
@@ -29,11 +33,13 @@ from edisearch.index import store
 from edisearch.index.lexical import BM25Index
 from edisearch.measure import testset
 from edisearch.measure.portal import rank_in, series
+from edisearch.paths import ROOT
 
 WEIGHTS = (1.0, 0.75, 0.5, 0.35, 0.25)
 CONSTANTS = (20, 60)
 MODES = ("hybrid", "hybrid-bm25")
 GROUPS = ("search tuning set, metadata terms", "search tuning set, paraphrased", "curated set")
+CACHE = ROOT / "runs" / "tier3" / "sweep-ranks.json"
 
 
 def questions() -> list[tuple[str, str, list[str]]]:
@@ -57,12 +63,21 @@ class _Remembered:
         return self.seen[(query, k)]
 
 
-def ranks(records=None) -> dict:
-    """{(mode, w, K, question): rank or None}."""
+def _key(mode, w, k, text) -> str:
+    return f"{mode}|{w}|{k}|{text}"
+
+
+def ranks(records=None, refresh: bool = False) -> dict:
+    """{(mode, w, K, question): rank or None}, cached in runs/tier3/sweep-ranks.json."""
+    qs = questions()
+    grid = [(m, w, k, t) for m in MODES for k in CONSTANTS for w in WEIGHTS for _, t, _ in qs]
+    if CACHE.exists() and not refresh:
+        have = json.loads(CACHE.read_text(encoding="utf-8"))
+        if all(_key(*g) in have for g in grid):
+            return {g: have[_key(*g)] for g in grid}
     records = records if records is not None else store.load_records()
     sem = store.load_semantic(records)
     lexical = {"hybrid": _Remembered(LexicalIndex(records)), "hybrid-bm25": _Remembered(BM25Index(records))}
-    qs = questions()
     out = {}
     for mode in MODES:
         for k in CONSTANTS:
@@ -72,6 +87,9 @@ def ranks(records=None) -> dict:
                     out[(mode, w, k, text)] = rank_in([series(h.dataset) for h in eng.search(text, k=DEPTH)],
                                                       targets)
                 print(f"{mode} K={k} w={w}: done", file=sys.stderr, flush=True)
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    CACHE.write_text(json.dumps({_key(*g): r for g, r in out.items()}, indent=0, ensure_ascii=False),
+                     encoding="utf-8")
     return out
 
 
@@ -105,8 +123,9 @@ def markdown(rows: list[dict]) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--json", type=Path, help="write the ranks and the table to this file")
+    ap.add_argument("--refresh", action="store_true", help="search again, ignoring the cache")
     a = ap.parse_args(argv)
-    rk = ranks()
+    rk = ranks(refresh=a.refresh)
     rows = table(rk)
     sys.stdout.reconfigure(encoding="utf-8")
     print(f"Targets found in the top {FOUND_TOP}, and mean reciprocal rank (depth {DEPTH}).\n")
