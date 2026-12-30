@@ -28,7 +28,7 @@ TITLES = {"search": "**C1. Search settings**", "evaluation": "**C2. Evaluation s
 # name -> (the entry it shares a row with, whose label the row takes, value of the row)
 PAIRS = {
     "COLUMN_PLACES_MIN": ("COLUMN_PLACES_DIVISOR", "COLUMN_PLACES_MIN",
-                          lambda a, b: f"max({a}, k // {b})"),
+                          lambda a, b: f"max({a}, n // {b})"),
     "SPLIT_SEED": ("SPLITS", "SPLITS", lambda seed, n: f"{n:,}, seed {seed}"),
     "BOOTSTRAP_SEED": ("BOOTSTRAP_RESAMPLES", "BOOTSTRAP_RESAMPLES", lambda seed, n: f"{n:,}, seed {seed}"),
 }
@@ -40,8 +40,6 @@ def how_set(entry: dict) -> str:
     c = entry["chosen_on"].lower()
     if "standard default" in c:
         return "standard default"
-    if "kept after" in c:
-        return "kept after the sweep (Section 2.5)"
     if c.startswith("search tuning set"):
         return "chosen on test questions (Section 2.5)"
     if c.startswith("set by hand"):

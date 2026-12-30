@@ -101,8 +101,9 @@ class AppendixCTests(unittest.TestCase):
         from edisearch.measure import appendix_settings
         for name, entry in settings.SETTINGS["search"].items():
             self.assertTrue(appendix_settings.how_set(entry), name)
-        self.assertEqual(appendix_settings.how_set(settings.SETTINGS["search"]["LEX_WEIGHT"]),
-                         "chosen on test questions (Section 2.5)")
+        for name in ("LEX_WEIGHT", "RRF_K"):   # w and k were chosen together
+            self.assertEqual(appendix_settings.how_set(settings.SETTINGS["search"][name]),
+                             "chosen on test questions (Section 2.5)", name)
 
 
 if __name__ == "__main__":
