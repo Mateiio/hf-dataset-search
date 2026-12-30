@@ -3,10 +3,11 @@
     python -m edisearch.measure.reproduce
 
 The original Harvard Forest engine scores, on 17 hand-written queries over
-the 458 archive datasets: lexical 0.90 / 0.00, semantic 0.90 / 0.43, hybrid
+the 459 archive datasets: lexical 0.90 / 0.00, semantic 0.90 / 0.43, hybrid
 1.00 / 0.29 recall@5 on the 10 natural and 7 paraphrase queries. This
-checks that the EDI harvest of the same 459 packages, with the same engines
-unchanged, gives the same numbers, and records BM25 beside TF-IDF.
+checks that the EDI harvest of the same datasets (460 Harvard Forest packages:
+the 459 and knb-lter-hfr.0, which the archive does not list), with the same
+engines unchanged, gives the same numbers, and records BM25 beside TF-IDF.
 
 Both corpora are scored here, in one run, on one machine, so the comparison
 is between two columns of the same table rather than a README written on a
@@ -141,7 +142,7 @@ def _write(res, names):
         w("## At full scale")
         w("")
         w(f"The `all/*` columns are the same 17 queries against every harvested package, "
-          f"{res['all_size']:,} across EDI's research scopes, instead of the 459 Harvard "
+          f"{res['all_size']:,} across EDI's research scopes, instead of the {res['edi_size']} Harvard "
           "Forest ones. The queries were written for a single-site corpus and most name no "
           "site, so \"microclimate at the hemlock and upper-slope towers\" now competes with "
           "tower microclimate from a dozen LTER sites. Every engine loses; the dense one loses "
