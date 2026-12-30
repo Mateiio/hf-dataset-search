@@ -14,10 +14,10 @@ def _row(source, edi, **ours):
 
 class ComparisonTableTest(unittest.TestCase):
     def test_verdict_words_follow_the_sign_test(self):
-        self.assertEqual(portal.verdict(22, 9), "better than EDI")         # p = 0.03
-        self.assertEqual(portal.verdict(22, 10), "probably better")        # p = 0.0501
-        self.assertEqual(portal.verdict(6, 19), "worse than EDI")
-        self.assertEqual(portal.verdict(19, 11), "no clear difference")    # p = 0.20
+        self.assertEqual(portal.verdict(22, 9), "significantly better than EDI")   # p = 0.03
+        self.assertEqual(portal.verdict(22, 10), "not significant")                # p = 0.0501
+        self.assertEqual(portal.verdict(6, 19), "significantly worse than EDI")
+        self.assertEqual(portal.verdict(19, 11), "not significant")                # p = 0.20
 
     def test_table_counts_found_and_pairs_per_group(self):
         rows = [_row("ai different words", 1, semantic=3),
@@ -28,7 +28,7 @@ class ComparisonTableTest(unittest.TestCase):
         ai = t[(portal.SOURCE_LABELS["ai different words"], "semantic")]
         self.assertEqual((ai["found"], ai["higher"], ai["lower"], ai["same"]), (2, 1, 2, 0))
         self.assertEqual(t[(portal.SOURCE_LABELS["ai different words"], "EDI portal")]["found"], 2)
-        people = t[("Questions written by people", "semantic")]
+        people = t[(portal.CURATED, "semantic")]
         self.assertEqual((people["n"], people["same"]), (1, 1))
 
 

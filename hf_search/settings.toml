@@ -193,7 +193,7 @@ evidence = "runs/repro-log.md, AI-written EDI test set (2026-12-07)"
 
 [test_sets.TESTSET_DIFFERENT_MAX]
 value = 0.5
-controls = "different-words questions above this overlap are reworded (edisearch.measure.testset.check)"
+controls = "paraphrased (different-words) questions above this overlap are reworded (edisearch.measure.testset.check)"
 range = "calibrated, not swept"
 chosen_on = "the 7 paraphrased Harvard Forest questions: overlap 0.00-0.60, mean 0.33"
 evidence = "023b804; runs/repro-log.md (2026-12-07)"

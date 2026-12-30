@@ -1,20 +1,20 @@
-"""A larger EDI test set: each dataset asked for twice, in its own words and in different words.
+"""The search tuning set and the held-out set: each dataset asked for twice, in metadata terms and paraphrased.
 
     python -m edisearch.measure.testset --show     the set's datasets, as the question writer saw them
     python -m edisearch.measure.testset --check    how many of each question's words its dataset uses
     ... --set heldout                              the same for the held-out set
 
-Two sets, made the same way:
-- first: 40 datasets, seed 20261206, `data/testset_ai.jsonl`. The hybrid
-  searches' word weight (edisearch.index.store.LEX_WEIGHT) was tuned on it.
-- heldout: 40 other datasets, seed 20261209, none of the first set's series,
-  `data/testset_heldout.jsonl`. Written after the tuning, to check it.
+Two sets, made the same way (the keys "first" and "heldout" name them in code and files):
+- the search tuning set ("first"): 40 datasets, seed 20261206, `data/testset_ai.jsonl`.
+  The hybrid searches' word weight (edisearch.index.store.LEX_WEIGHT) was tuned on it.
+- the held-out set ("heldout"): 40 other datasets, seed 20261209, none of the search
+  tuning set's series, `data/testset_heldout.jsonl`. Written after the tuning, to check it.
 
 Both are fixed lists from then on (`datasets()`): drawing again from a newer corpus
 can pick other datasets, so `sample(corpus=drawn_corpus())` draws from the corpus of
 commit DRAWN_FROM, which gives the same lists.
 
-The 17 hand-written Harvard Forest queries have only 7 in different words, too
+The 17 Harvard Forest questions of the curated set have only 7 paraphrased, too
 few to tell searches apart. This set adds N datasets from the rest of EDI, chosen
 at random with a fixed seed so that anyone gets the same ones:
 
@@ -26,14 +26,15 @@ For each dataset `data/testset_ai.jsonl` holds two questions. How they were
 written, checked and revised: `data/testset_ai.md`.
 
 
-- own words: what someone who knows the dataset would type, using its terms;
-- different words: what a researcher who has never seen it would ask, avoiding
-  the words of its title and its rarer terms.
+- in metadata terms (field own_words): what someone who knows the dataset would
+  type, using its terms;
+- paraphrased (field different_words): what a researcher who has never seen it
+  would ask, avoiding the words of its title and its rarer terms.
 
-These questions are written by an AI (Claude), not by people, and are reported as
-their own kinds of question, never mixed with the hand-written ones. `--check`
-measures word overlap: the share of a question's content words found in the
-dataset's title, abstract and keywords. Different-words questions should score low;
+These questions are written by an AI (Claude), and are reported as their own
+kinds of question, never mixed with the curated set. `--check` measures word
+overlap: the share of a question's content words found in the dataset's title,
+abstract and keywords. Paraphrased questions should score low;
 any above DIFFERENT_MAX is flagged for rewording, and so is the set if their mean is
 above DIFFERENT_MEAN_MAX. `--show` prints the first ABSTRACT_CHARS characters of
 each abstract, as the question writer saw them.
@@ -63,14 +64,18 @@ from edisearch.index import store
 from edisearch.paths import DATA, ROOT
 
 # N, SEED, PER_SCOPE, MIN_ABSTRACT, ABSTRACT_CHARS, DIFFERENT_MAX, DIFFERENT_MEAN_MAX:
-# hf_search/settings.toml. The 7 hand-written Harvard Forest paraphrases overlap their
-# targets 0.00-0.60, mean 0.33 (10 natural queries: mean 0.75). Different-words
-# questions here should be at least as different: none above 0.50 (DIFFERENT_MAX),
-# and a mean no higher than 0.33 (DIFFERENT_MEAN_MAX).
+# hf_search/settings.toml. The 7 paraphrased Harvard Forest questions of the curated set
+# overlap their targets 0.00-0.60, mean 0.33 (10 in metadata terms: mean 0.75).
+# Paraphrased questions here should be at least as different: none above 0.50
+# (DIFFERENT_MAX), and a mean no higher than 0.33 (DIFFERENT_MEAN_MAX).
 QUESTIONS = DATA / "testset_ai.jsonl"
 SETS = {"first": (SEED, QUESTIONS),
         "heldout": (TESTSET_HELDOUT_SEED, DATA / "testset_heldout.jsonl")}
 WRITTEN_BY = "Claude Opus 5.5 (AI)"
+# The paper's names for what a reader sees. The keys stay as they are in the data
+# files and caches ("people" is the curated set in edisearch.measure.weight and rewrite).
+SET_LABELS = {"first": "search tuning set", "heldout": "held-out set", "people": "curated set"}
+KIND_LABELS = {"own_words": "metadata terms", "different_words": "paraphrased", "people": "curated set"}
 # The sets are fixed lists: the datasets in the files above. Both were drawn from the
 # corpus committed in this git commit. The archive changes, so a draw from a newer
 # corpus can pick other datasets; drawn_corpus() reads the original one back from git
@@ -173,7 +178,7 @@ def check(which: str = "first") -> int:
     missing = [s for s in wanted if s not in by_series]     # gone from the archive since
     flagged = 0
     totals = {"own_words": [], "different_words": []}
-    print("| Dataset | Own words | Different words | Different-words question |")
+    print("| Dataset | Metadata terms | Paraphrased | Paraphrased question |")
     print("|---|---:|---:|---|")
     for s in wanted:
         if s not in by_series:
@@ -188,13 +193,14 @@ def check(which: str = "first") -> int:
               f"{qs[s]['different_words']} |")
     for kind, xs in totals.items():
         if xs:
-            print(f"\nMean overlap, {kind.replace('_', ' ')}: {sum(xs) / len(xs):.2f} (n={len(xs)})")
+            print(f"\nMean overlap, {KIND_LABELS[kind]}: {sum(xs) / len(xs):.2f} (n={len(xs)})")
     if missing:
         print(f"\n{len(missing)} datasets of the set are no longer in the corpus: {', '.join(missing)}")
-    print(f"\n{flagged} different-words questions above {DIFFERENT_MAX} overlap")
+    print(f"\n{flagged} paraphrased questions above {DIFFERENT_MAX} overlap")
     diff = totals["different_words"]
     too_close = bool(diff) and sum(diff) / len(diff) > DIFFERENT_MEAN_MAX
-    print(f"mean different-words overlap {'above' if too_close else 'within'} the limit of {DIFFERENT_MEAN_MAX}")
+    print(f"mean overlap of the paraphrased questions {'above' if too_close else 'within'} "
+          f"the limit of {DIFFERENT_MEAN_MAX}")
     return 1 if (missing or flagged or too_close) else 0
 
 

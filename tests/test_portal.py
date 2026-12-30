@@ -85,7 +85,7 @@ class AuthorGroupTests(unittest.TestCase):
         rows = [{"source": "hf-metadata-terms"}, {"source": "citing-papers"},
                 {"source": "ai own words"}, {"source": "ai different words"}]
         groups = dict(portal.author_groups(rows))
-        self.assertEqual(len(groups["Questions written by people"]), 2)
+        self.assertEqual(len(groups[portal.CURATED]), 2)
         self.assertEqual([len(g) for g in groups.values()], [2, 1, 1])
 
     def test_heldout_questions_are_their_own_groups(self):

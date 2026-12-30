@@ -143,7 +143,8 @@ MODES = ("lexical", "bm25", "semantic", "hybrid", "hybrid-bm25")
 # questions worded differently from their dataset, the word half's top 60 are
 # mostly wrong datasets, and at 1.0 their second score pushes a target that only
 # semantic found out of the top 5. 1.0 -> 0.5 on the 106 questions of
-# edisearch.measure.portal (top 5 found, people/own words/different words), on
+# edisearch.measure.sweep (top 5 found, curated set / search tuning set in metadata
+# terms / paraphrased), on
 # data baseline 2026-12-27 (python -m edisearch.measure.sweep, K 20):
 #   hybrid       9/38/5  -> 9/38/11
 #   hybrid-bm25  12/38/9 -> 10/38/11
