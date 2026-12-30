@@ -5,10 +5,14 @@
     python -m edisearch.measure.portal --report    rewrite the report from the saved data/portal_compare.json
 
 Queries written by people: the 26 questions of the curated set
-(data/testset_curated.jsonl, read through hf_search.curated): the 17 hand-written
-Harvard Forest queries, 4 more from findings section 4, 3 judged citation
-sentences and 2 shortened versions of them. A newly judged citation sentence
-(data/queries.jsonl + data/qrels.jsonl) joins once it is added to that file.
+(data/testset_curated.jsonl, read through hf_search.curated), in the four groups
+of that file (tables B1-B4 of the paper's Appendix B): hf-metadata-terms (10
+Harvard Forest questions in metadata terms), hf-paraphrased (7, paraphrased),
+edi-comparison (4 from an earlier comparison with EDI's search) and
+citing-papers (3 judged citation sentences and 2 shortened versions of them).
+A newly judged citation sentence (data/queries.jsonl + data/qrels.jsonl) joins
+once it is added to that file. The report's table by kind of question counts
+each curated question in its group; the headline tables keep all 26 together.
 
 Queries written by an AI, reported as their own kinds, never mixed with the above:
 - 40 random EDI datasets, each asked for in its own words and in different words
@@ -60,18 +64,12 @@ def series(pid: str) -> str:
     return ".".join(parts[:-1]) if len(parts) >= 3 and parts[-1].isdigit() else pid
 
 
-# The kind of each curated question, as recorded in the "source" field of every
-# comparison (data/results/*/portal_compare.json) and grouped by by_source().
-CURATED_SOURCE = {"hf-metadata-terms": "hand-written natural",
-                  "hf-paraphrased": "hand-written paraphrase",
-                  "edi-comparison": "findings section 4"}
-
-
 def curated_source(q: dict) -> str:
-    """The comparison's kind of question for a curated question."""
-    if q["group"] == "citing-papers":
-        return "citation sentence" if q["source"] == "citing paper" else "findings section 4"
-    return CURATED_SOURCE[q["group"]]
+    """The comparison's kind of question for a curated question: its group in the
+    curated file (hf-metadata-terms, hf-paraphrased, edi-comparison, citing-papers).
+    Comparisons saved before this rule (data/results/2026-12-27/portal_compare.json)
+    hold older labels in their "source" field; by_source() regroups them by the file."""
+    return q["group"]
 
 
 def queries() -> list[dict]:
@@ -239,10 +237,10 @@ def table(res: dict) -> list[dict]:
 
 
 SOURCE_LABELS = {
-    "hand-written natural": "Harvard Forest, in the datasets' own words",
-    "hand-written paraphrase": "Harvard Forest, in different words",
-    "findings section 4": "Other EDI datasets (findings section 4: 4 keyword queries, 2 paper sentences)",
-    "citation sentence": "Sentences from papers citing a dataset",
+    "hf-metadata-terms": "Curated set: Harvard Forest, in metadata terms",
+    "hf-paraphrased": "Curated set: Harvard Forest, paraphrased",
+    "edi-comparison": "Curated set: from an earlier comparison with EDI's search",
+    "citing-papers": "Curated set: sentences from papers citing a dataset, and shortened versions",
     "ai own words": "40 random EDI datasets, in their own words (AI-written)",
     "ai different words": "40 random EDI datasets, in different words (AI-written)",
     "ai heldout own words": "40 held-out EDI datasets, in their own words (AI-written)",
@@ -252,11 +250,13 @@ SOURCE_LABELS = {
 
 def by_source(rows: list[dict], names: list[str]) -> list[tuple[str, int, list[int]]]:
     """(kind of query, how many, targets in the top 5 per search), in SOURCE_LABELS order."""
-    # A query in the Harvard Forest benchmark counts by its wording, wherever it was
-    # first added from: in comparisons saved before the curated file, two of the
-    # findings-section-4 queries are benchmark paraphrases.
-    family = {q["question"]: curated_source(q) for q in curated.load() if q["group"].startswith("hf-")}
-    kind = {r["query"]: family.get(r["query"], r["source"]) for r in rows}
+    # A curated question counts in its group of the curated file, whatever label a
+    # saved comparison recorded for it: comparisons saved before that file hold older
+    # labels (two Harvard Forest paraphrases and the two shortened citation
+    # sentences were recorded as "findings section 4", with the four questions of
+    # the earlier comparison).
+    group = {q["question"]: curated_source(q) for q in curated.load()}
+    kind = {r["query"]: group.get(r["query"], r["source"]) for r in rows}
     order = list(SOURCE_LABELS) + sorted(set(kind.values()) - set(SOURCE_LABELS))
     out = []
     for source in order:

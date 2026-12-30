@@ -23,7 +23,7 @@ class ComparisonTableTest(unittest.TestCase):
         rows = [_row("ai different words", 1, semantic=3),
                 _row("ai different words", None, semantic=2),
                 _row("ai different words", 4, semantic=9),
-                _row("citation sentence", 2, semantic=2)]
+                _row("citing-papers", 2, semantic=2)]
         t = {(r["group"], r["search"]): r for r in portal.table({"rows": rows})}
         ai = t[(portal.SOURCE_LABELS["ai different words"], "semantic")]
         self.assertEqual((ai["found"], ai["higher"], ai["lower"], ai["same"]), (2, 1, 2, 0))
