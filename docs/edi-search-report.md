@@ -1,4 +1,4 @@
-> **Note (December 2026):** this is the report as shared in September 2026, kept at this address so earlier links keep working. The current version is [reports/findings.md](../reports/findings.md), and the newer work is in the [walkthrough notebooks](../notebooks/README.md).
+> **Note (December 2026):** this is the report as shared in September 2026, kept at this address so earlier links keep working. The current version is the paper, [reports/paper_hs_search.md](../reports/paper_hs_search.md), and the newer work is in the [walkthrough notebooks](../notebooks/README.md).
 
 <!-- Generated from edi-search-report.html by tools/html2md.py; edit the HTML, then regenerate. The HTML version has the styling. -->
 

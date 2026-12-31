@@ -56,28 +56,40 @@ if __name__ == "__main__":
 
 
 class BySourceTests(unittest.TestCase):
-    def test_benchmark_queries_count_by_wording_wherever_they_came_from(self):
-        from hf_search.benchmark import PARAPHRASE
-        para = PARAPHRASE[0][0]
+    def test_curated_questions_count_in_their_group_of_the_curated_file(self):
+        # Saved comparisons may hold older labels in "source"; the curated file decides.
+        from hf_search import curated
+        qs = curated.load()
+        para = next(q for q in qs if q["group"] == "hf-paraphrased")["question"]
+        short = next(q for q in qs if q["source"] == "shortened")["question"]
         rows = [{"query": para, "source": "findings section 4",
                  "ranks": {"edi_portal": None, "bm25": 3}},
-                {"query": "a lake", "source": "findings section 4",
-                 "ranks": {"edi_portal": 2, "bm25": 9}}]
+                {"query": short, "source": "findings section 4",
+                 "ranks": {"edi_portal": 2, "bm25": 9}},
+                {"query": "a lake", "source": "ai different words",
+                 "ranks": {"edi_portal": 1, "bm25": 1}}]
         self.assertEqual(portal.by_source(rows, ["edi_portal", "bm25"]),
-                         [("hand-written paraphrase", 1, [0, 1]),
-                          ("findings section 4", 1, [1, 0])])
+                         [("hf-paraphrased", 1, [0, 1]),
+                          ("citing-papers", 1, [1, 0]),
+                          ("ai different words", 1, [1, 1])])
+
+    def test_curated_questions_carry_their_group_as_source(self):
+        from hf_search import curated
+        people = [q for q in portal.queries() if not q["source"].startswith("ai ")]
+        self.assertEqual([q["source"] for q in people], [q["group"] for q in curated.load()])
+        self.assertTrue(set(curated.GROUPS) <= set(portal.SOURCE_LABELS))
 
 
 class AuthorGroupTests(unittest.TestCase):
     def test_ai_written_questions_are_never_mixed_with_peoples(self):
-        rows = [{"source": "hand-written natural"}, {"source": "citation sentence"},
+        rows = [{"source": "hf-metadata-terms"}, {"source": "citing-papers"},
                 {"source": "ai own words"}, {"source": "ai different words"}]
         groups = dict(portal.author_groups(rows))
-        self.assertEqual(len(groups["Questions written by people"]), 2)
+        self.assertEqual(len(groups[portal.CURATED]), 2)
         self.assertEqual([len(g) for g in groups.values()], [2, 1, 1])
 
     def test_heldout_questions_are_their_own_groups(self):
-        rows = [{"source": "citation sentence"}, {"source": "ai different words"},
+        rows = [{"source": "citing-papers"}, {"source": "ai different words"},
                 {"source": "ai heldout different words"}, {"source": "ai heldout own words"}]
         groups = dict(portal.author_groups(rows))
         self.assertEqual([len(g) for g in groups.values()], [1, 1, 1, 1])

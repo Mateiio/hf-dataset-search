@@ -1,13 +1,16 @@
-# Every tuned or chosen setting of the search, the test sets and the evaluation.
+# Every tuned or chosen setting of the search, the test sets and the evaluation,
+# and the models of the search side.
 # The single place their values live: code reads them through hf_search/settings.py
 # (python -m hf_search.settings prints these tables). Data only, no code.
 #
 # One table per setting, [<section>.<NAME>], with:
 #   value      what the code uses (arrays are read as tuples, tables as dicts)
+#   label      the setting in plain words (paper, Appendix C)
 #   controls   the component it changes (module, function)
 #   range      the values investigated, or "not investigated"
 #   chosen_on  the questions it was chosen on, or "not recorded"
 #   evidence   the script, commit or log entry that shows how it was chosen
+#   appendix   optional: false leaves the setting out of the paper's Appendix C
 #
 # "not recorded": no script, log or commit message shows how the value was chosen
 # (searched: git history, runs/repro-log.md, local/history-2026-12/). Most search
@@ -22,41 +25,47 @@
 
 [search.FIELD_WEIGHTS]
 value = { title = 4, keywords = 3, abstract = 2, table = 1 }
-controls = "lexical text of a dataset: title, keywords, abstract, table text repeated (hf_search.corpus.lexical_doc; used by tf-idf and bm25)"
+label = "Field weights"
+controls = "times each field (title, keywords, abstract, table descriptions) is repeated in a dataset's text for tf-idf and bm25 (hf_search.corpus.lexical_doc)"
 range = "unweighted vs these weights; no other weights recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only: unweighted, hf206 ranked 7th for 'microclimate hemlock tower'. Also 65f2107 (README, corpus.lexical_doc): column definitions left out of this text, since adding them dropped recall@5 from 0.90 to 0.80 on the 10 natural Harvard Forest questions (now curated questions 1-10)"
 
 [search.TOKEN_RE]
 value = "[A-Za-z][A-Za-z0-9_]{1,}"
-controls = "tokens of tf-idf and bm25 (hf_search.lexical, edisearch.index.lexical)"
+label = "Word pattern"
+controls = "what counts as a word for tf-idf and bm25: a letter, then letters, digits or _ (hf_search.lexical, edisearch.index.lexical)"
 range = "not investigated"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only: keeps 'par_ac_down' as one token"
 
 [search.TFIDF_NGRAM_RANGE]
 value = [1, 2]
-controls = "tf-idf: words and word pairs (hf_search.lexical.LexicalIndex)"
+label = "Word pairs (n-grams)"
+controls = "tf-idf indexes single words and two-word phrases (hf_search.lexical.LexicalIndex)"
 range = "not recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only"
 
 [search.TFIDF_SUBLINEAR_TF]
 value = true
-controls = "tf-idf: 1 + log(tf) (hf_search.lexical.LexicalIndex)"
+label = "Sublinear word counts"
+controls = "tf-idf counts a word that occurs n times in a dataset as 1 + log(n) (hf_search.lexical.LexicalIndex)"
 range = "not recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only"
 
 [search.TFIDF_MIN_DF]
 value = 1
-controls = "tf-idf: rarest words kept (hf_search.lexical.LexicalIndex)"
+label = "Fewest datasets a word must be in"
+controls = "tf-idf keeps every word, however rare (hf_search.lexical.LexicalIndex)"
 range = "not recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only"
 
 [search.TFIDF_MAX_DF]
 value = 0.6
+label = "Most datasets a word may be in"
 controls = "tf-idf dataset index: words in more than 60% of datasets dropped (hf_search.lexical.LexicalIndex)"
 range = "not recorded"
 chosen_on = "not recorded"
@@ -64,6 +73,7 @@ evidence = "65f2107 (first commit), code comment only"
 
 [search.TFIDF_COLUMN_MAX_DF]
 value = 0.5
+label = "Most column definitions a word may be in"
 controls = "tf-idf column-definition index: words in more than 50% of definitions dropped (hf_search.lexical.LexicalIndex)"
 range = "not recorded"
 chosen_on = "not recorded"
@@ -71,27 +81,31 @@ evidence = "65f2107 (first commit), code comment only"
 
 [search.COLUMN_PLACES_MIN]
 value = 2
-controls = "least number of places reserved in a lexical list of length k for column-definition matches: min(max(COLUMN_PLACES_MIN, k // COLUMN_PLACES_DIVISOR), found) (hf_search.lexical.LexicalIndex.search)"
+label = "Positions for column-definition matches"
+controls = "positions in a lexical result list of length n reserved for datasets found by their column definitions, or fewer when fewer are found (min(max(COLUMN_PLACES_MIN, n // COLUMN_PLACES_DIVISOR), found), n being the code's k; hf_search.lexical.LexicalIndex.search)"
 range = "reserved places vs filling spare places only; no other sizes recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only: spare places never occur, since a generic query scores hundreds of datasets"
 
 [search.COLUMN_PLACES_DIVISOR]
 value = 4
-controls = "share of a lexical list of length k reserved for column-definition matches, k // COLUMN_PLACES_DIVISOR (hf_search.lexical.LexicalIndex.search)"
+label = "Share of places for column-definition matches"
+controls = "share of a lexical list of length n reserved for column-definition matches, n // COLUMN_PLACES_DIVISOR (hf_search.lexical.LexicalIndex.search)"
 range = "reserved places vs filling spare places only; no other sizes recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only: spare places never occur, since a generic query scores hundreds of datasets"
 
 [search.COLUMN_CANDIDATES]
 value = 400
-controls = "column definitions looked at per query (hf_search.lexical.LexicalIndex._attr_best)"
+label = "Column definitions considered"
+controls = "best-matching column definitions looked at per question (hf_search.lexical.LexicalIndex._attr_best)"
 range = "not recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only"
 
 [search.BM25_K1]
 value = 1.2
+label = "bm25 k1"
 controls = "bm25 term-frequency saturation (edisearch.index.lexical.BM25Index)"
 range = "not investigated: the standard textbook defaults, on purpose"
 chosen_on = "none (standard defaults)"
@@ -99,6 +113,7 @@ evidence = "f856d77: 'a baseline should be the textbook thing'"
 
 [search.BM25_B]
 value = 0.75
+label = "bm25 b"
 controls = "bm25 length normalisation (edisearch.index.lexical.BM25Index)"
 range = "not investigated: the standard textbook defaults, on purpose"
 chosen_on = "none (standard defaults)"
@@ -106,58 +121,82 @@ evidence = "f856d77: 'a baseline should be the textbook thing'"
 
 [search.EMBED_MODEL]
 value = "bge-m3"
-controls = "semantic engine and the hybrids (hf_search.ollama, hf_search.semantic, edisearch.index.semantic)"
+label = "Embedding model"
+controls = "the embedding model that turns datasets and questions into vectors, for the semantic engine and the hybrids (hf_search.ollama, hf_search.semantic, edisearch.index.semantic)"
 range = "not investigated; other models listed as future work"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only"
 
 [search.SEMANTIC_DOC_CHARS]
 value = 20000
-controls = "text embedded per dataset (hf_search.corpus.semantic_doc)"
+label = "Characters embedded per dataset"
+controls = "characters of a dataset's text embedded; the rest is cut (hf_search.corpus.semantic_doc)"
 range = "not recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only"
 
 [search.QUERY_CHARS]
 value = 6000
-controls = "text embedded per question (hf_search.semantic.SemanticIndex.embed_query)"
+label = "Characters embedded per question"
+controls = "characters of a question embedded; the rest is cut (hf_search.semantic.SemanticIndex.embed_query)"
 range = "not recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only: Ollama returns HTTP 500 on some long inputs"
 
 [search.RRF_K]
 value = 20
-controls = "fusion constant of the hybrids (hf_search.hybrid.HybridIndex)"
-range = "20 and 60 (paper section 2.5)"
-chosen_on = "20 since 65f2107 (code comment only); kept after a sweep on the search tuning set (80 questions) and the curated set (26): 106 questions"
-evidence = "python -m edisearch.measure.sweep (written for this record: the 2026-12-08 sweep was not saved; runs/repro-log.md, 'Hybrid fix', step 4, names it only)"
+label = "Fusion constant k"
+controls = "k in Equation (3): the constant added to each rank in the fusion (hf_search.hybrid.HybridIndex)"
+range = "10, 20, 40, 60 (SWEEP_CONSTANTS; paper section 2.5, Table 2 in section 3.2)"
+chosen_on = "search tuning set (80 questions) and curated set (26): 106 questions, chosen together with LEX_WEIGHT"
+evidence = "python -m edisearch.measure.sweep, grid SWEEP_WEIGHTS x SWEEP_CONSTANTS. History: 20 since 65f2107 (code comment only); the sweep script was written for this record, since the 2026-12-08 sweep, of 20 and 60, was not saved (runs/repro-log.md, 'Hybrid fix', step 4, names it only)"
 
 [search.HYBRID_LEXICAL_DEPTH]
 value = 60
-controls = "lexical top n fused by the hybrids (hf_search.hybrid.HybridIndex.search)"
+label = "Lexical results fused"
+controls = "results of the lexical engine fused by the hybrids (hf_search.hybrid.HybridIndex.search)"
 range = "not recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only"
 
 [search.LEX_WEIGHT]
 value = 0.5
-controls = "w, the weight of the lexical half in EDI's hybrids (edisearch.index.store.get_engine, edisearch.serve.server)"
-range = "1.0, 0.75, 0.5, 0.35, 0.25"
+label = "Lexical weight w, EDI's hybrids"
+controls = "w in Equation (3), for the hybrids over EDI (edisearch.index.store.get_engine, edisearch.serve.server)"
+range = "1.0, 0.75, 0.5, 0.35, 0.25 (SWEEP_WEIGHTS), each with the fusion constants 10, 20, 40, 60 (SWEEP_CONSTANTS)"
 chosen_on = "search tuning set (80 questions) and curated set (26): 106 questions"
-evidence = "python -m edisearch.measure.sweep (full grid); adb9ea5 and runs/repro-log.md 'Hybrid fix' (2026-12-08: 1.0 vs 0.5); python -m edisearch.measure.weight (1.0 vs 0.5, also on the held-out set, written after w was fixed)"
+evidence = "python -m edisearch.measure.sweep (grid SWEEP_WEIGHTS x SWEEP_CONSTANTS; paper section 2.5, Table 2 in section 3.2); adb9ea5 and runs/repro-log.md 'Hybrid fix' (2026-12-08: 1.0 vs 0.5); python -m edisearch.measure.weight (1.0 vs 0.5, also on the held-out set, written after w was fixed)"
 
 [search.LEX_WEIGHT_HF]
 value = 1.0
-controls = "w in the Harvard Forest engine and in reproduce's like-for-like run (hf_search.hybrid.HybridIndex default, edisearch.measure.reproduce)"
+label = "Lexical weight w, Harvard Forest engine"
+controls = "w in the Harvard Forest engine: plain rank fusion (hf_search.hybrid.HybridIndex default; also edisearch.measure.reproduce's like-for-like run)"
 range = "not investigated: plain rank fusion, as in the original engine"
 chosen_on = "none"
 evidence = "65f2107 (first commit), code comment only"
+
+[search.SWEEP_WEIGHTS]
+value = [1.0, 0.75, 0.5, 0.35, 0.25]
+label = "Values of w tried"
+controls = "values of w combined with each value of k on the 106 questions w and k were chosen on, Section 2.5 and Table 2 (edisearch.measure.sweep.WEIGHTS)"
+range = "-"
+chosen_on = "set by hand: 1.0 (plain rank fusion), the chosen 0.5, and values on either side"
+evidence = "python -m edisearch.measure.sweep"
+
+[search.SWEEP_CONSTANTS]
+value = [10, 20, 40, 60]
+label = "Values of k tried"
+controls = "values of k, the fusion constant, combined with each value of w on the same questions, Section 2.5 and Table 2 (edisearch.measure.sweep.CONSTANTS)"
+range = "-"
+chosen_on = "set by hand: the 20 in use, the 60 of Cormack et al. (2009), and 10 and 40"
+evidence = "python -m edisearch.measure.sweep"
 
 # --- Test sets: how their datasets were drawn (edisearch.measure.testset,
 # --- edisearch.measure.draw_curated_heldout)
 
 [test_sets.TESTSET_N]
 value = 40
+label = "Datasets per AI-written set"
 controls = "datasets per AI-written set (edisearch.measure.testset.sample)"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
@@ -165,6 +204,7 @@ evidence = "runs/repro-log.md, AI-written EDI test set (2026-12-07)"
 
 [test_sets.TESTSET_SEED]
 value = 20261206
+label = "Seed of the search tuning set"
 controls = "draw of the search tuning set"
 range = "none (a seed)"
 chosen_on = "not tuned (a seed)"
@@ -172,6 +212,7 @@ evidence = "runs/repro-log.md, AI-written EDI test set (2026-12-07)"
 
 [test_sets.TESTSET_HELDOUT_SEED]
 value = 20261209
+label = "Seed of the held-out set"
 controls = "draw of the held-out set"
 range = "none (a seed)"
 chosen_on = "not tuned (a seed)"
@@ -179,6 +220,7 @@ evidence = "runs/repro-log.md (2026-12-09)"
 
 [test_sets.TESTSET_PER_SCOPE]
 value = 4
+label = "Most datasets per site"
 controls = "at most this many datasets per site"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
@@ -186,6 +228,7 @@ evidence = "runs/repro-log.md, AI-written EDI test set (2026-12-07)"
 
 [test_sets.TESTSET_MIN_ABSTRACT]
 value = 200
+label = "Shortest abstract"
 controls = "abstract length a dataset needs"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
@@ -193,13 +236,31 @@ evidence = "runs/repro-log.md, AI-written EDI test set (2026-12-07)"
 
 [test_sets.TESTSET_DIFFERENT_MAX]
 value = 0.5
-controls = "different-words questions above this overlap are reworded (edisearch.measure.testset.check)"
+label = "Highest word overlap of a paraphrased question"
+controls = "paraphrased (different-words) questions above this overlap are reworded (edisearch.measure.testset.check)"
 range = "calibrated, not swept"
 chosen_on = "the 7 paraphrased Harvard Forest questions: overlap 0.00-0.60, mean 0.33"
 evidence = "023b804; runs/repro-log.md (2026-12-07)"
 
+[test_sets.TESTSET_DIFFERENT_MEAN_MAX]
+value = 0.33
+label = "Highest mean word overlap of the paraphrased questions"
+controls = "the mean overlap of a set's paraphrased (different-words) questions may not exceed this (edisearch.measure.testset.check)"
+range = "calibrated, not swept"
+chosen_on = "the mean overlap of the 7 paraphrased Harvard Forest questions of the curated set (0.33)"
+evidence = "data/testset_ai.md, step 3 (rule); data/testset_heldout.md"
+
+[test_sets.TESTSET_ABSTRACT_CHARS]
+value = 900
+label = "Abstract characters shown to the question writer"
+controls = "characters of each dataset's abstract shown to the question writer (edisearch.measure.testset.show, --show)"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "023b804; data/testset_ai.md (the writer saw only the --show output)"
+
 [test_sets.TESTSET_DRAWN_FROM]
 value = "efd304f"
+label = "Corpus the AI-written sets were drawn from"
 controls = "commit whose corpus both AI-written sets were drawn from"
 range = "-"
 chosen_on = "-"
@@ -207,6 +268,7 @@ evidence = "edisearch.measure.testset.drawn_corpus"
 
 [test_sets.CURATED_HELDOUT_SEED]
 value = 20261227
+label = "Seed of the curated held-out set"
 controls = "draw of the curated held-out datasets (edisearch.measure.draw_curated_heldout)"
 range = "none (a seed)"
 chosen_on = "not tuned (a seed)"
@@ -214,6 +276,7 @@ evidence = "91dc671: rules fixed before the first run"
 
 [test_sets.CURATED_HELDOUT_N_HF]
 value = 20
+label = "Harvard Forest datasets in the curated held-out set"
 controls = "Harvard Forest datasets drawn (scope knb-lter-hfr)"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
@@ -221,6 +284,7 @@ evidence = "91dc671"
 
 [test_sets.CURATED_HELDOUT_N_OTHER]
 value = 20
+label = "Other datasets in the curated held-out set"
 controls = "datasets drawn from the other scopes"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
@@ -228,6 +292,7 @@ evidence = "91dc671"
 
 [test_sets.CURATED_HELDOUT_PER_SCOPE]
 value = 2
+label = "Most datasets per site, curated held-out set"
 controls = "at most this many per scope"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
@@ -235,6 +300,7 @@ evidence = "91dc671"
 
 [test_sets.CURATED_HELDOUT_MIN_ABSTRACT]
 value = 200
+label = "Shortest abstract, curated held-out set"
 controls = "abstract length a dataset needs"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
@@ -244,49 +310,99 @@ evidence = "91dc671"
 
 [evaluation.DEPTH]
 value = 100
-controls = "ranks recorded to this depth, for EDI's portal and every engine (edisearch.measure.portal, run, weight, rewrite, sweep)"
+label = "Depth of the ranks"
+controls = "ranks recorded to this depth, for EDI's search and every engine (edisearch.measure.portal, run, weight, rewrite, sweep)"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
 evidence = "17c4954"
 
 [evaluation.FOUND_TOP]
 value = 5
-controls = "a target is found when ranked in the top 5 (every 'found' count)"
+label = "Found"
+controls = "a target counts as found when ranked in the top 5 (every 'found' count of edisearch.measure)"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
 evidence = "65f2107 (recall@5 from the start)"
 
+[evaluation.SIGNIFICANCE]
+value = 0.05
+label = "Significance level"
+controls = "a difference from EDI's search is significant when the two-sided exact sign test gives p below this (edisearch.measure.portal.verdict)"
+range = "not investigated"
+chosen_on = "not tuned (the usual level)"
+evidence = "paper section 2.4"
+
 [evaluation.PORTAL_PARAMS]
 value = { defType = "edismax", fl = "packageid", sort = "score,desc", rows = 100 }
-controls = "the query sent to EDI's search (edisearch.measure.portal)"
+label = "Query sent to EDI's search"
+controls = "EDI's search (Solr): its extended query parser, edismax, sorted by relevance score, 100 results, dataset ids only (edisearch.measure.portal)"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
 evidence = "17c4954; python -m edisearch.measure.portal --check reproduces the 8 hand-recorded portal ranks"
 
 [evaluation.SPLIT_SEED]
 value = 20261229
-controls = "random 20/20 splits of the search tuning set's datasets (python -m edisearch.measure.weight --halves)"
+label = "Seed of the random splits"
+controls = "random 20/20 splits of the search tuning set's datasets (edisearch.measure.weight --halves)"
 range = "not investigated (a seed)"
 chosen_on = "not tuned (the date the check was added)"
 evidence = "edisearch.measure.weight.halves"
+appendix = false
 
 [evaluation.SPLITS]
 value = 1000
-controls = "how many random 20/20 splits --halves draws"
+label = "Random splits"
+controls = "how many random 20/20 splits are drawn (edisearch.measure.weight --halves)"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
 evidence = "edisearch.measure.weight.halves"
+appendix = false
 
 [evaluation.BOOTSTRAP_SEED]
 value = 20261229
-controls = "bootstrap resampling of datasets for the interval of the gain (--halves)"
+label = "Seed of the bootstrap"
+controls = "bootstrap resampling of the datasets, for the 95% interval of the gain in targets found (edisearch.measure.weight --halves)"
 range = "not investigated (a seed)"
 chosen_on = "not tuned (the date the check was added)"
 evidence = "edisearch.measure.weight.halves"
 
 [evaluation.BOOTSTRAP_RESAMPLES]
 value = 10000
-controls = "how many bootstrap resamples --halves draws for the 95% interval"
+label = "Bootstrap resamples"
+controls = "how many bootstrap resamples are drawn for that interval (edisearch.measure.weight --halves)"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
 evidence = "edisearch.measure.weight.halves"
+
+# --- Models: the language models of the search side (the agent's models are
+# --- described with the agent). Fields of a model:
+#   value      the model's name as the code calls it
+#   label      the model in plain words
+#   used_for   what it does in this study
+#   size       its size, as published or as reported by Ollama
+#   access     how it is run
+#   evidence   where the size and the name come from
+
+[models.BGE_M3]
+value = "bge-m3"
+label = "bge-m3"
+used_for = "embedding model: turns datasets and questions into vectors, for the semantic engine and the hybrids (Section 2.2)"
+size = "566,703,104 parameters (about 567 million), 24 layers, 1,024-dimensional vectors, inputs up to 8,192 tokens, 16-bit (F16) weights"
+access = "run locally through Ollama"
+evidence = "Ollama /api/show for bge-m3: general.parameter_count, bert.block_count, bert.embedding_length, bert.context_length, quantization_level"
+
+[models.CLAUDE_HAIKU]
+value = "claude-haiku-5-5"
+label = "Claude Haiku 5.5"
+used_for = "language model: rewrites the question (Section 2.6)"
+size = "parameter count not published"
+access = "through the Anthropic API"
+evidence = "the model name the Anthropic API takes, called through edisearch.gateway by edisearch.measure.rewrite"
+
+[models.CLAUDE_SONNET]
+value = "claude-sonnet-5-5"
+label = "Claude Sonnet 5.5"
+used_for = "language model: rewrites the question (Section 2.6)"
+size = "parameter count not published"
+access = "through the Anthropic API"
+evidence = "the model name the Anthropic API takes, called through edisearch.gateway by edisearch.measure.rewrite"

@@ -20,9 +20,11 @@ and every engine), the Harvard Forest benchmark (hf_search.benchmark, groups
 hf-metadata-terms and hf-paraphrased) and the measurements built on them.
 
 Adding a sentence from a citing paper: it arrives through edisearch.evalset.build
-(data/queries.jsonl and data/qrels.jsonl), but is searched only after it is added
-to data/testset_curated.jsonl, with its judged target and its query_id in
-provenance. tests/test_curated.py fails until it is.
+(data/queries.jsonl and data/qrels.jsonl, local files, not committed), but is
+searched only after it is added to data/testset_curated.jsonl, with its judged
+target and its query_id in provenance. tests/test_curated.py fails until it is,
+where those local files exist. edisearch.measure.run reads the citation
+sentences from here too.
 """
 
 from __future__ import annotations

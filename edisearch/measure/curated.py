@@ -1,4 +1,4 @@
-"""Appendix B of the paper (tables B1-B4), rendered from data/testset_curated.jsonl.
+"""Appendix B of the paper (its introduction and tables B1-B4), rendered from data/testset_curated.jsonl.
 
     python -m edisearch.measure.curated            print the tables
 
@@ -18,11 +18,29 @@ import sys
 from hf_search import curated
 from edisearch.index import store
 
+HEADING = "## Appendix B. The curated questions"
+SPACING_ERRORS = (23, 25)   # questions whose text keeps the spacing errors of the text extraction
+
+
+def intro(questions: list[dict]) -> str:
+    """The paragraph before table B1."""
+    multi = [q for q in questions if len(q["targets"]) > 1]
+    words = {2: "two", 3: "three", 4: "four"}
+    accepted = " ".join(f"Any of the {words.get(len(q['targets']), len(q['targets']))} datasets listed is "
+                        f"accepted for question {q['number']}; its metadata strings are quoted in the "
+                        "same order." for q in multi)
+    return (f"The {len(questions)} questions of the curated set (Section 2.3), each with its target dataset. "
+            "Datasets are identified by their EDI series; each link leads to the revision in the data "
+            "snapshot. \"Matching metadata\" quotes the parts of the dataset's metadata that the question "
+            f"refers to. {accepted} Questions are printed exactly as they were searched, including spacing "
+            f"errors from the text extraction in questions {SPACING_ERRORS[0]} and {SPACING_ERRORS[1]}.")
+
+
 HEADINGS = {
     "hf-metadata-terms": "**B1. Harvard Forest datasets, in metadata terms ({n} questions)**",
     "hf-paraphrased": ("**B2. Harvard Forest datasets, paraphrased ({n} questions).** "
                        "The last column gives the question in B1 that asks for the same data."),
-    "edi-comparison": "**B3. Questions from an earlier comparison with EDI's search ({n} questions)**",
+    "edi-comparison": "**B3. Further questions in metadata terms ({n} questions)**",
     "citing-papers": ("**B4. Sentences from papers that cite an EDI dataset "
                       "({cited} sentences and {shortened} shortened versions)**"),
 }
@@ -54,10 +72,10 @@ def _last_column(q: dict) -> list[str]:
 
 
 def appendix(questions: list[dict] | None = None, packages: dict | None = None) -> str:
-    """The tables B1-B4 as markdown, as printed in Appendix B."""
+    """The introduction and tables B1-B4 as markdown, as printed in Appendix B (after its heading)."""
     questions = questions if questions is not None else curated.load()
     packages = packages if packages is not None else baseline_series()
-    blocks = []
+    blocks = [intro(questions)]
     for group in curated.GROUPS:
         qs = [q for q in questions if q["group"] == group]
         heading = HEADINGS[group].format(

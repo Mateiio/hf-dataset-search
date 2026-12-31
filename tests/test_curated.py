@@ -32,8 +32,11 @@ class CuratedFileTests(unittest.TestCase):
         self.assertEqual(len({q["question"] for q in self.qs}), len(self.qs))
 
     def test_every_citation_sentence_is_in_the_curated_set(self):
-        # New sentences arrive through edisearch.evalset.build (queries.jsonl, qrels.jsonl);
-        # they are searched only once added to the curated file, with the judged target.
+        # New sentences arrive through edisearch.evalset.build (queries.jsonl, qrels.jsonl,
+        # local files, not committed); they are searched only once added to the curated
+        # file, with the judged target. A fresh clone has neither file: nothing to check.
+        if not ((DATA / "queries.jsonl").exists() and (DATA / "qrels.jsonl").exists()):
+            self.skipTest("no data/queries.jsonl and data/qrels.jsonl (written by edisearch.evalset.build)")
         targets = {}
         for r in _jsonl("qrels.jsonl"):
             if r.get("relevance", 1) > 0:
@@ -70,6 +73,14 @@ class CuratedFileTests(unittest.TestCase):
         self.assertEqual(benchmark.PARAPHRASE, curated.harvard_forest("hf-paraphrased"))
         self.assertEqual(curated.hf_id("knb-lter-hfr.4"), "hf004")
 
+    def test_run_reads_the_citation_sentences_from_the_curated_set(self):
+        from edisearch.measure import run
+        qs = run.citation_queries(packages={})
+        cited = [q for q in self.qs if q["source"] == "citing paper"]
+        self.assertEqual([q["text"] for q in qs], [q["question"] for q in cited])
+        self.assertEqual([q["query_id"] for q in qs], [q["provenance"]["query_id"] for q in cited])
+        self.assertEqual([q["targets"] for q in qs], [q["targets"] for q in cited])
+
     def test_portal_questions_are_the_curated_set(self):
         from edisearch.measure import portal
         people = [q for q in portal.queries() if not q["source"].startswith("ai ")]
@@ -82,7 +93,7 @@ class AppendixTests(unittest.TestCase):
         # Read-only: the paper is compared, never written. Line endings are left to git.
         from edisearch.measure import curated as appendix
         paper = (ROOT / "reports" / "paper_hs_search.md").read_text(encoding="utf-8")
-        start = paper.index("**B1. ")
+        start = paper.index(appendix.HEADING + "\n\n") + len(appendix.HEADING) + 2
         end = paper.find("\n## ", start)
         printed = paper[start:] if end < 0 else paper[start:end + 1]
         self.assertEqual(appendix.appendix().rstrip("\n"), printed.rstrip("\n"))

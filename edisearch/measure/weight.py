@@ -3,10 +3,11 @@
     python -m edisearch.measure.weight            both hybrids, both weights, every set
     python -m edisearch.measure.weight --halves   is the gain spread over the datasets? (tuning and held-out sets)
 
-For each question with a known target (the AI-written first and held-out sets, and
-the people's questions of edisearch.measure.portal), the target's rank to depth 100
-with each hybrid at each weight. The weight was chosen on the first set; the
-held-out set, written afterwards, is the honest check. Needs Ollama for the query
+For each question with a known target (the search tuning set and the held-out set,
+keys "first" and "heldout", and the curated set of edisearch.measure.portal, key
+"people"), the target's rank to depth 100 with each hybrid at each weight. The
+weight was chosen on the search tuning set and the curated set; the held-out set,
+written afterwards, is the honest check. Needs Ollama for the query
 vectors. Ranks are cached in runs/tier3/weight-ranks.json (not committed).
 
 Notebook use: ranks(), table().
@@ -136,7 +137,7 @@ def main(argv=None) -> int:
                     help="paraphrased questions of both AI sets: is the gain spread over the datasets?")
     a = ap.parse_args(argv)
     if a.halves:
-        print(f"Different words; {SPLITS} random splits (seed {SPLIT_SEED}), "
+        print(f"Paraphrased questions; {SPLITS} random splits (seed {SPLIT_SEED}), "
               f"{BOOTSTRAP_RESAMPLES} bootstrap resamples (seed {BOOTSTRAP_SEED})")
         print("| Set | Engine | Found 1.0 -> 0.5 | First half (file order) | Last half | "
               "Both halves gained | Neither half lost | Gain (95% interval) |")
@@ -145,14 +146,14 @@ def main(argv=None) -> int:
         for which in testset.SETS:
             for r in halves(rk, which=which):
                 f, l, lo_hi = r["first half"], r["last half"], r["gain 95% interval"]
-                print(f"| {which} | {r['engine']} | {r['found at 1.0']} -> {r['found at 0.5']} | "
+                print(f"| {testset.SET_LABELS[which]} | {r['engine']} | {r['found at 1.0']} -> {r['found at 0.5']} | "
                       f"{f[0]} -> {f[1]} | {l[0]} -> {l[1]} | {r['both halves gained']:.1%} | "
                       f"{r['neither half lost']:.1%} | {r['gain']:+d} ({lo_hi[0]:+d} to {lo_hi[1]:+d}) |")
         return 0
     print("| Set | Kind | n | Engine | Found at 1.0 | Found at 0.5 | Higher | Lower | p |")
     print("|---|---|---:|---|---:|---:|---:|---:|---:|")
     for r in table(ranks(refresh=a.refresh)):
-        print(f"| {r['set']} | {r['kind']} | {r['n']} | {r['engine']} | {r['found at 1.0']} | "
+        print(f"| {testset.SET_LABELS[r['set']]} | {testset.KIND_LABELS[r['kind']]} | {r['n']} | {r['engine']} | {r['found at 1.0']} | "
               f"{r['found at 0.5']} | {r['higher at 0.5']} | {r['lower at 0.5']} | {r['p']} |")
     return 0
 

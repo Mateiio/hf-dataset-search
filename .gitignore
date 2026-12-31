@@ -23,6 +23,10 @@ data/raw/
 # Citation-test working files stay local; only the human verdicts ship.
 data/evalset/*
 !data/evalset/verdicts.json
+# edisearch.evalset.build's output, regenerated from the verdicts; the citation sentences
+# that are searched live in data/testset_curated.jsonl.
+data/queries.jsonl
+data/qrels.jsonl
 # The data baseline is not in git: data/baselines/<date>.json lists its files and checksums,
 # and `python -m edisearch.baseline fetch` downloads them from the GitHub release.
 data/records.json

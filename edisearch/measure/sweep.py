@@ -2,8 +2,10 @@
 
     python -m edisearch.measure.sweep                 the full grid, as a markdown table
     python -m edisearch.measure.sweep --json PATH     also write the ranks and the table
+    python -m edisearch.measure.sweep --refresh       search again, ignoring the cache
 
-Paper section 2.5: w in {1.0, 0.75, 0.5, 0.35, 0.25} and K in {20, 60}, for
+Paper section 2.5 (Table 2 in section 3.2): w in SWEEP_WEIGHTS {1.0, 0.75, 0.5,
+0.35, 0.25} and K in SWEEP_CONSTANTS {10, 20, 40, 60} (hf_search/settings.toml), for
 hybrid (tf-idf) and hybrid-bm25 over the EDI corpus, on the search tuning set
 (data/testset_ai.jsonl: 40 questions in metadata terms, 40 paraphrased) and the
 curated set (data/testset_curated.jsonl, 26): 106 questions. The held-out sets
@@ -11,7 +13,11 @@ are never read here: they exist to check the chosen values.
 
 For each engine, w and K, and each group of questions: targets found in the top
 FOUND_TOP, and the mean reciprocal rank (1/rank of the target to depth DEPTH, 0
-when not found). Needs Ollama with the embedding model.
+when not found). Needs Ollama with the embedding model. Ranks are cached in
+runs/tier3/sweep-ranks.json (not committed): a full run takes a few minutes, and
+only the cells missing from the cache are searched.
+
+Notebook use: ranks(), table().
 """
 
 from __future__ import annotations
@@ -24,16 +30,18 @@ from pathlib import Path
 from hf_search import curated
 from hf_search.hybrid import HybridIndex
 from hf_search.lexical import LexicalIndex
-from hf_search.settings import DEPTH, FOUND_TOP, LEX_WEIGHT, RRF_K
+from hf_search.settings import DEPTH, FOUND_TOP, LEX_WEIGHT, RRF_K, SWEEP_CONSTANTS, SWEEP_WEIGHTS
 from edisearch.index import store
 from edisearch.index.lexical import BM25Index
 from edisearch.measure import testset
 from edisearch.measure.portal import rank_in, series
+from edisearch.paths import ROOT
 
-WEIGHTS = (1.0, 0.75, 0.5, 0.35, 0.25)
-CONSTANTS = (20, 60)
+WEIGHTS = SWEEP_WEIGHTS      # the grid lives in hf_search/settings.toml
+CONSTANTS = SWEEP_CONSTANTS
 MODES = ("hybrid", "hybrid-bm25")
 GROUPS = ("search tuning set, metadata terms", "search tuning set, paraphrased", "curated set")
+CACHE = ROOT / "runs" / "tier3" / "sweep-ranks.json"
 
 
 def questions() -> list[tuple[str, str, list[str]]]:
@@ -57,22 +65,30 @@ class _Remembered:
         return self.seen[(query, k)]
 
 
-def ranks(records=None) -> dict:
-    """{(mode, w, K, question): rank or None}."""
-    records = records if records is not None else store.load_records()
-    sem = store.load_semantic(records)
-    lexical = {"hybrid": _Remembered(LexicalIndex(records)), "hybrid-bm25": _Remembered(BM25Index(records))}
+def _key(mode, w, k, text) -> str:
+    return f"{mode}|{w}|{k}|{text}"
+
+
+def ranks(records=None, refresh: bool = False) -> dict:
+    """{(mode, w, K, question): rank or None}, cached in runs/tier3/sweep-ranks.json."""
     qs = questions()
-    out = {}
-    for mode in MODES:
-        for k in CONSTANTS:
-            for w in WEIGHTS:
-                eng = HybridIndex(semantic=sem, lexical=lexical[mode], records=records, lex_weight=w, rrf_k=k)
-                for _, text, targets in qs:
-                    out[(mode, w, k, text)] = rank_in([series(h.dataset) for h in eng.search(text, k=DEPTH)],
-                                                      targets)
-                print(f"{mode} K={k} w={w}: done", file=sys.stderr, flush=True)
-    return out
+    grid = [(m, w, k, t) for m in MODES for k in CONSTANTS for w in WEIGHTS for _, t, _ in qs]
+    have = json.loads(CACHE.read_text(encoding="utf-8")) if CACHE.exists() and not refresh else {}
+    cells = [(m, k, w) for m in MODES for k in CONSTANTS for w in WEIGHTS
+             if not all(_key(m, w, k, t) in have for _, t, _ in qs)]
+    if cells:   # search only the (engine, K, w) cells the cache lacks
+        records = records if records is not None else store.load_records()
+        sem = store.load_semantic(records)
+        lexical = {"hybrid": _Remembered(LexicalIndex(records)), "hybrid-bm25": _Remembered(BM25Index(records))}
+        for mode, k, w in cells:
+            eng = HybridIndex(semantic=sem, lexical=lexical[mode], records=records, lex_weight=w, rrf_k=k)
+            for _, text, targets in qs:
+                have[_key(mode, w, k, text)] = rank_in([series(h.dataset) for h in eng.search(text, k=DEPTH)],
+                                                       targets)
+            print(f"{mode} K={k} w={w}: done", file=sys.stderr, flush=True)
+        CACHE.parent.mkdir(parents=True, exist_ok=True)
+        CACHE.write_text(json.dumps(have, indent=0, ensure_ascii=False), encoding="utf-8")
+    return {g: have[_key(*g)] for g in grid}
 
 
 def table(rk: dict) -> list[dict]:
@@ -105,8 +121,9 @@ def markdown(rows: list[dict]) -> str:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--json", type=Path, help="write the ranks and the table to this file")
+    ap.add_argument("--refresh", action="store_true", help="search again, ignoring the cache")
     a = ap.parse_args(argv)
-    rk = ranks()
+    rk = ranks(refresh=a.refresh)
     rows = table(rk)
     sys.stdout.reconfigure(encoding="utf-8")
     print(f"Targets found in the top {FOUND_TOP}, and mean reciprocal rank (depth {DEPTH}).\n")

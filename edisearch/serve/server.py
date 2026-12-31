@@ -17,8 +17,8 @@ indexes serves every scope. Every engine is built once at startup: the
 lexical indexes over 10,639 packages take a few seconds, the vectors load
 from disk.
 
-The evaluation endpoint reads `data/results.jsonl`, `data/queries.jsonl`
-and `data/evalset/verdicts.json` and returns exactly what
+The evaluation endpoint reads `data/results.jsonl`, the curated set's citation
+sentences (edisearch.measure.run.citation_queries) and `data/evalset/verdicts.json` and returns exactly what
 `reports/evaluation.md` shows, so the page can render the per-query table and
 the disagreement cases without anyone explaining them.
 """
@@ -105,12 +105,12 @@ def _jsonable(o):
 
 def _evaluation() -> dict:
     """What reports/evaluation.md shows, as data."""
-    results_path, queries_path = DATA / "results.jsonl", DATA / "queries.jsonl"
-    if not results_path.exists() or not queries_path.exists():
+    results_path = DATA / "results.jsonl"
+    if not results_path.exists():
         return {"n": 0, "queries": [], "methods": [], "note": "no evaluation run yet"}
+    from edisearch.measure.run import citation_queries
     rows = [json.loads(l) for l in results_path.read_text(encoding="utf-8").splitlines()]
-    queries = {q["query_id"]: q for q in
-               (json.loads(l) for l in queries_path.read_text(encoding="utf-8").splitlines())}
+    queries = {q["query_id"]: q for q in citation_queries()}
     by_q = defaultdict(dict)
     for r in rows:
         by_q[r["query_id"]][r["method"]] = r

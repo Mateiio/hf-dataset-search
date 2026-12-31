@@ -51,8 +51,8 @@ The word-only modes (`lexical`, `bm25`) work offline. The paper calls the `lexic
 
 ## Results at a glance
 
-- **Against Harvard Forest's site search:** this engine ranks results, reads column names and definitions, handles spelling variants and matches meaning. The site search does none of these. ([findings §3](reports/findings.md#3-against-harvard-forests-site-search))
-- **Against EDI's portal search:** no advantage shown yet. On eight test queries, the portal and the best engine here each put the target in the top 10 five times. ([findings §4](reports/findings.md#4-against-edis-portal-search))
+- **Against Harvard Forest's site search:** this engine ranks results, reads column names and definitions, handles spelling variants and matches meaning. The site search does none of these. ([paper](reports/paper_hs_search.md), section 1)
+- **Against EDI's search:** on 40 held-out paraphrased questions, EDI's search put the target in its top 5 for 10, the semantic engine for 13 and hybrid-bm25 for 15. The semantic and hybrid engines ranked the target higher than EDI's search more often than lower in all six paraphrased comparisons, but none significantly. With a Claude Haiku 5.5 rewrite appended to the question, hybrid-bm25 found 22 (higher than EDI's search on 29 questions, lower on 8, p < 0.001). See [the paper](reports/paper_hs_search.md), sections 3.1 and 3.3.
 - **Scale:** the 17 original queries reproduce exactly on the EDI copy of Harvard Forest. Across all 10,639 packages, recall@5 on the natural queries falls from 1.00 to 0.60 for hybrid, and from 0.90 to 0.30 for semantic. ([reproduction](reports/reproduction.md))
 - **Citation test:** 6,871 paper-to-dataset links are available. So far 3 sentences have been judged and scored, which is a demonstration only. ([evaluation](reports/evaluation.md))
 
@@ -60,8 +60,7 @@ The word-only modes (`lexical`, `bm25`) work offline. The paper calls the `lexic
 
 | Report | What it covers |
 |---|---|
-| [findings.md](reports/findings.md) | The main report: what the EDI engine searches, how it compares with both existing searches, what has been measured, related work |
-| [how-search-works.md](reports/how-search-works.md) | The fields in a dataset description, which ones each search reads, and how rank fusion merges two result lists |
+| [paper_hs_search.md](reports/paper_hs_search.md) | The paper: the search engines, the comparison with EDI's portal search on 186 test questions, the fusion weight, rewriting the question, and the analysis agent |
 | [reproduction.md](reports/reproduction.md) | The 17 original queries over the archive corpus, the EDI copy of it, and the full EDI corpus |
 | [evaluation.md](reports/evaluation.md) | Citation-based queries scored by every engine, reported only as far as the current n allows |
 
@@ -103,7 +102,7 @@ hf_analyst/         the analysis agent: a question in, an answer from the data o
 web/                index.html (Harvard Forest), edi.html (EDI), answer.html (answer agent)
 data/               shipped corpus, vectors and evaluation files
   testset_curated.jsonl   the 26 curated questions, the one list of them
-reports/            findings and generated reports
+reports/            the paper and generated reports
 tests/              offline tests: python -m unittest discover -s tests
 ```
 
@@ -129,7 +128,7 @@ The citation test set is built in four steps:
 
 1. `python -m edisearch.evalset.candidates` finds candidate sentences and writes a worksheet to `data/evalset/`.
 2. A person marks each candidate. The marks are kept in `data/evalset/verdicts.json`.
-3. `python -m edisearch.evalset.build` turns the usable ones into `data/queries.jsonl` and `data/qrels.jsonl`.
+3. `python -m edisearch.evalset.build` turns the usable ones into `data/queries.jsonl` and `data/qrels.jsonl` (local files, not committed).
 4. A newly judged sentence is searched only after it is added to the curated set, `data/testset_curated.jsonl`, with its judged target; `tests/test_curated.py` fails until it is.
 
 ## The Harvard Forest engine
@@ -221,6 +220,6 @@ The tools, run folder and report are the same. The differences are in `hf_analys
 
 Raw XML is not committed.
 
-The evaluation set (`data/queries.jsonl`) quotes short sentences from published papers under fair use. Each carries its DOI and character offsets, so it can be reconstructed rather than redistributed.
+The curated set (`data/testset_curated.jsonl`) quotes short sentences from published papers under fair use. Each carries the paper's DOI and where in it the sentence is (page or section); `edisearch.evalset.build` also records character offsets locally, so the sentences can be reconstructed rather than redistributed.
 
 The code is MIT licensed; see [LICENSE](LICENSE). If you use the underlying data, cite the individual datasets, not this tool.

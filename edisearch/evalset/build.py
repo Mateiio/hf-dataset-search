@@ -21,7 +21,8 @@ survivors. Every query stores the citing DOI and character offsets into the
 saved text, so a released collection can publish offsets instead of the
 harvested sentences.
 
-Formats:
+Formats (local intermediate files, not committed; a usable sentence is searched
+once it is added to data/testset_curated.jsonl, the one list the measurements read):
 
     data/queries.jsonl  {query_id, text, origin, provenance, created_at}
     data/qrels.jsonl    {query_id, package_id, series_id, relevance}
