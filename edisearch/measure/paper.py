@@ -233,6 +233,7 @@ code { font-size: 9pt; }
 .back { font-size: 8.6pt; line-height: 1.25; }
 .back li { text-align: left; }
 .back h2 { font-size: 11pt; margin: 10pt 0 3pt; }
+.back h2.appendix { break-before: page; margin-top: 0; }
 """
 
 
@@ -251,6 +252,8 @@ def pdf() -> Path:
     if "<h2>Acknowledgements</h2>" in html:
         html = html.replace("<h2>Acknowledgements</h2>",
                             '<div class="back"><h2>Acknowledgements</h2>') + "</div>"
+    # Each appendix starts on a new page.
+    html = html.replace("<h2>Appendix", '<h2 class="appendix">Appendix')
     page = REPORTS / "paper_hs_search.html"
     page.write_text(f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style>"
                     f"</head><body>{html}</body></html>", encoding="utf-8")
