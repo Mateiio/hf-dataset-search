@@ -3,7 +3,7 @@
     python -m edisearch.measure.paper            figures -> reports/figures/, PDF -> reports/paper_hs_search.pdf
 
 Reads data/portal_compare.json (from `python -m edisearch.measure.portal`), the
-word-weight ranks of edisearch.measure.weight (built on first use; needs Ollama)
+lexical-weight ranks of edisearch.measure.weight (built on first use; needs Ollama)
 and the rewrite ranks of edisearch.measure.rewrite. The agent
 figure uses the counts in AGENT, from the agent's quality pages
 (`python -m hf_analyst.quality examples`, 8 December 2026). The paper's figure
@@ -26,6 +26,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import matplotlib.ticker  # noqa: E402
 
+from hf_search.settings import FOUND_TOP  # noqa: E402
 from edisearch.paths import REPORTS, ROOT  # noqa: E402
 
 DATA = ROOT / "data"
@@ -36,15 +37,17 @@ PAPER = REPORTS / "paper_hs_search.md"
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 INK, INK2, GRID = "#1f1f1f", "#6b6b6b", "#e7e7e7"
 
-GROUPS = [  # (label, test)
-    ("People\n(26)", lambda r: not r["source"].startswith("ai ")),
-    ("First set,\nown words (40)", lambda r: r["source"] == "ai own words"),
-    ("First set,\ndifferent words (40)", lambda r: r["source"] == "ai different words"),
-    ("Held-out,\nown words (40)", lambda r: r["source"] == "ai heldout own words"),
-    ("Held-out,\ndifferent words (40)", lambda r: r["source"] == "ai heldout different words"),
+NAMES = {"hybrid": "hybrid-tf-idf", "hybrid-bm25": "hybrid-bm25"}  # engine mode -> name in the paper
+
+GROUPS = [  # (label, test), in the column order of the paper's Table 1
+    ("Held-out,\nparaphrased (40)", lambda r: r["source"] == "ai heldout different words"),
+    ("Held-out,\nmetadata terms (40)", lambda r: r["source"] == "ai heldout own words"),
+    ("Search tuning,\nparaphrased (40)", lambda r: r["source"] == "ai different words"),
+    ("Search tuning,\nmetadata terms (40)", lambda r: r["source"] == "ai own words"),
+    ("Curated set\n(26)", lambda r: not r["source"].startswith("ai ")),
 ]
-SERIES = [("edi_portal", "EDI portal", BLUE), ("semantic", "semantic (ours)", ORANGE),
-          ("hybrid-bm25", "hybrid-bm25 (ours)", AQUA)]
+SERIES = [("edi_portal", "EDI's search", BLUE), ("semantic", "semantic", ORANGE),
+          ("hybrid-bm25", "hybrid-bm25", AQUA)]
 
 # Claude Opus 5.5, 5 December batch, 5 runs per question; gpt-oss:20b, 6 runs per question
 AGENT = {
@@ -66,7 +69,7 @@ def _style(ax):
 
 
 def found(rows, name):
-    return sum(1 for r in rows if (r["ranks"].get(name) or 999) <= 5)
+    return sum(1 for r in rows if (r["ranks"].get(name) or 999) <= FOUND_TOP)
 
 
 def fig_portal(res) -> Path:
@@ -99,7 +102,7 @@ def fig_portal(res) -> Path:
 
 def weights() -> dict:
     """{"set|mode|weight": {"own_words": found, "different_words": found}} for the
-    AI-written sets, from edisearch.measure.weight (cached ranks; needs Ollama once)."""
+    generated sets, from edisearch.measure.weight (cached ranks; needs Ollama once)."""
     from edisearch.measure import weight
     out = {}
     for r in weight.table(weight.ranks()):
@@ -112,7 +115,7 @@ def weights() -> dict:
 
 def fig_weights(wt) -> Path:
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.2), dpi=200, sharey=True)
-    for ax, (which, title) in zip(axes, [("first", "First set (weight tuned here)"),
+    for ax, (which, title) in zip(axes, [("first", "Search tuning set"),
                                          ("heldout", "Held-out set (written afterwards)")]):
         _style(ax)
         vals = {m: [wt[f"{which}|{m}|{w}"]["different_words"] for w in (1.0, 0.5)]
@@ -120,20 +123,20 @@ def fig_weights(wt) -> Path:
         for mode, color, style in (("hybrid", BLUE, "-"), ("hybrid-bm25", ORANGE, (0, (3, 2)))):
             ys = vals[mode]
             ax.plot([0, 1], ys, color=color, linewidth=2, linestyle=style, marker="o",
-                    markersize=7, markeredgecolor="white", markeredgewidth=1.5, label=mode)
+                    markersize=7, markeredgecolor="white", markeredgewidth=1.5, label=NAMES[mode])
         for x, ha, dx in ((0, "right", -0.06), (1, "left", 0.06)):
             a, b = vals["hybrid"][x], vals["hybrid-bm25"][x]
             if a == b:
                 ax.text(x + dx, a, f"{a}  both" if x else str(a), ha=ha, va="center", fontsize=8, color=INK)
             else:
                 for m, v in vals.items():
-                    ax.text(x + dx, v[x], f"{v[x]}  {m}" if x else str(v[x]), ha=ha, va="center",
+                    ax.text(x + dx, v[x], f"{v[x]}  {NAMES[m]}" if x else str(v[x]), ha=ha, va="center",
                             fontsize=8, color=INK)
         ax.yaxis.set_major_locator(matplotlib.ticker.MultipleLocator(5))
-        ax.set_xticks([0, 1], ["weight 1.0", "weight 0.5"], fontsize=8, color=INK)
+        ax.set_xticks([0, 1], ["w = 1.0", "w = 0.5"], fontsize=8, color=INK)
         ax.set_xlim(-0.4, 1.9)
         ax.set_title(title, fontsize=9, color=INK)
-    axes[0].set_ylabel("Different-words targets in top 5 (of 40)", fontsize=8, color=INK2)
+    axes[0].set_ylabel("Paraphrased questions: targets in top 5 (of 40)", fontsize=8, color=INK2)
     axes[0].set_ylim(0, 20)
     axes[0].legend(frameon=False, fontsize=8, loc="lower right")
     out = FIG / "fig2-fusion-weight.png"
@@ -168,9 +171,9 @@ def fig_agent() -> Path:
     return out
 
 
-REWRITE_SETS = [("first", "different_words", "First set,\ndifferent words (40)"),
-                ("heldout", "different_words", "Held-out set,\ndifferent words (40)"),
-                ("people", "people", "People's\nquestions (26)")]
+REWRITE_SETS = [("heldout", "different_words", "Held-out set,\nparaphrased (40)"),   # the primary test first
+                ("first", "different_words", "Search tuning set,\nparaphrased (40)"),
+                ("people", "people", "Curated set\n(26)")]
 REWRITE_SERIES = [("none|alone", "No rewriting", BLUE),
                   ("claude-haiku-5-5|appended", "Haiku rewrite, appended", ORANGE),
                   ("claude-sonnet-5-5|appended", "Sonnet rewrite, appended", AQUA)]
@@ -194,7 +197,7 @@ def fig_rewrite() -> Path | None:
     for i, (key, label, color) in enumerate(REWRITE_SERIES):
         xs, ys, ns = [], [], []
         for g, (_, ranks, texts) in enumerate(groups):
-            n = sum(1 for t in texts if (ranks.get((*key.split("|"), "hybrid-bm25", t)) or 999) <= 5)
+            n = sum(1 for t in texts if (ranks.get((*key.split("|"), "hybrid-bm25", t)) or 999) <= FOUND_TOP)
             xs.append(g + (i - 1) * (w + 0.02))
             ys.append(100 * n / len(texts))
             ns.append(f"{n}/{len(texts)}")
@@ -230,6 +233,7 @@ code { font-size: 9pt; }
 .back { font-size: 8.6pt; line-height: 1.25; }
 .back li { text-align: left; }
 .back h2 { font-size: 11pt; margin: 10pt 0 3pt; }
+.back h2.appendix { break-before: page; margin-top: 0; }
 """
 
 
@@ -248,6 +252,8 @@ def pdf() -> Path:
     if "<h2>Acknowledgements</h2>" in html:
         html = html.replace("<h2>Acknowledgements</h2>",
                             '<div class="back"><h2>Acknowledgements</h2>') + "</div>"
+    # Each appendix starts on a new page.
+    html = html.replace("<h2>Appendix", '<h2 class="appendix">Appendix')
     page = REPORTS / "paper_hs_search.html"
     page.write_text(f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style>"
                     f"</head><body>{html}</body></html>", encoding="utf-8")

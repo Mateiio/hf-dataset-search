@@ -27,19 +27,22 @@ import numpy as np
 from hf_search import corpus
 from hf_search.lexical import Hit, LexicalIndex
 from hf_search.semantic import SemanticIndex
+from hf_search.settings import HYBRID_LEXICAL_DEPTH, LEX_WEIGHT_HF, RRF_K
 from hf_search.trace import NULL
 
-# Small, because both input rankings are short and trustworthy. Larger values
-# flatten the fusion toward a constant.
-RRF_K = 20
+# RRF_K, the fusion constant, is small because both input rankings are short and
+# trustworthy. Larger values flatten the fusion toward a constant. Its value, and
+# how it was chosen: hf_search/settings.toml.
 
 
 class HybridIndex:
     def __init__(self, semantic=None, lexical=None, records=None, verbose=False,
-                 lex_weight: float = 1.0):
+                 lex_weight: float = LEX_WEIGHT_HF, rrf_k: int = RRF_K):
         # lex_weight scales the lexical half. 1.0 is plain RRF, as in the
         # original Harvard Forest engine; edisearch.index.store sets EDI's own.
+        # rrf_k is the fusion constant (edisearch.measure.sweep varies it).
         self.lex_weight = lex_weight
+        self.rrf_k = rrf_k
         self.records = records if records is not None else corpus.load()
         self.sem = semantic or SemanticIndex.load(self.records)
         self.lex = lexical or LexicalIndex(self.records, verbose=verbose)
@@ -50,7 +53,7 @@ class HybridIndex:
         sims = self.sem._sims(q, trace=trace)
         sem_rank = {self.sem.ids[i]: r for r, i in enumerate(np.argsort(-sims))}
 
-        lex_hits = self.lex.search(query, k=60, trace=trace)
+        lex_hits = self.lex.search(query, k=HYBRID_LEXICAL_DEPTH, trace=trace)
         lex_rank = {h.dataset: r for r, h in enumerate(lex_hits)}
         why_of = {h.dataset: h.why for h in lex_hits}
 
@@ -59,9 +62,9 @@ class HybridIndex:
             for d in set(sem_rank) | set(lex_rank):
                 s = 0.0
                 if d in sem_rank:
-                    s += 1.0 / (RRF_K + sem_rank[d])
+                    s += 1.0 / (self.rrf_k + sem_rank[d])
                 if d in lex_rank:
-                    s += self.lex_weight / (RRF_K + lex_rank[d])
+                    s += self.lex_weight / (self.rrf_k + lex_rank[d])
                 fused[d] = s
             # Equal scores do happen (two rank pairs can sum to the same float). Break
             # ties by semantic rank, then id: set order changes with every Python
@@ -79,15 +82,15 @@ class HybridIndex:
 
             if trace.on:
                 in_both = sum(1 for d in fused if d in sem_rank and d in lex_rank)
-                st.fact("formula", f"score = 1/({RRF_K}+rank_sem) + {self.lex_weight}/({RRF_K}+rank_lex)")
-                st.fact("RRF_K", RRF_K)
+                st.fact("formula", f"score = 1/({self.rrf_k}+rank_sem) + {self.lex_weight}/({self.rrf_k}+rank_lex)")
+                st.fact("RRF_K", self.rrf_k)
                 st.fact("candidates fused",
                         f"{len(fused)} ({len(sem_rank)} semantic, "
                         f"{len(lex_rank)} lexical, {in_both} in both)")
-                st.fact("max possible score", round((1.0 + self.lex_weight) / RRF_K, 4))
+                st.fact("max possible score", round((1.0 + self.lex_weight) / self.rrf_k, 4))
                 st.note("Ranks, not scores, so a 0.58 cosine and a 0.12 TF-IDF "
                         "never have to be compared. Every dataset has a semantic "
-                        f"rank (all {len(sem_rank)} are scored); only the lexical top 60 "
+                        f"rank (all {len(sem_rank)} are scored); only the lexical top {HYBRID_LEXICAL_DEPTH} "
                         "have a lexical rank, so a dataset lexical never saw "
                         "gets exactly half the formula.")
                 rows = []
@@ -97,9 +100,9 @@ class HybridIndex:
                     rows.append([
                         r + 1, d, self.titles.get(d, "")[:48],
                         (sr + 1) if sr is not None else "-",
-                        round(1.0 / (RRF_K + sr), 4) if sr is not None else 0,
+                        round(1.0 / (self.rrf_k + sr), 4) if sr is not None else 0,
                         (lr + 1) if lr is not None else "-",
-                        round(self.lex_weight / (RRF_K + lr), 4) if lr is not None else 0,
+                        round(self.lex_weight / (self.rrf_k + lr), 4) if lr is not None else 0,
                         round(s, 4),
                     ])
                 st.table("How the final ranking was produced",

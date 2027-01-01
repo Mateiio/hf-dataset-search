@@ -1,8 +1,8 @@
 """Does rewriting a question into dataset vocabulary help search?
 
-    python -m edisearch.measure.rewrite --set first     develop the prompt here
-    python -m edisearch.measure.rewrite --set heldout   then measure here, once
-    python -m edisearch.measure.rewrite --set people    the 26 questions written by people
+    python -m edisearch.measure.rewrite --set first     the search tuning set: develop the prompt here
+    python -m edisearch.measure.rewrite --set heldout   the held-out set: then measure here, once
+    python -m edisearch.measure.rewrite --set people    the curated set (26 questions)
 
 Each question is rewritten by every model in MODELS through edisearch.gateway,
 at the same time; "none" keeps the question as it is, as the baseline. Each
@@ -16,7 +16,7 @@ AI-written test questions: a model does not give the same rewrite twice, so the
 saved rewrites are the input every number here is computed from. With them in
 place nothing is sent to a model (no key needed); a question without a saved
 rewrite is sent only when `call_models=True`. The prompt was written while
-looking only at the first set; the held-out set is the test. Search ranks are
+looking only at the search tuning set; the held-out set is the test. Search ranks are
 recomputed every time (they need Ollama for the query vectors) and cached in
 runs/tier3/rewrite-ranks-<set>.json, which is not committed.
 
@@ -29,12 +29,13 @@ import argparse
 import json
 import sys
 
+from hf_search.settings import CLAUDE_HAIKU, CLAUDE_SONNET, FOUND_TOP
 from edisearch import gateway
 from edisearch.index import store
 from edisearch.measure import portal, testset
 from edisearch.paths import DATA, ROOT
 
-MODELS = ["none", "claude-haiku-5-5", "claude-sonnet-5-5"]
+MODELS = ["none", CLAUDE_HAIKU, CLAUDE_SONNET]   # hf_search/settings.toml, [models]
 ENGINES = ["semantic", "hybrid", "hybrid-bm25"]
 SETS = list(testset.SETS) + ["people"]
 KINDS = ("different_words", "own_words", "people")
@@ -159,7 +160,7 @@ def found_table(which: str, its: list, ranks: dict) -> list[dict]:
                 for e in ENGINES:
                     row = {"set": which, "kind": kind, "n": len(group), "rewrite": m,
                            "search with": "question" if m == "none" else how, "engine": e,
-                           "found": sum(1 for t in group if _deep(ranks[(m, how, e, t)]) <= 5)}
+                           "found": sum(1 for t in group if _deep(ranks[(m, how, e, t)]) <= FOUND_TOP)}
                     if m != "none":
                         new = [_deep(ranks[(m, how, e, t)]) for t in group]
                         old = [_deep(ranks[("none", "alone", e, t)]) for t in group]
@@ -188,8 +189,8 @@ def vs_edi(which: str, its: list, ranks: dict, portal_rows: list[dict],
             dn = sum(a > b for a, b in zip(ours, theirs))
             rows.append({"set": which, "kind": kind, "n": len(group), "rewrite": m,
                          "search with": "question" if m == "none" else h, "engine": engine,
-                         "found": sum(1 for x in ours if x <= 5),
-                         "EDI found": sum(1 for x in theirs if x <= 5),
+                         "found": sum(1 for x in ours if x <= FOUND_TOP),
+                         "EDI found": sum(1 for x in theirs if x <= FOUND_TOP),
                          "higher than EDI": up, "lower than EDI": dn,
                          "p": round(portal.sign_test(up, dn), 4)})
     return rows
@@ -221,7 +222,8 @@ def main(argv=None) -> int:
         group = [r for r in rows if r["kind"] == kind]
         if not group:
             continue
-        print(f"\n## {a.set} set, {kind.replace('_', ' ')} ({group[0]['n']})")
+        label = testset.SET_LABELS[a.set] + ("" if kind == "people" else f", {testset.KIND_LABELS[kind]}")
+        print(f"\n## {label[0].upper() + label[1:]} ({group[0]['n']})")
         print("| Rewrite | Search with | Engine | Found in top 5 | Higher | Lower | p |")
         print("|---|---|---|---:|---:|---:|---:|")
         for r in group:
