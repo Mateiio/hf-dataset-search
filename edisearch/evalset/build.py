@@ -78,7 +78,20 @@ def read_verdicts(report: Path = candidates.REPORT) -> dict:
     return out
 
 
+def missing_inputs() -> list[Path]:
+    """The candidate files this build reads that are not on disk."""
+    return [f for f in (candidates.OUT, candidates.REPORT) if not f.exists()]
+
+
 def build(verdicts: dict | None = None) -> dict:
+    gone = missing_inputs()
+    if gone:
+        raise SystemExit(
+            f"missing: {', '.join(f.relative_to(DATA.parent).as_posix() for f in gone)}. "
+            "They are written by `python -m edisearch.evalset.candidates`, which downloads "
+            "citation links from DataCite and the citing papers' full text. The saved "
+            f"verdicts ({VERDICTS.relative_to(DATA.parent).as_posix()}) are applied again "
+            "once the worksheet exists.")
     verdicts = verdicts if verdicts is not None else read_verdicts()
     rows = [json.loads(l) for l in candidates.OUT.read_text(encoding="utf-8").splitlines()]
     queries, qrels, counts = [], [], {w: 0 for w in WORDS}
