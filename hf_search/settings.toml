@@ -266,6 +266,70 @@ range = "-"
 chosen_on = "-"
 evidence = "edisearch.measure.testset.drawn_corpus"
 
+[test_sets.EXPANSION_SEED]
+value = 20261231
+label = "Seed of the expansion draw"
+controls = "order in which the 1,420 new datasets of the training, validation and test sets are drawn (edisearch.measure.draw_expansion)"
+range = "none (a seed)"
+chosen_on = "not tuned (a seed)"
+evidence = "runs/plan-test-set.md (decided 2026-12-31)"
+
+[test_sets.EXPANSION_SPLIT_SEED]
+value = 20261232
+label = "Seed of the expansion split"
+controls = "random split of the drawn datasets into training, validation and test, stratified by site (edisearch.measure.draw_expansion)"
+range = "none (a seed)"
+chosen_on = "not tuned (a seed)"
+evidence = "runs/plan-test-set.md (decided 2026-12-31)"
+
+[test_sets.EXPANSION_PER_SCOPE]
+value = 75
+label = "Most new datasets per site"
+controls = "at most this many of the new datasets from one site"
+range = "not investigated"
+chosen_on = "not tuned (set directly): the smallest round cap that leaves room for 1,420 (25 allows 802, 50 allows 1,524, 75 allows 2,177 before filters)"
+evidence = "runs/plan-test-set.md (decided 2026-12-31)"
+
+[test_sets.EXPANSION_N_TRAIN]
+value = 420
+label = "New datasets in the training set"
+controls = "new datasets added to the training set; with the 80 of the search tuning and held-out sets it holds 500"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "runs/plan-test-set.md (decided 2026-12-31)"
+
+[test_sets.EXPANSION_N_VALIDATION]
+value = 500
+label = "Datasets in the validation set"
+controls = "datasets in the validation set, all new"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "runs/plan-test-set.md (decided 2026-12-31)"
+
+[test_sets.EXPANSION_N_TEST]
+value = 500
+label = "Datasets in the test set"
+controls = "datasets in the test set, all new; run once, after the system is frozen"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "runs/plan-test-set.md (decided 2026-12-31)"
+
+[test_sets.EXPANSION_SKIM_N]
+value = 50
+label = "Questions per set for the user to skim"
+controls = "random sample of each new set's questions given to the user to read before the questions are committed"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "runs/plan-test-set.md (decided 2026-12-31)"
+
+[test_sets.EXPANSION_SKIM_SEED]
+value = 20261233
+label = "Seed of the skim sample"
+controls = "which questions of each new set go into the sample for the user"
+range = "none (a seed)"
+chosen_on = "not tuned (a seed)"
+evidence = "runs/plan-test-set.md (decided 2026-12-31)"
+
 [test_sets.CURATED_HELDOUT_SEED]
 value = 20261227
 label = "Seed of the curated held-out set"
