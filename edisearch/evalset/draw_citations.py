@@ -205,7 +205,7 @@ def main(argv=None) -> int:
 
     parts = list(dict.fromkeys(r["part"] for r in rows))
     lines = ["# Papers to save by hand, citation set", "",
-             f"Save each PDF from a browser into {(EVALSET / 'manual').as_posix()}/ under the file name given, or under the same name without its '10.xxxx_' start (the name a browser usually suggests). "
+             f"Save each PDF from a browser into {(EVALSET / 'manual').as_posix()}/ under any name: the next run matches it by the DOI or title on its first pages and renames it. "
              f"If a paper can't be obtained, add its DOI as one line to {UNAVAILABLE.as_posix()}. "
              "Then run the draw again; a block is complete when nothing in it is left to save.", ""]
     print(f"{len(links):,} links; {len(taken)} pairs taken; skipped: "
