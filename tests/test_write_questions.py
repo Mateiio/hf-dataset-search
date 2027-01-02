@@ -85,6 +85,23 @@ class ParseTests(unittest.TestCase):
                      ["edi.1", "edi.2"])
 
 
+class OwnWordsCheckTests(unittest.TestCase):
+    def test_a_question_labelled_with_the_wrong_dataset_is_rejected(self):
+        a = mock.Mock(title="Stream nitrate Kings Creek", abstract="", keywords=[])
+        b = mock.Mock(title="Alpine lake zooplankton", abstract="", keywords=[])
+        rows = [{"dataset": "edi.1", "own_words": "Kings Creek stream nitrate", "different_words": "x"},
+                {"dataset": "edi.2", "own_words": "alpine lake zooplankton", "different_words": "y"}]
+        reply = "\n".join(json.dumps(r) for r in rows)
+        self.assertEqual(len(wq.parse(reply, ["edi.1", "edi.2"], {"edi.1": a, "edi.2": b})), 2)
+        with self.assertRaises(ValueError):
+            wq.parse(reply, ["edi.1", "edi.2"], {"edi.1": b, "edi.2": a})   # swapped labels
+
+    def test_the_threshold_is_the_setting_and_a_rejection_is_sent_again_once(self):
+        from hf_search import settings
+        self.assertEqual(wq.OWN_MIN, settings.EXPANSION_OWN_MIN)
+        self.assertEqual(wq.ATTEMPTS, 2)
+
+
 class BatchTests(unittest.TestCase):
     def test_batches_follow_the_draw_and_merge_keeps_its_order(self):
         with TemporaryDirectory() as d:

@@ -13,7 +13,10 @@ no search results, no reports and no other question sets, and every batch gets t
 instruction.
 
 A reply is accepted only if it has exactly one line per dataset of the batch, each with a
-non-empty question in metadata terms (own_words) and a paraphrased one (different_words).
+non-empty question in metadata terms (own_words) and a paraphrased one (different_words),
+and every question in metadata terms shares at least OWN_MIN of its content words with the
+dataset it is labelled with, which catches questions attached to the wrong dataset. A
+rejected reply is sent again once with the same prompt; a second rejection stops.
 Accepted questions are merged into the set's file (data/testset_<set>.jsonl), in the draw's
 order. A batch already in the file is not sent again.
 
@@ -45,7 +48,7 @@ import sys
 import time
 from datetime import date
 
-from hf_search.settings import TESTSET_DIFFERENT_MEAN_MAX as REWORD_ABOVE
+from hf_search.settings import EXPANSION_OWN_MIN as OWN_MIN, TESTSET_DIFFERENT_MEAN_MAX as REWORD_ABOVE
 from edisearch import gateway
 from edisearch.measure import testset
 from edisearch.paths import DATA, ROOT
@@ -58,6 +61,7 @@ WRITER = "claude-opus-5-5"
 # read 2027-01-01. Thinking is billed as output.
 PRICE_PER_MTOK = {"input": 4.00, "output": 20.00}
 MAX_TOKENS = 32000
+ATTEMPTS = 2           # a rejected reply is sent again once, with the same prompt
 LOG = DATA / "testset_writing_log.jsonl"
 REWORDING = DATA / "testset_rewording.jsonl"
 REWORD_SOURCE = DATA / "testset_expansion.md"
@@ -93,8 +97,10 @@ def prompt(which: str, batch: int) -> str:
     return f"{rules()}\n\n{FORMAT}\n\n{testset.show_text(which, batch)}"
 
 
-def parse(reply: str, wanted: list[str]) -> list[dict]:
-    """The questions of a reply, in the order of `wanted`; ValueError if any line is wrong."""
+def parse(reply: str, wanted: list[str], records: dict | None = None) -> list[dict]:
+    """The questions of a reply, in the order of `wanted`; ValueError if any line is wrong.
+    With `records` (series: record), also if a question in metadata terms does not fit the
+    dataset it is labelled with (overlap below OWN_MIN)."""
     got = {}
     for line in reply.splitlines():
         line = line.strip()
@@ -111,6 +117,12 @@ def parse(reply: str, wanted: list[str]) -> list[dict]:
     if set(got) != set(wanted):
         missing, extra = sorted(set(wanted) - set(got)), sorted(set(got) - set(wanted))
         raise ValueError(f"missing {missing}, not in the batch {extra}")
+    if records is not None:
+        for s in wanted:
+            o = testset.overlap(got[s]["own_words"], records[s])
+            if o < OWN_MIN:
+                raise ValueError(f"the question in metadata terms labelled {s} shares only {o:.2f} "
+                                 f"of its words with that dataset")
     return [got[s] for s in wanted]
 
 
@@ -192,15 +204,20 @@ def write(which: str, batch: int) -> int:
         print(f"batch {batch} of the {testset.SET_LABELS[which]} is already written; nothing sent")
         return 0
     text = prompt(which, batch)
-    reply, r, seconds = _send(text, f"{which}-{batch:02d}")
-    try:
-        questions = parse(reply, wanted) if r.stop_reason == "end_turn" else None
-        error = "" if questions else f"stopped: {r.stop_reason}"
-    except (ValueError, json.JSONDecodeError) as e:
-        questions, error = None, str(e)[:300]
-    _log("write", which, batch, len(wanted), text, r, seconds, questions is not None, error)
+    records = testset.by_series()
+    for attempt in range(1, ATTEMPTS + 1):
+        reply, r, seconds = _send(text, f"{which}-{batch:02d}" + ("" if attempt == 1 else f"-try{attempt}"))
+        try:
+            questions = parse(reply, wanted, records) if r.stop_reason == "end_turn" else None
+            error = "" if questions else f"stopped: {r.stop_reason}"
+        except (ValueError, json.JSONDecodeError) as e:
+            questions, error = None, str(e)[:300]
+        _log("write", which, batch, len(wanted), text, r, seconds, questions is not None, error)
+        if questions is not None:
+            break
+        print(f"not accepted, attempt {attempt} of {ATTEMPTS} ({error})")
     if questions is None:
-        print(f"not accepted ({error}); the reply is in local/expansion/replies/{which}-{batch:02d}.txt")
+        print(f"stopped; the replies are in local/expansion/replies/")
         return 1
     held = merge(which, questions)
     print(f"accepted; {testset.questions_path(which).relative_to(ROOT).as_posix()} now holds "
@@ -247,16 +264,20 @@ def reword(which: str, batch: int) -> int:
         print(f"batch {batch} of the {testset.SET_LABELS[which]}: no paraphrased question left to reword")
         return 0
     text = reword_prompt(items)
-    reply, r, seconds = _send(text, f"{which}-{batch:02d}-reword")
     wanted = [s for _, s, *_ in items]
-    try:
-        new = parse_reword(reply, wanted) if r.stop_reason == "end_turn" else None
-        error = "" if new else f"stopped: {r.stop_reason}"
-    except (ValueError, json.JSONDecodeError) as e:
-        new, error = None, str(e)[:300]
-    _log("reword", which, batch, len(items), text, r, seconds, new is not None, error)
+    for attempt in range(1, ATTEMPTS + 1):
+        reply, r, seconds = _send(text, f"{which}-{batch:02d}-reword" + ("" if attempt == 1 else f"-try{attempt}"))
+        try:
+            new = parse_reword(reply, wanted) if r.stop_reason == "end_turn" else None
+            error = "" if new else f"stopped: {r.stop_reason}"
+        except (ValueError, json.JSONDecodeError) as e:
+            new, error = None, str(e)[:300]
+        _log("reword", which, batch, len(items), text, r, seconds, new is not None, error)
+        if new is not None:
+            break
+        print(f"not accepted, attempt {attempt} of {ATTEMPTS} ({error})")
     if new is None:
-        print(f"not accepted ({error}); the reply is in local/expansion/replies/{which}-{batch:02d}-reword.txt")
+        print(f"stopped; the replies are in local/expansion/replies/")
         return 1
     qs = {q["dataset"]: q for q in testset.load_questions(which)}
     kept, rows = [], []
