@@ -171,29 +171,29 @@ def fig_agent() -> Path:
     return out
 
 
-FLOW_STAGES = [  # (stage, its tool name in hf_analyst, what it does, the resource it reaches, what that is)
-    ("Search stage", "search_datasets", "ranks datasets for a query", "Search index",
+FLOW_TOOLS = [  # (tool, what it does, the data it reaches, what that is)
+    ("search_datasets", "ranks datasets for a query", "Search index",
      "hybrid-tf-idf, w = 1.0,\nover 458 Harvard Forest datasets"),
-    ("Description stage", "describe_dataset", "title, years, methods, columns", "Dataset records",
+    ("describe_dataset", "title, years, methods,\ncolumns with units", "Dataset records",
      "EML metadata of the\ndata snapshot"),
-    ("Loading stage", "load_table", "downloads one table", "Harvard Forest Data Archive",
+    ("load_table", "downloads one table, shows\nits rows and a summary", "Harvard Forest Data Archive",
      "data tables, cached\nafter the first download"),
-    ("Analysis stage", "run_python", "runs a script the model writes", "Sandbox",
+    ("run_python", "runs a script the model writes", "Sandbox",
      "no network; reads downloaded\ntables, writes in the run folder;\nat most 300 s per script"),
-    ("Trend stage", "trend_over_years", "writes a trend script", None, None),
-    ("Answer stage", "final_answer", "the answer in fixed fields", "Answer",
+    ("trend_over_years", "writes a trend script\n(OLS, Theil-Sen, Mann-Kendall)", None, None),
+    ("final_answer", "answer, datasets, figures,\ncaveats in fixed fields", "Answer",
      "refused if a dataset id\nor figure is invalid"),
 ]
 
 
 def fig_agent_flow() -> Path:
-    """Figure 1, the analysis agent's loop: the model, its six stages (numbered as in the
-    paper's Section 2.7), what each stage reaches, and what is saved. Drawn from FLOW_STAGES; the limits are those of hf_analyst.config."""
+    """Figure 1, the analysis agent's loop: the model, its six tools (numbered as in the
+    paper's Section 2.7), the data each tool reaches, and what is saved. Drawn from FLOW_TOOLS; the limits are those of hf_analyst.config."""
     from matplotlib.patches import FancyBboxPatch
     from hf_analyst.config import MAX_STEPS, SCRIPT_TIMEOUT_S
-    fig, ax = plt.subplots(figsize=(9.6, 6.2), dpi=200)
+    fig, ax = plt.subplots(figsize=(9.6, 6.5), dpi=200)
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 101)
+    ax.set_ylim(0, 106)
     ax.axis("off")
     tint = {"model": "#e3eefb", "tool": "#f3f3f3", "res": "#ffffff", "out": "#fde9de"}
 
@@ -219,15 +219,15 @@ def fig_agent_flow() -> Path:
     # question -> model
     box(1, 53, 14, 14, "Question", "in plain language", "res")
     box(22, 24, 17, 74, "Language model",
-        f"Claude Opus 5.5\nor gpt-oss:20b\n\ncalls one stage a turn\nand reads its result;\n"
+        f"Claude Opus 5.5\nor gpt-oss:20b\n\ncalls one tool a turn\nand reads its result;\n"
         f"at most {MAX_STEPS} model turns", "model")
     arrow(15, 60, 22, 60)
     # tools and what they reach
-    n = len(FLOW_STAGES)
+    n = len(FLOW_TOOLS)
     top, step, th = 100, 13.2, 11.5
     ys = [top - i * step - th for i in range(n)]
-    for k, ((stage, name, does, res, what), y) in enumerate(zip(FLOW_STAGES, ys), 1):
-        box(46, y, 24, th, f"{k}  {stage}", f"{name}\n{does}", "tool")
+    for k, ((name, does, res, what), y) in enumerate(zip(FLOW_TOOLS, ys), 1):
+        box(46, y, 24, th, f"{k}  {name}", does, "tool", mono=True)
         arrow(39, y + th / 2, 46, y + th / 2, both=True)
         if res:
             kind = "out" if name == "final_answer" else "res"
@@ -239,6 +239,8 @@ def fig_agent_flow() -> Path:
     y_call = ys[0] + th / 2 + 1.2
     arrow(70, y_trend + th / 2, 74.5, y_trend + th / 2)
     ax.text(72.2, y_trend + th / 2 + 0.8, "script", fontsize=5.8, color=INK2, ha="center", va="bottom")
+    for x, head in ((30.5, "Loop and language model"), (58, "Tools"), (87, "Data")):
+        ax.text(x, 103.5, head, ha="center", va="center", fontsize=8.6, color=INK, style="italic")
     ax.text(42.5, y_call, "call / result", fontsize=6.2, color=INK2, ha="center", va="bottom")
     # saved run and what reads it
     y0, h0 = 0, 12
