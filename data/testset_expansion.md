@@ -31,9 +31,22 @@ The draw writes `local/expansion/draw.json` (not in git, because it is regenerab
 
 ## Step 3. Check the wording (code, then the user)
 
-1. Word overlap, as in the earlier sets (`testset --check`): no paraphrased question above 0.50 (`TESTSET_DIFFERENT_MAX`), and a mean of no more than 0.33 (`TESTSET_DIFFERENT_MEAN_MAX`) in each set. One rewording pass is allowed, only for the questions over the limit.
+1. Word overlap, as in the earlier sets (`testset --check`): no paraphrased question above 0.50 (`TESTSET_DIFFERENT_MAX`), and a mean of no more than 0.33 (`TESTSET_DIFFERENT_MEAN_MAX`) in each set. One rewording pass is allowed, only for the questions over the limit; it is described in Step 3a.
 2. A random sample of 50 questions per set (`EXPANSION_SKIM_N`, seed `EXPANSION_SKIM_SEED`) goes to the user to read, with a short report on the generated questions, before the questions are committed.
 3. The three question files are then committed, and the checksum of `testset_test.jsonl` is recorded in the step log. The test file is not changed after that.
+
+## Step 3a. The rewording pass (language model)
+
+Added on 1 January 2027, after the first batch (training set, batch 1) was written and checked, and before any other batch was written or any question was searched. The writing rules of Step 2 do not state the overlap measure or its limit, and the first batch's paraphrased questions had a mean overlap of 0.66, with 43 of 50 above 0.50. The earlier sets were made the same way: a first draft, then a rewording of the questions over the limit (`testset_ai.md`, Step 4).
+
+1. After each batch is written, every paraphrased question with an overlap above 0.33 (`TESTSET_DIFFERENT_MEAN_MAX`) is sent once more to the same writer (Claude Opus 5.5, no tools), all of a batch's in one request, with the same instruction for every batch: the instruction quoted below, the writing rules of Step 2 word for word, and for each dataset its `--show` text, the question, its overlap and the question's words that appear in the dataset's title, abstract or keywords.
+2. The reworded question replaces the first one only if its overlap is lower. Questions in metadata terms are not reworded.
+3. Each question is reworded at most once. Every draft, its rewording, both overlaps and which one was kept are recorded in `testset_rewording.jsonl`, committed with the question files; the tokens and cost of each request are in `testset_writing_log.jsonl`.
+4. If a set still breaks a limit of item 1 after the pass, nothing more is sent: the result is reported to the user, who decides.
+
+The instruction, word for word:
+
+> Each dataset below comes with a "different words" question that reuses too many of the dataset's own words. Its overlap is the share of the question's content words (common words dropped, simple plurals merged, numbers ignored) that also appear in the dataset's title, abstract or keywords; the words it shares with them are listed. Reword each question so that its overlap is at most 0.33: at most one content word in three may appear in the dataset's text. Use plain words a researcher would use, not rare synonyms chosen only to avoid a match. The reworded question must still follow the rules for "different words" questions below, be answerable by this dataset, and point to it rather than to any dataset on the same topic.
 
 ## Step 4. Develop on training and validation, then freeze
 

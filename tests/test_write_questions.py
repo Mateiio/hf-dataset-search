@@ -34,6 +34,33 @@ class RulesTests(unittest.TestCase):
         self.assertAlmostEqual(wq.cost(0, 1_000_000), wq.PRICE_PER_MTOK["output"])
 
 
+class RewordTests(unittest.TestCase):
+    def test_the_instruction_is_the_quoted_block_of_step_3a_word_for_word(self):
+        text = wq.reword_instruction()
+        self.assertTrue(text.startswith('Each dataset below comes with a "different words" question'))
+        self.assertIn("at most 0.33", text)
+        self.assertNotIn("For each dataset, write two search questions.", text)
+        source = wq.REWORD_SOURCE.read_text(encoding="utf-8")
+        self.assertIn("> " + text, source)
+
+    def test_the_threshold_is_the_mean_limit(self):
+        from hf_search import settings
+        self.assertEqual(wq.REWORD_ABOVE, settings.TESTSET_DIFFERENT_MEAN_MAX)
+
+    def test_parse_reword_needs_every_dataset_once(self):
+        reply = '{"dataset": "edi.1", "different_words": "x"}\n{"dataset": "edi.2", "different_words": "y"}'
+        self.assertEqual(wq.parse_reword(reply, ["edi.2", "edi.1"]), {"edi.1": "x", "edi.2": "y"})
+        with self.assertRaises(ValueError):
+            wq.parse_reword(reply, ["edi.1"])
+        with self.assertRaises(ValueError):
+            wq.parse_reword('{"dataset": "edi.1", "different_words": ""}', ["edi.1"])
+
+    def test_shared_words_are_the_overlapping_words_as_written(self):
+        rec = mock.Mock(title="Stream nitrate", abstract="Nitrate in streams.", keywords=["water"])
+        self.assertEqual(testset.shared_words("the streams and their nitrate, fish", rec), ["streams", "nitrate"])
+        self.assertAlmostEqual(testset.overlap("the streams and their nitrate, fish", rec), 2 / 3)
+
+
 class ParseTests(unittest.TestCase):
     ROWS = [{"dataset": "edi.1", "own_words": "a", "different_words": "b"},
             {"dataset": "edi.2", "own_words": "c", "different_words": "d"}]

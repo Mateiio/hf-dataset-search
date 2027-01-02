@@ -179,13 +179,25 @@ def content_words(text: str) -> set[str]:
     return {_stem(w) for w in _WORD.findall(text.lower()) if w not in _STOP}
 
 
+def _doc_words(record) -> set[str]:
+    return content_words(" ".join([record.title, record.abstract, " ".join(record.keywords)]))
+
+
+def shared_words(question: str, record) -> list[str]:
+    """The question's content words (as written, once each) found in the dataset's title, abstract, keywords."""
+    doc, out = _doc_words(record), []
+    for w in _WORD.findall(question.lower()):
+        if w not in _STOP and _stem(w) in doc and w not in out:
+            out.append(w)
+    return out
+
+
 def overlap(question: str, record) -> float:
     """Share of the question's content words found in the dataset's title, abstract, keywords."""
     q = content_words(question)
     if not q:
         return 0.0
-    doc = content_words(" ".join([record.title, record.abstract, " ".join(record.keywords)]))
-    return len(q & doc) / len(q)
+    return len(q & _doc_words(record)) / len(q)
 
 
 def questions_path(which: str):
@@ -199,21 +211,28 @@ def load_questions(which: str = "first") -> list[dict]:
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
+def by_series() -> dict:
+    """Each dataset series of the current corpus: its record."""
+    return {series(r.id): r for r in store.load_records()}
+
+
+def dataset_text(number: int, s: str, record=None) -> list[str]:
+    """One dataset as the question writer sees it: title, keywords, the abstract's start."""
+    if record is None:
+        return [f"### {number}. {s}  NOT IN THE CURRENT CORPUS"]
+    return [f"### {number}. {s}  [{store._CACHE_SCOPES.get(record.id)}]",
+            f"TITLE: {record.title}",
+            f"KEYWORDS: {', '.join(record.keywords[:15])}",
+            f"ABSTRACT: {' '.join(record.abstract.split())[:ABSTRACT_CHARS]}"]
+
+
 def show_text(which: str = "first", batch: int | None = None) -> str:
-    """The datasets as the question writer sees them: title, keywords, the abstract's start."""
-    by_series = {series(r.id): r for r in store.load_records()}
+    """The datasets of a set, or of one batch, as the question writer sees them."""
+    records = by_series()
     first = 1 if batch is None else (batch - 1) * BATCH + 1
     out = []
     for i, s in enumerate(in_batch(which, batch), first):
-        if s not in by_series:
-            out += [f"### {i}. {s}  NOT IN THE CURRENT CORPUS", ""]
-            continue
-        r = by_series[s]
-        out += [f"### {i}. {s}  [{store._CACHE_SCOPES.get(r.id)}]",
-                f"TITLE: {r.title}",
-                f"KEYWORDS: {', '.join(r.keywords[:15])}",
-                f"ABSTRACT: {' '.join(r.abstract.split())[:ABSTRACT_CHARS]}",
-                ""]
+        out += dataset_text(i, s, records.get(s)) + [""]
     return "\n".join(out)
 
 
