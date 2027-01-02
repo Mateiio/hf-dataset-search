@@ -79,5 +79,28 @@ class ManualFileTests(unittest.TestCase):
             self.assertIsNone(fulltext.manual_file("10.1002/other"))
 
 
+class MatchSavedTests(unittest.TestCase):
+    def test_a_paper_saved_under_any_name_is_matched_by_its_doi_or_title(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from edisearch.evalset import fulltext
+        pages = {"10380569.pdf": "Long-term studies ... doi 10.1640/0002-8444-112.4.251 ...",
+                 "tundra.pdf": "OPEN ACCESS Species community shifts in fertilized tundra affect decomposition",
+                 "mystery.pdf": "nothing listed here",
+                 "two.pdf": "cites 10.1/a and 10.1/b"}
+        papers = {"10.1640/0002-8444-112.4.251": "Long-term Studies of Annual Variation",
+                  "10.1139/as-2025-0083": "Species community shifts in fertilized tundra affect decomposition",
+                  "10.1/a": "", "10.1/b": ""}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(fulltext, "MANUAL", Path(d)):
+            for name in pages:
+                (Path(d) / name).write_bytes(b"%PDF-1.4")
+            renames = dc.match_saved(papers, read=lambda f: pages[f.name])
+            self.assertEqual(sorted(renames), [("10380569.pdf", "10.1640_0002-8444-112.4.251.pdf"),
+                                               ("tundra.pdf", "10.1139_as-2025-0083.pdf")])
+            self.assertTrue((Path(d) / "mystery.pdf").exists())
+            self.assertTrue((Path(d) / "two.pdf").exists())     # two listed DOIs: left alone
+
+
 if __name__ == "__main__":
     unittest.main()

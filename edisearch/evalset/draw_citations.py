@@ -29,6 +29,7 @@ import argparse
 import hashlib
 import json
 import random
+import re
 import sys
 from collections import Counter
 from datetime import date
@@ -79,6 +80,45 @@ def lookup(doi: str) -> dict:
         candidates.DATASETS.mkdir(parents=True, exist_ok=True)
         (candidates.DATASETS / f"{fulltext.slug(doi)}.json").write_text(json.dumps(d), encoding="utf-8")
         return d
+
+
+def _norm(text: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())
+
+
+def first_pages(path, n: int = 2) -> str:
+    """The text of a PDF's first n pages ('' if it can't be read)."""
+    try:
+        from pypdf import PdfReader
+        return " ".join((pg.extract_text() or "") for pg in PdfReader(str(path)).pages[:n])
+    except Exception:  # noqa: BLE001 (a broken or non-PDF file)
+        return ""
+
+
+def match_saved(papers: dict[str, str], read=first_pages) -> list[tuple[str, str]]:
+    """Rename papers saved under any name to the name the draw looks for.
+    papers: {citing DOI: title} of the papers still to save. A file in the manual folder
+    that no paper is found under is matched by its first two pages: the one listed DOI
+    printed there, else the one listed title. Returns (old name, new name) per rename."""
+    manual = fulltext.MANUAL
+    if not manual.exists():
+        return []
+    claimed = {f.name for doi in papers for f in [fulltext.manual_file(doi)] if f}
+    renames = []
+    for f in sorted(manual.glob("*.pdf")):
+        if f.name in claimed:
+            continue
+        text = read(f)
+        low, norm = text.lower(), _norm(text)
+        hits = [d for d in papers if fulltext.manual_file(d) is None and d.lower() in low]
+        if len(hits) != 1:
+            hits = [d for d in papers if fulltext.manual_file(d) is None and papers[d]
+                    and len(_norm(papers[d])) > 20 and _norm(papers[d]) in norm]
+        if len(hits) == 1:
+            new = manual / f"{fulltext.slug(hits[0])}.pdf"
+            f.rename(new)
+            renames.append((f.name, new.name))
+    return renames
 
 
 def take(links: list[dict], n: int, series_of, snapshot: set[str], excluded_pairs: set[str],
@@ -141,6 +181,13 @@ def main(argv=None) -> int:
     n = DEV + a.blocks * BLOCK
     taken, skipped = take(links, n, series_of, snapshot, judged_pairs(), draw_expansion.heldout_series())
     gone = unavailable()
+    todo = {}
+    for link in taken:
+        meta = fulltext.text(link["citing_doi"])
+        if not meta.get("route") and meta.get("outcome") not in NOT_PAPERS:
+            todo[link["citing_doi"]] = fulltext.openalex(link["citing_doi"]).get("title") or ""
+    for old, new in match_saved(todo):
+        print(f"matched a saved paper by its first pages: {old} -> {new}")
     rows = []
     for i, link in enumerate(taken):
         meta = fulltext.text(link["citing_doi"])
