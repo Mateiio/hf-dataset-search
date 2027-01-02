@@ -37,7 +37,10 @@ from __future__ import annotations
 
 import re
 
-_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\[\"“])")
+# No boundary after "et al.", "e.g.", "i.e.", "Fig." or "Figs.": a citation such as
+# "Shaver et al. (2016)" stays in its sentence.
+_SENT = re.compile(r"(?<=[.!?])(?<!\bal\.)(?<!e\.g\.)(?<!i\.e\.)(?<!\bFig\.)(?<!Figs\.)"
+                   r"\s+(?=[A-Z(\[\"“])")
 _GENERIC = re.compile(
     r"Environmental Data Initiative|\bEDI\b|LTER (?:Network )?Data Portal|"
     r"lternet\.edu|edirepository\.org|portal\.edirepository", re.I)
@@ -199,18 +202,21 @@ def patterns(ds: dict) -> list[tuple[str, re.Pattern]]:
     core = _norm(title.split(":")[-1] if ":" in title else title)
     if len(core.split()) >= 4:
         out.append(("title", re.compile(r"\s+".join(map(re.escape, core.split())), re.I)))
+    n = 0
     for c in ds.get("creators") or []:
         s = _surname(c)
         if s and ds.get("year"):
             out.append(("author_year", _author_year_pattern(s, str(ds["year"]))))
-            break
+            n += 1
+            if n == 2:
+                break
     return out
 
 
 def _author_year_pattern(surname: str, year: str) -> re.Pattern:
     """(Surname 2019), (Surname et al., 2019), Surname and X (2019), Surname et al. 2019a."""
     s = re.escape(surname)
-    return re.compile(rf"\b{s}\b[^.;()\n]{{0,40}}?\(?\b{year}[a-z]?\b")
+    return re.compile(rf"\b{s}\b[^;()\n]{{0,40}}?\(?\b{year}[a-z]?\b")
 
 
 # ------------------------------------------------------- reference entries
@@ -276,7 +282,7 @@ def marker_pattern(label: dict) -> re.Pattern | None:
     if label["style"] == "author" and years:
         alt = "|".join(re.escape(y.rstrip("abc")) for y in years)
         s = re.escape(label["surname"])
-        return re.compile(rf"\b{s}\b[^.;()\n]{{0,40}}?\(?\b(?:{alt})[a-z]?\b")
+        return re.compile(rf"\b{s}\b[^;()\n]{{0,40}}?\(?\b(?:{alt})[a-z]?\b")
     return None
 
 
@@ -298,6 +304,7 @@ def find(text: str, ds: dict, max_per_kind: int = 3,
         norm_chars.append(c)
         back.append(i)
     ntext = "".join(norm_chars)
+    da_spans = [(a, b) for a, b in biblio if a != reflist_start]
 
     hits: list[dict] = []
     seen: set[tuple[int, int]] = set()
@@ -322,6 +329,7 @@ def find(text: str, ds: dict, max_per_kind: int = 3,
                      "in_reference_list": in_spans(s0, biblio) or kind == "title" or
                      (kind in ("doi", "package_id") and (looks_like_entry(s) or
                                                          (core_title and core_title in _norm(s)))),
+                     "in_data_statement": in_spans(s0, da_spans),
                      "sentence": s}
                 if extra:
                     h.update(extra)
@@ -365,7 +373,6 @@ def find(text: str, ds: dict, max_per_kind: int = 3,
             key = f"{lab['style']}:{lab.get('n') or lab.get('surname')}:{lab.get('year')}"
             labels.setdefault(key, lab)
     body_end = reflist_start if reflist_start >= 0 else len(text)
-    da_spans = [(a, b) for a, b in biblio if a != reflist_start]
     for lab in labels.values():
         rx = marker_pattern(lab)
         if not rx:
@@ -394,6 +401,12 @@ def find(text: str, ds: dict, max_per_kind: int = 3,
 
 
 def best_query(hits: list[dict]) -> dict | None:
-    """The one body sentence to use as a query, or None if there is none."""
+    """The one sentence to use as a query: a body sentence; if there is none, a sentence of
+    the data-availability statement naming the dataset that is not itself a bare citation
+    entry; else None."""
     body = [h for h in hits if not h["in_reference_list"] and h["kind"] != "generic"]
-    return body[0] if body else None
+    if body:
+        return body[0]
+    da = [h for h in hits if h.get("in_data_statement") and h["kind"] != "generic"
+          and not looks_like_entry(h["sentence"])]
+    return da[0] if da else None

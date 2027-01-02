@@ -41,3 +41,29 @@ class PromptTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExtractTests(unittest.TestCase):
+    DS = {"doi": "10.6073/pasta/abc", "title": "Daily soil temperatures in experimental plots",
+          "creators": ["Shaver, Gaius"], "year": 2016, "scope": None, "identifier": None}
+
+    def test_et_al_author_year_is_found_in_the_body(self):
+        from edisearch.evalset import extract
+        text = ("Introduction\nSoil warmed by two degrees in the fertilized plots over twenty years "
+                "as recorded by Shaver et al. (2016) at the field station.\n")
+        best = extract.best_query(extract.find(text, self.DS))
+        self.assertIsNotNone(best)
+        self.assertIn("Shaver et al. (2016)", best["sentence"])
+
+    def test_a_data_statement_sentence_is_used_when_the_body_has_none(self):
+        from edisearch.evalset import extract
+        text = ("Results\nTemperatures rose steadily across all plots.\n"
+                "Data Availability Statement\nSoil temperature data (Shaver, 2016) are available from "
+                "the Environmental Data Initiative and were used for all analyses here.\n"
+                "References\nShaver, G. 2016. Daily soil temperatures in experimental plots. "
+                "doi:10.6073/pasta/abc\n")
+        hits = extract.find(text, self.DS, reflist_start=text.index("References"))
+        best = extract.best_query(hits)
+        self.assertIsNotNone(best)
+        self.assertTrue(best["in_data_statement"])
+        self.assertIn("are available", best["sentence"])
