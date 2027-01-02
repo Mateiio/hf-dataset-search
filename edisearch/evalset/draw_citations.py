@@ -67,6 +67,20 @@ def order(links: list[dict], seed: int = SEED) -> list[dict]:
     return rows
 
 
+def lookup(doi: str) -> dict:
+    """DataCite's record of a dataset DOI (cached). A DOI DataCite does not know, such as a
+    link whose DOI has text glued to its end, is cached as having no package."""
+    try:
+        return candidates.dataset(doi)
+    except RuntimeError as e:
+        if "HTTP 404" not in str(e):
+            raise
+        d = {"doi": doi, "package_id": None, "error": "not found in DataCite"}
+        candidates.DATASETS.mkdir(parents=True, exist_ok=True)
+        (candidates.DATASETS / f"{fulltext.slug(doi)}.json").write_text(json.dumps(d), encoding="utf-8")
+        return d
+
+
 def take(links: list[dict], n: int, series_of, snapshot: set[str], excluded_pairs: set[str],
          excluded_series: set[str], per_series: int = PER_SERIES) -> tuple[list[dict], Counter]:
     """The first n pairs of the order that pass the rules, and why the others were skipped.
@@ -120,7 +134,7 @@ def main(argv=None) -> int:
 
     def series_of(doi: str) -> str | None:
         if doi not in series_cache:
-            pid = candidates.dataset(doi).get("package_id")
+            pid = lookup(doi).get("package_id")
             series_cache[doi] = testset.series(pid) if pid else None
         return series_cache[doi]
 

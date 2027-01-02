@@ -45,5 +45,24 @@ class TakeTests(unittest.TestCase):
         self.assertEqual(dc.state({"route": None, "outcome": "non-doi"}, "x", set()), "not a paper")
 
 
+class LookupTests(unittest.TestCase):
+    def test_a_doi_datacite_does_not_know_is_cached_as_no_package(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            with mock.patch.object(dc.candidates, "DATASETS", Path(d)), \
+                    mock.patch.object(dc.candidates.citations, "dataset",
+                                      side_effect=RuntimeError("datacite HTTP 404: x")):
+                self.assertIsNone(dc.lookup("10.6073/bad2015")["package_id"])
+                self.assertEqual(len(list(Path(d).iterdir())), 1)
+                self.assertIsNone(dc.lookup("10.6073/bad2015")["package_id"])   # from the cache
+            with mock.patch.object(dc.candidates, "DATASETS", Path(d)), \
+                    mock.patch.object(dc.candidates.citations, "dataset",
+                                      side_effect=RuntimeError("datacite HTTP 500: x")):
+                with self.assertRaises(RuntimeError):
+                    dc.lookup("10.6073/other")
+
+
 if __name__ == "__main__":
     unittest.main()
