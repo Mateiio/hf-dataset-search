@@ -37,6 +37,7 @@ import sys
 import time
 from collections import Counter
 from datetime import date
+from pathlib import Path
 
 from hf_search.settings import (CITATIONS_MIN_WORDS as MIN_WORDS, DEPTH, FOUND_TOP,
                                 TESTSET_ABSTRACT_CHARS as ABSTRACT_CHARS)
@@ -233,7 +234,8 @@ def judge(part: str) -> None:
 
 
 def _env() -> None:
-    gateway.load_env(os.environ.get("HF_SEARCH_ENV_FILE") or None)
+    env = os.environ.get("HF_SEARCH_ENV_FILE")
+    gateway.load_env(Path(env) if env else None)
 
 
 # ------------------------------------------------------------------ search
