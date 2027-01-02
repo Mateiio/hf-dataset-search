@@ -54,7 +54,7 @@ _NUM_ENTRY = re.compile(r"(?m)^\s*\[?(\d{1,3})[\].)]?\s+(?=[A-Z])")
 # "Surname, A.", "Surname AB,", "Surname, Firstname" -- a comma right after
 # the surname, or initials without one. "Data Initiative." has neither.
 _AUTHOR_ENTRY = re.compile(
-    r"(?m)^[\s•·*\-–]*([A-Z][A-Za-z'’\-]+(?: [A-Z][A-Za-z'’\-]+)?)"
+    r"(?m)^[\s•·*\-–]*(?:\[(?:dataset|data set|data)\]\s*)?([A-Z][A-Za-z'’\-]+(?: [A-Z][A-Za-z'’\-]+)?)"
     r"(?:,\s+[A-Z]|\s+[A-Z]{1,3}[.,\s])")
 
 # A sentence that is a citation rather than prose: it carries the DOI and a
@@ -96,9 +96,46 @@ _BACK_MATTER = re.compile(
     r"Video supplement|Conflicts? of interest|Funding|Disclaimer|Appendix [A-Z]?)\b[^\n]{0,30}$")
 
 
-def bibliography_spans(text: str, reflist_start: int) -> list[tuple[int, int]]:
+# Preprints and manuscripts number their lines; extracted text ends each
+# line with the number ("Lake Mendota Samples 340"). Such a number keeps a
+# heading from being read as one and glues onto the words of the sentence.
+# A text is line-numbered if at least 30% of its lines (and 30 lines) end in
+# a number and 80% of those numbers increase; the numbers are then replaced
+# by spaces, so every offset into the text stays the same.
+_LINE_NO = re.compile(r"(?m)[ \t](\d{1,4})[ \t]*$")
+
+
+def blank_line_numbers(text: str) -> str:
+    ms = list(_LINE_NO.finditer(text))
+    if len(ms) < 30 or len(ms) < 0.3 * (text.count("\n") + 1):
+        return text
+    nums = [int(m.group(1)) for m in ms]
+    if sum(b > a for a, b in zip(nums, nums[1:])) < 0.8 * (len(nums) - 1):
+        return text
+    out, i = [], 0
+    for m in ms:
+        out.append(text[i:m.start(1)] + " " * len(m.group(1)))
+        i = m.end(1)
+    return "".join(out) + text[i:]
+
+
+def _next_short_heading(text: str, start: int) -> int | None:
+    """Where the next heading-like line after `start` begins (as sentences() reads headings)."""
+    pos = text.find("\n", start)
+    while pos >= 0:
+        nl = text.find("\n", pos + 1)
+        line = text[pos + 1: nl if nl >= 0 else len(text)]
+        if line.strip() and _HEADING_LINE.match(line) and len(line.split()) <= 10:
+            return pos + 1
+        pos = nl
+    return None
+
+
+def bibliography_spans(text: str, reflist_start: int, line_numbered: bool = False) -> list[tuple[int, int]]:
     """Character spans that are bibliography-like: the reference list plus any
-    data-availability section."""
+    data-availability section. In a line-numbered text (blank_line_numbers) a
+    data-availability section also ends at the next heading-like line, since
+    its numbered headings were not marked as such."""
     spans = []
     if reflist_start >= 0:
         spans.append((reflist_start, len(text)))
@@ -109,6 +146,10 @@ def bibliography_spans(text: str, reflist_start: int) -> list[tuple[int, int]]:
             nxt = rx.search(text, m.end() + 1)
             if nxt and nxt.start() < end:
                 end = nxt.start()
+        if line_numbered:
+            nxt = _next_short_heading(text, m.end())
+            if nxt is not None and nxt < end:
+                end = nxt
         if reflist_start >= 0 and start < reflist_start < end:
             end = reflist_start
         spans.append((start, end))
@@ -247,7 +288,7 @@ def entry_label(text: str, span_start: int, hit_pos: int) -> dict | None:
                 "entry": entry.split("\n")[0][:200]}
     if last_auth:
         entry_start = span_start + last_auth.start()
-        entry = text[entry_start: hit_pos + 200].split("\n")[0]
+        entry = text[entry_start: hit_pos + 200].lstrip().split("\n")[0]
         ys = [a + b for a, b in _YEAR.findall(entry)]
         # APA puts the year after the authors, Copernicus and many others put
         # it last; a dataset title in between often carries its own years.
@@ -265,6 +306,21 @@ def _number_marker_pattern(n: int) -> re.Pattern:
         r"[\[(]\s*(?:\d{1,3}\s*[,;]\s*)*"
         rf"(?:{n}|(?:\d{{1,3}})\s*[–\-]\s*(?:\d{{1,3}}))"
         r"(?:\s*[,;]\s*\d{1,3})*\s*[\])]")
+
+
+# Superscript markers lose their formatting in extracted text and end up
+# glued to the word before them ("ice duration26;", "(NTL-LTER)14."). They
+# are looked for only in papers with no bracketed numeric marker, and only
+# for entries numbered 4 or more, so units and formulas (m2, km3) are not
+# taken for markers; formulas end in a capital letter (CO2, CH4), which the
+# look-behind excludes.
+_BRACKET_MARK = re.compile(r"\[\s*\d{1,3}(?:\s*[,;–\-]\s*\d{1,3})*\s*\]")
+SUPERSCRIPT_MIN = 4
+
+
+def _superscript_marker_pattern(n: int) -> re.Pattern:
+    """`duration26;`, `lakes)14.`, `changes5,27–29.` for entry n."""
+    return re.compile(r"(?<=[a-z)])\d{1,3}(?:[,–\-]\d{1,3})*(?=[\s.,;:])")
 
 
 def _in_range(match_text: str, n: int) -> bool:
@@ -291,8 +347,10 @@ def marker_pattern(label: dict) -> re.Pattern | None:
 def find(text: str, ds: dict, max_per_kind: int = 3,
          reflist_start: int = -1) -> list[dict]:
     """Sentences naming the dataset, strongest kind first, deduplicated."""
+    original = text
+    text = blank_line_numbers(text)
     sents = sentences(text)
-    biblio = bibliography_spans(text, reflist_start)
+    biblio = bibliography_spans(text, reflist_start, line_numbered=text is not original)
     title = ds.get("title") or ""
     core_title = _norm(title.split(":")[-1] if ":" in title else title)
     core_title = core_title if len(core_title.split()) >= 4 else ""
@@ -373,12 +431,13 @@ def find(text: str, ds: dict, max_per_kind: int = 3,
             key = f"{lab['style']}:{lab.get('n') or lab.get('surname')}:{lab.get('year')}"
             labels.setdefault(key, lab)
     body_end = reflist_start if reflist_start >= 0 else len(text)
+    superscript = not _BRACKET_MARK.search(text, 0, body_end)
     for lab in labels.values():
-        rx = marker_pattern(lab)
-        if not rx:
-            continue
+        rxs = [marker_pattern(lab)]
+        if superscript and lab["style"] == "number" and lab["n"] >= SUPERSCRIPT_MIN:
+            rxs.append(_superscript_marker_pattern(lab["n"]))
         n = 0
-        for m in rx.finditer(text, 0, body_end):
+        for m in (m for rx in rxs if rx for m in rx.finditer(text, 0, body_end)):
             if in_spans(m.start(), da_spans) or in_spans(m.start(), entry_sents):
                 continue
             if lab["style"] == "number" and not _in_range(m.group(0), lab["n"]):

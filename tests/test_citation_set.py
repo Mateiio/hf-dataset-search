@@ -99,3 +99,48 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(cs.choose(["no", None, "partly"]), 2)
         self.assertEqual(cs.choose(["no", "unclear"]), 0)
         self.assertEqual(cs.choose([]), 0)
+
+
+class ExtractionFixTests(unittest.TestCase):
+    """Fixes from the development part's papers with no candidate sentence (rules, Step 2, item 3b)."""
+
+    DS = {"doi": "10.6073/pasta/69b3391e13955392587413ecbfc7c298", "title": "Ice Duration - Madison Lakes Area",
+          "creators": ["Magnuson, John J"], "year": "2023"}
+
+    def test_a_split_edi_doi_leaves_no_fragment(self):
+        s = "Discharge at https://doi.org/10.6073/ pasta/4e1b5546 c7441c0a843d81 94dc14a2be was measured daily."
+        self.assertEqual(cs.mask(s), "Discharge at was measured daily.")
+
+    def test_superscript_markers_are_found_only_without_bracketed_markers(self):
+        from edisearch.evalset import extract
+        body = ("Ice cover shortened over the century5,6. EDI datasets analyzed included ice duration26; "
+                "nutrients and carbon41; and the area was 3 km2 in size.\n")
+        refs = ("References\n26. Magnuson, J. J. Ice Duration. Environmental Data Initiative "
+                "https://doi.org/10.6073/PASTA/69B3391E13955392587413ECBFC7C298 (2023).\n")
+        text = body + refs
+        hits = extract.find(text, self.DS, reflist_start=text.index("References"))
+        self.assertIn("ice duration26", " ".join(h["sentence"] for h in hits if h["kind"] == "marker"))
+        bracketed = "Earlier work [3] differs. " + text
+        hits = extract.find(bracketed, self.DS, reflist_start=bracketed.index("References"))
+        self.assertFalse([h for h in hits if h["kind"] == "marker"])
+
+    def test_a_dataset_tag_before_an_entry_keeps_its_author(self):
+        from edisearch.evalset import extract
+        text = ("Refs\n[dataset] Tang, J., 2017. Canopy fluorescence. "
+                "https://doi.org/10.6073/pasta/99c883ee28987ac32a98d621c7ec3bb6.\n")
+        lab = extract.entry_label(text, 5, text.index("10.6073"))
+        self.assertEqual((lab["style"], lab["surname"], lab["year"]), ("author", "Tang", "2017"))
+
+    def test_line_numbers_are_blanked_without_moving_offsets(self):
+        from edisearch.evalset import extract
+        text = "".join(f"Line of prose number {i} here {100 + i} \n" for i in range(40))
+        out = extract.blank_line_numbers(text)
+        self.assertEqual(len(out), len(text))
+        self.assertNotIn("139", out)
+        self.assertIn("number 39 here", out)
+
+        self.assertEqual(extract.blank_line_numbers("Plain.\n" * 40), "Plain.\n" * 40)
+
+    def test_superscript_markers_are_masked_but_units_kept(self):
+        self.assertEqual(cs.mask("EDI datasets included ice duration26; major ions42,43; plots of 3 m2."),
+                         "EDI datasets included ice duration; major ions; plots of 3 m2.")

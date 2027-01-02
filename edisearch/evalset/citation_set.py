@@ -73,18 +73,42 @@ _HASH = re.compile(r"\b[0-9a-f]{32}\b", re.I)      # an EDI package's checksum i
 _URL = re.compile(r"(?:https?://|www\.)[^\s,;)\]]+", re.I)
 _PKG = re.compile(r"\b(?:knb-lter-[a-z]+|edi)\.\d+(?:\.\d+)?\b", re.I)
 _NUM_MARK = re.compile(r"[\[(]\s*\d{1,3}(?:\s*[-–,]\s*\d{1,3})*\s*[\])]")
+# a superscript marker glued to the word before it ("duration26;", "lakes)14."); as in
+# extract, a lone number below 4 is kept, since it is more often a unit (m2, km3)
+_SUP_MARK = re.compile(r"(?<=[a-z)])(?:\d{1,3}\s*[,–\-]\s*)+\d{1,3}(?=[\s.,;:]|$)|(?<=[a-z)])(?:[4-9]|\d{2,3})(?=[\s.,;:]|$)")
 _YEAR = r"(?:19|20)\d{2}[a-z]?"
 _PAREN_CITE = re.compile(r"\((?=[^()]*[A-Z])(?=[^()]*\b" + _YEAR + r"\b)[^()]*\)")
 _NARRATIVE = re.compile(r"\b[A-Z][\w'’\-]+(?:\s+et\s+al\.?|\s+(?:and|&)\s+[A-Z][\w'’\-]+)?\s*\(\s*"
                         + _YEAR + r"(?:\s*[,;]\s*" + _YEAR + r")*\s*\)")
 
 
+# An EDI DOI whose 32-character checksum a PDF line break split with spaces
+# ("10.6073/ pasta/4e1b5546 c7441c0a843d81 94dc14a2be"): consumed up to its
+# 32 hex digits, so no fragment of it is left in the sentence.
+_PASTA = re.compile(r"(?:https?://)?(?:dx\.)?(?:doi\.\s?org/)?10\.\s?6073/\s?pasta/\s?", re.I)
+
+
+def _drop_pasta(s: str) -> str:
+    out, i = [], 0
+    for m in _PASTA.finditer(s):
+        if m.start() < i:
+            continue
+        j, hexes = m.end(), 0
+        while j < len(s) and hexes < 32 and (s[j] in "0123456789abcdefABCDEF" or s[j] == " "):
+            hexes += s[j] != " "
+            j += 1
+        if hexes == 32:
+            out.append(s[i:m.start()] + " ")
+            i = j
+    return "".join(out) + s[i:]
+
+
 def mask(sentence: str, title: str = "") -> str:
     """The sentence without the dataset's identifiers and the citation markers (Step 2, item 4)."""
-    s = sentence
+    s = _drop_pasta(sentence)
     if title.strip():
         s = re.sub(re.escape(title.strip().rstrip(".")), " ", s, flags=re.I)
-    for rx in (_DOI, _HASH, _URL, _PKG, _NARRATIVE, _PAREN_CITE, _NUM_MARK):
+    for rx in (_DOI, _HASH, _URL, _PKG, _NARRATIVE, _PAREN_CITE, _NUM_MARK, _SUP_MARK):
         s = rx.sub(" ", s)
     s = re.sub(r"\(\s*[,;]?\s*\)|\[\s*[,;]?\s*\]", " ", s)    # brackets left empty
     s = re.sub(r"\s+([,.;:)\]])", r"\1", s)
