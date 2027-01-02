@@ -247,7 +247,7 @@ The development part of the citation set gives a first view of sentences from ci
 
 *Table 5. Targets found (in the top 5) from the sentences of the development part of the citation set, for the two selections of one sentence per pair (Section 2.8). Primary: judge A says the sentence describes the data and judge B that it refers to this dataset. Development result, not a test.*
 
-Only 12 of the 55 sentences of selection J are primary, and no comparison with EDI's search can be significant with so few; on these, the semantic engine and hybrid-tf-idf found 8 targets, hybrid-bm25 9 and EDI's search 7. Most sentences from citing papers share few words with their dataset's metadata: 23 of the 55 of selection J have a word overlap below 0.20, and none of the engines found more than 1 of their targets (EDI's search 2). Many citing sentences say that a dataset was used or where it is available without describing it (judge A: 26 of 55), which no search can be expected to turn into the dataset.
+Only 12 of the 55 sentences of selection J are primary, and no comparison with EDI's search can be significant with so few; on these, the semantic engine and hybrid-tf-idf found 8 targets, hybrid-bm25 9 and EDI's search 7. Sentences from citing papers often share few words with their dataset's metadata: 23 of the 55 of selection J have a word overlap below 0.20, and none of the engines found more than 1 of their targets (EDI's search 2). Many citing sentences say that a dataset was used or where it is available without describing it (judge A: 26 of 55), which no search can be expected to turn into the dataset.
 
 ## 4. Discussion
 
