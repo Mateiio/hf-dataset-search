@@ -69,3 +69,33 @@ class ExtractTests(unittest.TestCase):
         self.assertIsNotNone(best)
         self.assertTrue(best["in_data_statement"])
         self.assertIn("are available", best["sentence"])
+
+
+class SelectionTests(unittest.TestCase):
+    """Step 2, item 3a: the ranking (selection R) and judge B's choice (selection J)."""
+
+    def hit(self, kind, start, sentence, ref=False, da=False):
+        return {"kind": kind, "char_start": start, "in_reference_list": ref,
+                "in_data_statement": da, "sentence": sentence}
+
+    def test_tiers_follow_how_a_sentence_points(self):
+        self.assertEqual(cs.tier(self.hit("doi", 0, ""), 0), 0)
+        self.assertEqual(cs.tier(self.hit("marker", 0, ""), 0), 0)
+        self.assertEqual(cs.tier(self.hit("author_year", 0, ""), cs.MIN_SHARED), 1)
+        self.assertEqual(cs.tier(self.hit("author_year", 0, "", da=True), 0), 2)
+        self.assertEqual(cs.tier(self.hit("author_year", 0, ""), cs.MIN_SHARED - 1), 3)
+
+    def test_rank_puts_strong_sentences_first_and_drops_short_and_entries(self):
+        hits = [self.hit("author_year", 10, "Rainfall was measured following Smith et al. (2019) at the sites."),
+                self.hit("marker", 50, "We used stream chemistry records from the long term site [4]."),
+                self.hit("doi", 90, "Smith J. 2019. Stream data. EDI. https://doi.org/10.6073/pasta/x", ref=True),
+                self.hit("author_year", 5, "See Smith (2019).")]
+        out = cs.rank(hits, None, "")
+        self.assertEqual([c["kind"] for c in out], ["marker", "author_year"])
+        self.assertEqual(out[0]["tier"], 0)
+
+    def test_j_takes_the_first_yes_then_the_first_partly_then_the_first(self):
+        self.assertEqual(cs.choose(["no", "partly", "yes", "yes"]), 2)
+        self.assertEqual(cs.choose(["no", None, "partly"]), 2)
+        self.assertEqual(cs.choose(["no", "unclear"]), 0)
+        self.assertEqual(cs.choose([]), 0)

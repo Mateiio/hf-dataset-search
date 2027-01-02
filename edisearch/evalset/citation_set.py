@@ -1,26 +1,31 @@
-"""The citation set's sentences: extract, mask, measure, judge, search (data/testset_citations.md).
+"""The citation set's sentences: extract, mask, rank, choose, judge, search (data/testset_citations.md).
 
-    python -m edisearch.evalset.citation_set sentences --part dev   extract and mask; word overlap
-    python -m edisearch.evalset.citation_set judge --part dev       judges A and B (Claude; costs money)
+    python -m edisearch.evalset.citation_set sentences --part dev   candidates: extract, mask, rank
+    python -m edisearch.evalset.citation_set judge --part dev       selections R and J; judges A and B (costs money)
     python -m edisearch.evalset.citation_set search --part dev      every engine and EDI's search
-    python -m edisearch.evalset.citation_set report --part dev      what was found, by group
+    python -m edisearch.evalset.citation_set report --part dev      what was found, for R and for J
 
 Reads local/citations/draw.json (edisearch.evalset.draw_citations). Only the development
 part may be searched before the test run of the frozen system (Step 7 of the rules); the
 `search` step refuses any other part.
 
-- sentences: for each pair whose paper is read, the sentence edisearch.evalset.extract marks
-  (best_query), masked (mask(): DOIs, URLs, EDI package ids, the dataset's title, citation
-  markers), and its word overlap with the dataset's title, abstract and keywords
-  (testset.overlap). Fewer than CITATIONS_MIN_WORDS content words: left out, counted.
+- sentences: for each pair whose paper is read, every candidate sentence edisearch.evalset.extract
+  finds (body sentences, and sentences of the data-availability statement that are not bare
+  citation entries), masked (mask()), with its word overlap and the number of content words it
+  shares with the dataset, ranked by how it points to the dataset (tier(); Step 2, item 3a).
+  Candidates with fewer than CITATIONS_MIN_WORDS content words are dropped.
   Writes local/citations/sentences-<part>.jsonl.
-- judge: judges A and B with the exact prompts of Step 4, quoted in the rules file and read
-  from it (prompts()), model JUDGE, no extended thinking. Every reply is appended to
-  data/citations/judgments.jsonl with the prompt's checksum, the model name the API returns,
-  the date and the tokens; a pair already judged is not sent again.
-- search: ranks of the dataset's series for each engine (ENGINES) and for EDI's search
-  (PORTAL_PARAMS, results not in the snapshot removed), to depth DEPTH.
-  Writes local/citations/search-<part>.json.
+- judge: selection R is the first candidate; selection J asks judge B about the first
+  CITATIONS_JUDGE_CANDIDATES candidates and takes the first "yes", else the first "partly",
+  else the first candidate. Then judges A and B answer for each selected sentence. The prompts
+  are the exact ones of Step 4, read from the rules file (prompts()); model JUDGE, no extended
+  thinking. Every reply goes to data/citations/judgments.jsonl with the prompt's checksum, the
+  model name the API returns, the date and the tokens; a prompt already answered is not sent
+  again. Writes local/citations/choices-<part>.json.
+- search: the selected sentences of both selections, each searched once by every engine
+  (ENGINES) and by EDI's search (PORTAL_PARAMS, results not in the snapshot removed), to depth
+  DEPTH. Writes local/citations/search-<part>.json.
+- report: the two selections side by side, then every sentence. local/citations/report-<part>.md.
 
 Keys (Anthropic for the judges, EDI for its search) are read by edisearch.gateway.load_env
 from .env, or from the file HF_SEARCH_ENV_FILE names; nothing prints a key.
@@ -34,13 +39,13 @@ import json
 import os
 import re
 import sys
-import time
 from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from hf_search.settings import (CITATIONS_MIN_WORDS as MIN_WORDS, DEPTH, FOUND_TOP,
-                                TESTSET_ABSTRACT_CHARS as ABSTRACT_CHARS)
+from hf_search.settings import (CITATIONS_JUDGE_CANDIDATES as JUDGE_CANDIDATES,
+                                CITATIONS_MIN_SHARED as MIN_SHARED, CITATIONS_MIN_WORDS as MIN_WORDS,
+                                DEPTH, FOUND_TOP, TESTSET_ABSTRACT_CHARS as ABSTRACT_CHARS)
 from edisearch import gateway
 from edisearch.evalset import candidates, draw_citations, extract, fulltext
 from edisearch.index import store
@@ -52,11 +57,14 @@ JUDGMENTS = DATA / "citations" / "judgments.jsonl"
 RULES = DATA / "testset_citations.md"
 JUDGE = "claude-opus-5-5"             # Step 4 of the rules; its settings entry joins [models] later
 JUDGE_MAX_TOKENS = 512
+PRICE_PER_MTOK = {"input": 4.00, "output": 20.00}   # Claude Opus 5.5, pricing page read 2027-01-01
 ENGINES = ["lexical", "bm25", "semantic", "hybrid", "hybrid-bm25"]
+SELECTIONS = {"R": "ranking", "J": "ranking and judge B"}
 LABELS = {"lexical": "tf-idf", "edi": "EDI's search"}
 REASONS = ("describes", "used", "availability", "other")
 MATCHES = ("yes", "partly", "no", "unclear")
 OVERLAP_GROUPS = ((0.0, 0.20), (0.20, 0.40), (0.40, 0.60), (0.60, 1.01))
+STRONG = ("doi", "package_id", "title", "marker")
 
 # ------------------------------------------------------------------ masking
 
@@ -81,11 +89,11 @@ def mask(sentence: str, title: str = "") -> str:
     s = re.sub(r"\(\s*[,;]?\s*\)|\[\s*[,;]?\s*\]", " ", s)    # brackets left empty
     s = re.sub(r"\s+([,.;:)\]])", r"\1", s)
     s = re.sub(r"([(\[])\s+", r"\1", s)
-    s = re.sub(r"[,;:]+(?=[.,;:])", "", s)                       # punctuation left doubled
+    s = re.sub(r"[,;:]+(?=[.,;:])", "", s)                    # punctuation left doubled
     return " ".join(s.split()).strip(" ,;:")
 
 
-# ------------------------------------------------------------------ sentences
+# ------------------------------------------------------------------ candidates
 
 def _by_series() -> dict:
     """Each dataset series of the snapshot: its record."""
@@ -103,6 +111,40 @@ def _path(kind: str, part: str):
     return OUT / f"{kind}-{part.replace(' ', '')}.{'jsonl' if kind == 'sentences' else 'json'}"
 
 
+def tier(hit: dict, shared: int) -> int:
+    """How a candidate points to the dataset, strongest first (Step 2, item 3a)."""
+    body = not hit["in_reference_list"]
+    if body and hit["kind"] in STRONG:
+        return 0
+    if body and hit["kind"] == "author_year" and shared >= MIN_SHARED:
+        return 1
+    if hit.get("in_data_statement"):
+        return 2
+    return 3
+
+
+def rank(hits: list[dict], rec, title: str) -> list[dict]:
+    """The candidate sentences of one pair, masked, measured and ranked."""
+    doc = testset.content_words(" ".join([rec.title, rec.abstract, " ".join(rec.keywords)])) if rec else set()
+    out, seen = [], set()
+    for h in hits:
+        if h["kind"] == "generic":
+            continue
+        if h["in_reference_list"] and not (h.get("in_data_statement") and not extract.looks_like_entry(h["sentence"])):
+            continue
+        masked = mask(h["sentence"], title)
+        words = testset.content_words(masked)
+        if len(words) < MIN_WORDS or masked in seen:
+            continue
+        seen.add(masked)
+        shared = len(words & doc)
+        out.append({"kind": h["kind"], "char_start": h["char_start"], "tier": tier(h, shared),
+                    "in_data_statement": bool(h.get("in_data_statement")), "sentence": h["sentence"],
+                    "masked": masked, "shared": shared,
+                    "overlap": round(testset.overlap(masked, rec), 3) if rec else None})
+    return sorted(out, key=lambda c: (c["tier"], c["char_start"]))
+
+
 def sentences(part: str) -> list[dict]:
     records = _by_series()
     rows, counts = [], Counter()
@@ -113,24 +155,19 @@ def sentences(part: str) -> list[dict]:
         doi = pair["citing_doi"]
         ds = candidates.dataset(pair["dataset_doi"])
         meta = fulltext.text(doi)
-        hits = extract.find(fulltext.read_text(doi), ds, reflist_start=meta.get("reflist_start", -1))
-        best = extract.best_query(hits)
-        if not best:
-            counts["no sentence naming the dataset"] += 1
-            continue
-        rec = records.get(pair["series"])
-        masked = mask(best["sentence"], ds.get("title") or "")
-        words = len(testset.content_words(masked))
-        keep = words >= MIN_WORDS
-        counts["kept" if keep else f"fewer than {MIN_WORDS} content words"] += 1
-        rows.append({"key": draw_citations.key(pair), "series": pair["series"], "citing_doi": doi,
-                     "kind": best["kind"], "sentence": best["sentence"], "masked": masked,
-                     "content_words": words, "kept": keep,
-                     "overlap": round(testset.overlap(masked, rec), 3) if rec else None})
+        hits = extract.find(fulltext.read_text(doi), ds, max_per_kind=5,
+                            reflist_start=meta.get("reflist_start", -1))
+        cands = rank(hits, records.get(pair["series"]), ds.get("title") or "")
+        counts["with candidates" if cands else "no candidate sentence"] += 1
+        if cands:
+            rows.append({"key": draw_citations.key(pair), "series": pair["series"], "citing_doi": doi,
+                         "candidates": cands})
     OUT.mkdir(parents=True, exist_ok=True)
     _path("sentences", part).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
                                         encoding="utf-8")
-    print(f"{part}: " + ", ".join(f"{k} {v}" for k, v in counts.most_common()))
+    n = Counter(len(r["candidates"]) for r in rows)
+    print(f"{part}: " + ", ".join(f"{k} {v}" for k, v in counts.most_common())
+          + f"; candidates per pair: " + ", ".join(f"{k}: {v}" for k, v in sorted(n.items())))
     return rows
 
 
@@ -159,6 +196,14 @@ def description(rec) -> dict:
             "abstract": " ".join(rec.abstract.split())[:ABSTRACT_CHARS]}
 
 
+def prompt_for(name: str, masked: str, rec, tpl: dict) -> str:
+    fill = {"sentence": masked, **(description(rec) if name == "B" else {})}
+    text = tpl[name]
+    for k, v in fill.items():
+        text = text.replace("{" + k + "}", v)
+    return text
+
+
 def parse_judgment(judge: str, reply: str) -> dict:
     """The judge's JSON object with allowed values; ValueError otherwise."""
     m = re.search(r"\{.*\}", reply, re.S)
@@ -174,8 +219,8 @@ def parse_judgment(judge: str, reply: str) -> dict:
     return {"match": obj["match"]}
 
 
-def judgments() -> dict[tuple[str, str], dict]:
-    """{(pair key, judge): the saved judgment} (the last answered one)."""
+def judgments() -> dict[str, dict]:
+    """{prompt checksum: the saved answered judgment}."""
     if not JUDGMENTS.exists():
         return {}
     out = {}
@@ -183,14 +228,57 @@ def judgments() -> dict[tuple[str, str], dict]:
         if l.strip():
             r = json.loads(l)
             if r.get("answer") is not None and r.get("model_requested") == JUDGE:
-                out[(r["key"], r["judge"])] = r
+                out[r["prompt_sha256"]] = r
     return out
 
 
-def _ask(text: str):
-    r = gateway._claude().messages.create(model=JUDGE, max_tokens=JUDGE_MAX_TOKENS,
-                                          messages=[{"role": "user", "content": text}])
-    return "".join(b.text for b in r.content if b.type == "text"), r
+def choose(answers: list[str | None]) -> int:
+    """Selection J: the first "yes", else the first "partly", else the first candidate."""
+    for wanted in ("yes", "partly"):
+        if wanted in answers:
+            return answers.index(wanted)
+    return 0
+
+
+class Judge:
+    """Asks JUDGE once per distinct prompt; every reply is saved."""
+
+    def __init__(self, part: str):
+        self.part, self.saved, self.tpl = part, judgments(), prompts()
+        self.tokens, self.sent = Counter(), 0
+
+    def answer(self, name: str, key: str, masked: str, rec) -> dict | None:
+        text = prompt_for(name, masked, rec, self.tpl)
+        sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        if sha in self.saved:
+            return self.saved[sha]["answer"]
+        answer, reply, r = None, "", None
+        for _ in range(2):                 # a bad reply is retried once (Step 4, item 3)
+            r = gateway._claude().messages.create(model=JUDGE, max_tokens=JUDGE_MAX_TOKENS,
+                                                  messages=[{"role": "user", "content": text}])
+            reply = "".join(b.text for b in r.content if b.type == "text")
+            self.tokens["input"] += r.usage.input_tokens
+            self.tokens["output"] += r.usage.output_tokens
+            self.sent += 1
+            try:
+                answer = parse_judgment(name, reply)
+                break
+            except (ValueError, json.JSONDecodeError):
+                continue
+        entry = {"key": key, "part": self.part, "judge": name, "sentence": masked,
+                 "model_requested": JUDGE, "model": r.model, "date": date.today().isoformat(),
+                 "prompt_sha256": sha, "input_tokens": r.usage.input_tokens,
+                 "output_tokens": r.usage.output_tokens, "reply": reply, "answer": answer}
+        JUDGMENTS.parent.mkdir(parents=True, exist_ok=True)
+        with JUDGMENTS.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        if answer is not None:
+            self.saved[sha] = entry
+        return answer
+
+    def usd(self) -> float:
+        return (self.tokens["input"] * PRICE_PER_MTOK["input"]
+                + self.tokens["output"] * PRICE_PER_MTOK["output"]) / 1e6
 
 
 def judge(part: str) -> None:
@@ -198,39 +286,20 @@ def judge(part: str) -> None:
     why = gateway.problem(JUDGE)
     if why:
         raise SystemExit(f"{JUDGE} can't be used here: {why}")
-    records, done, tpl = _by_series(), judgments(), prompts()
-    JUDGMENTS.parent.mkdir(parents=True, exist_ok=True)
-    tokens, sent = Counter(), 0
+    records, j, choices = _by_series(), Judge(part), {}
     for s in load_sentences(part):
-        if not s["kept"]:
-            continue
-        for name in ("A", "B"):
-            if (s["key"], name) in done:
-                continue
-            fill = {"sentence": s["masked"], **(description(records[s["series"]]) if name == "B" else {})}
-            text = tpl[name]
-            for k, v in fill.items():
-                text = text.replace("{" + k + "}", v)
-            answer, reply, r = None, "", None
-            for _ in range(2):                 # a bad reply is retried once (Step 4, item 3)
-                reply, r = _ask(text)
-                tokens["input"] += r.usage.input_tokens
-                tokens["output"] += r.usage.output_tokens
-                sent += 1
-                try:
-                    answer = parse_judgment(name, reply)
-                    break
-                except (ValueError, json.JSONDecodeError):
-                    continue
-            entry = {"key": s["key"], "part": part, "judge": name, "model_requested": JUDGE,
-                     "model": r.model, "date": date.today().isoformat(),
-                     "prompt_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
-                     "input_tokens": r.usage.input_tokens, "output_tokens": r.usage.output_tokens,
-                     "reply": reply, "answer": answer}
-            with JUDGMENTS.open("a", encoding="utf-8", newline="\n") as f:
-                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
-    usd = (tokens["input"] * 4.0 + tokens["output"] * 20.0) / 1e6   # Claude Opus 5.5 prices, read 2027-01-01
-    print(f"{part}: {sent} requests, {tokens['input']:,} input and {tokens['output']:,} output tokens, ${usd:.2f}")
+        rec, cands = records[s["series"]], s["candidates"]
+        b = [(j.answer("B", s["key"], c["masked"], rec) or {}).get("match")
+             for c in cands[:JUDGE_CANDIDATES]]
+        pick = {"R": 0, "J": choose(b), "judge_B_on_candidates": b}
+        for sel in SELECTIONS:
+            c = cands[pick[sel]]
+            pick[f"{sel}_A"] = j.answer("A", s["key"], c["masked"], rec)
+            pick[f"{sel}_B"] = j.answer("B", s["key"], c["masked"], rec)
+        choices[s["key"]] = pick
+    _path("choices", part).write_text(json.dumps(choices, indent=1), encoding="utf-8")
+    print(f"{part}: {j.sent} requests, {j.tokens['input']:,} input and {j.tokens['output']:,} "
+          f"output tokens, ${j.usd():.2f}")
 
 
 def _env() -> None:
@@ -240,6 +309,13 @@ def _env() -> None:
 
 # ------------------------------------------------------------------ search
 
+def _choices(part: str) -> dict:
+    p = _path("choices", part)
+    if not p.exists():
+        raise SystemExit(f"run the judge step for {part} first")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
 def search(part: str) -> dict:
     if part != "dev":
         raise SystemExit("only the development part is searched before the test run (rules, Step 7)")
@@ -247,20 +323,29 @@ def search(part: str) -> dict:
     records = store.load_records()
     snapshot = {testset.series(r.id) for r in records}
     engines = {m: store.get_engine(m, records) for m in ENGINES}
-    rows = []
+    choices = _choices(part)
+    p = _path("search", part)
+    done = json.loads(p.read_text(encoding="utf-8")).get("by_sentence", {}) if p.exists() else {}
+    by_sentence = {}
     for s in load_sentences(part):
-        if not s["kept"]:
-            continue
-        ranked, hits = portal.portal_ranked(s["masked"])
-        ranks = {"edi": portal.rank_in([p for p in ranked if p in snapshot][:DEPTH], [s["series"]])}
-        for m, eng in engines.items():
-            ranks[m] = portal.rank_in([portal.series(h.dataset) for h in eng.search(s["masked"], k=DEPTH)],
-                                      [s["series"]])
-        rows.append({"key": s["key"], "ranks": ranks, "edi_hits": hits})
-        print(f"\r{len(rows)} searched", end="", flush=True)
+        for sel in SELECTIONS:
+            c = s["candidates"][choices[s["key"]][sel]]
+            k = f"{s['series']}|{c['masked']}"
+            if k in by_sentence:
+                continue
+            if k in done:
+                by_sentence[k] = done[k]
+                continue
+            ranked, _ = portal.portal_ranked(c["masked"])
+            ranks = {"edi": portal.rank_in([x for x in ranked if x in snapshot][:DEPTH], [s["series"]])}
+            for m, eng in engines.items():
+                ranks[m] = portal.rank_in([portal.series(h.dataset) for h in eng.search(c["masked"], k=DEPTH)],
+                                          [s["series"]])
+            by_sentence[k] = ranks
+            print(f"\r{len(by_sentence)} searched", end="", flush=True)
     print()
-    out = {"date": date.today().isoformat(), "part": part, "depth": DEPTH, "rows": rows}
-    _path("search", part).write_text(json.dumps(out, indent=1), encoding="utf-8")
+    out = {"date": date.today().isoformat(), "part": part, "depth": DEPTH, "by_sentence": by_sentence}
+    p.write_text(json.dumps(out, indent=1), encoding="utf-8")
     return out
 
 
@@ -277,49 +362,75 @@ def _group(o: float) -> str:
     return "?"
 
 
-def report(part: str) -> str:
-    sents = {s["key"]: s for s in load_sentences(part) if s["kept"]}
-    res = json.loads(_path("search", part).read_text(encoding="utf-8"))
-    judged = judgments()
-    names = ["edi"] + ENGINES
+def selected(part: str, sel: str) -> list[dict]:
+    """The sentences of one selection, with their judgments and ranks."""
+    choices = _choices(part)
+    ranks = json.loads(_path("search", part).read_text(encoding="utf-8"))["by_sentence"]
     rows = []
-    for r in res["rows"]:
-        s = sents[r["key"]]
-        a, b = judged.get((r["key"], "A")), judged.get((r["key"], "B"))
-        rows.append({**s, "ranks": r["ranks"], "reason": a["answer"]["reason"] if a else "not judged",
-                     "match": b["answer"]["match"] if b else "not judged"})
+    for s in load_sentences(part):
+        ch = choices[s["key"]]
+        c = s["candidates"][ch[sel]]
+        a, b = ch.get(f"{sel}_A") or {}, ch.get(f"{sel}_B") or {}
+        rows.append({**c, "key": s["key"], "series": s["series"], "position": ch[sel] + 1,
+                     "reason": a.get("reason", "unanswered"), "match": b.get("match", "unanswered"),
+                     "ranks": ranks[f"{s['series']}|{c['masked']}"]})
+    return rows
+
+
+def report(part: str) -> str:
+    names = ["edi"] + ENGINES
+    head = "| Group | Sentences | " + " | ".join(LABELS.get(n, n) for n in names) + " |"
+    sep = "|---|---:|" + "---:|" * len(names)
 
     def line(label, group):
-        cells = [f"{sum(_found(x['ranks'][n]) for x in group)}" for n in names]
-        return f"| {label} | {len(group)} | " + " | ".join(cells) + " |"
+        return f"| {label} | {len(group)} | " + " | ".join(
+            str(sum(_found(x["ranks"][n]) for x in group)) for n in names) + " |"
 
-    head = "| Group | Sentences | " + " | ".join(LABELS.get(n, n) for n in names) + " |"
-    L = [f"# Citation set, {part} part: first results", "",
-         f"Found = the dataset's series in the top {FOUND_TOP}. Development part only; not a test.", "",
-         head, "|---|---:|" + "---:|" * len(names), line("All sentences", rows)]
-    primary = [x for x in rows if x["reason"] == "describes" and x["match"] == "yes"]
-    L.append(line("Primary (describes, and refers to this dataset)", primary))
-    for reason in REASONS:
-        L.append(line(f"Reason: {reason}", [x for x in rows if x["reason"] == reason]))
-    for m in MATCHES:
-        L.append(line(f"Refers to this dataset: {m}", [x for x in rows if x["match"] == m]))
-    for lo, hi in OVERLAP_GROUPS:
-        g = _group(lo)
-        L.append(line(f"Word overlap {g}", [x for x in rows if x["overlap"] is not None and _group(x["overlap"]) == g]))
-    L += ["", "Against EDI's search, primary sentences (higher / lower / tied):", ""]
-    for n in ENGINES:
-        hi = lo = 0
-        for x in primary:
-            e, o = x["ranks"]["edi"] or DEPTH + 1, x["ranks"][n] or DEPTH + 1
-            hi += o < e
-            lo += o > e
-        L.append(f"- {LABELS.get(n, n)}: {hi} / {lo} / {len(primary) - hi - lo}")
-    L += ["", "## Every sentence", ""]
-    for x in rows:
-        r = ", ".join(f"{LABELS.get(n, n)} {x['ranks'][n] or '-'}" for n in names)
-        L += [f"- {x['series']} ({x['reason']}, {x['match']}, overlap {x['overlap']}): {x['masked']}",
-              f"  - ranks: {r}"]
-    text = "\n".join(L) + "\n"
+    L = [f"# Citation set, {part} part: results for selections R and J", "",
+         f"Found = the dataset's series in the top {FOUND_TOP}. Development part only; not a test. "
+         "R: the first candidate sentence of the ranking. J: the first of the top "
+         f"{JUDGE_CANDIDATES} candidates judge B says refers to the dataset.", ""]
+    per = {sel: selected(part, sel) for sel in SELECTIONS}
+    L += ["## The two selections", "", head, sep]
+    for sel, rows in per.items():
+        primary = [x for x in rows if x["reason"] == "describes" and x["match"] == "yes"]
+        L += [line(f"{sel}: all", rows), line(f"{sel}: primary (describes, refers to this dataset)", primary)]
+    differ = sum(a["masked"] != b["masked"] for a, b in zip(per["R"], per["J"]))
+    L += ["", f"J chose a different sentence from R for {differ} of {len(per['R'])} pairs.", ""]
+    for sel, rows in per.items():
+        L += [f"## Selection {sel} ({SELECTIONS[sel]})", "", head, sep]
+        primary = [x for x in rows if x["reason"] == "describes" and x["match"] == "yes"]
+        L.append(line("All sentences", rows))
+        L.append(line("Primary (describes, and refers to this dataset)", primary))
+        for reason in REASONS:
+            L.append(line(f"Reason: {reason}", [x for x in rows if x["reason"] == reason]))
+        for m in MATCHES:
+            L.append(line(f"Refers to this dataset: {m}", [x for x in rows if x["match"] == m]))
+        for lo, _ in OVERLAP_GROUPS:
+            g = _group(lo)
+            L.append(line(f"Word overlap {g}",
+                          [x for x in rows if x["overlap"] is not None and _group(x["overlap"]) == g]))
+        L += ["", "Against EDI's search, primary sentences (higher / lower / tied):", ""]
+        for n in ENGINES:
+            hi = lo = 0
+            for x in primary:
+                e, o = x["ranks"]["edi"] or DEPTH + 1, x["ranks"][n] or DEPTH + 1
+                hi += o < e
+                lo += o > e
+            L.append(f"- {LABELS.get(n, n)}: {hi} / {lo} / {len(primary) - hi - lo}")
+        L.append("")
+    L += ["## Every pair", ""]
+    for r, j in zip(per["R"], per["J"]):
+        for sel, x in (("R", r), ("J", j)):
+            if sel == "J" and x["masked"] == r["masked"]:
+                L.append("  - J: the same sentence")
+                continue
+            rk = ", ".join(f"{LABELS.get(n, n)} {x['ranks'][n] or '-'}" for n in names)
+            L += [f"- {x['series']}" if sel == "R" else "",
+                  f"  - {sel} (candidate {x['position']}, {x['kind']}, {x['reason']}, refers: {x['match']}, "
+                  f"overlap {x['overlap']}): {x['masked']}",
+                  f"    - ranks: {rk}"]
+    text = "\n".join(l for l in L if l is not None) + "\n"
     (OUT / f"report-{part}.md").write_text(text, encoding="utf-8")
     return text
 
