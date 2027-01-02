@@ -88,15 +88,18 @@ class MatchSavedTests(unittest.TestCase):
         pages = {"10380569.pdf": "Long-term studies ... doi 10.1640/0002-8444-112.4.251 ...",
                  "tundra.pdf": "OPEN ACCESS Species community shifts in fertilized tundra affect decomposition",
                  "mystery.pdf": "nothing listed here",
-                 "two.pdf": "cites 10.1/a and 10.1/b"}
+                 "two.pdf": "cites 10.1/a and 10.1/b",
+                 "am.pdf": "1 1 Effects of mangrove encroachment on tidal wetland plant in the 2 Western Gulf"}
         papers = {"10.1640/0002-8444-112.4.251": "Long-term Studies of Annual Variation",
                   "10.1139/as-2025-0083": "Species community shifts in fertilized tundra affect decomposition",
-                  "10.1/a": "", "10.1/b": ""}
+                  "10.1/a": "", "10.1/b": "",
+                  "10.1016/j.ecss.2020.106767": "Effects of mangrove encroachment on tidal wetland plant in the Western Gulf"}
         with tempfile.TemporaryDirectory() as d, mock.patch.object(fulltext, "MANUAL", Path(d)):
             for name in pages:
                 (Path(d) / name).write_bytes(b"%PDF-1.4")
             renames = dc.match_saved(papers, read=lambda f: pages[f.name])
             self.assertEqual(sorted(renames), [("10380569.pdf", "10.1640_0002-8444-112.4.251.pdf"),
+                                               ("am.pdf", "10.1016_j.ecss.2020.106767.pdf"),
                                                ("tundra.pdf", "10.1139_as-2025-0083.pdf")])
             self.assertTrue((Path(d) / "mystery.pdf").exists())
             self.assertTrue((Path(d) / "two.pdf").exists())     # two listed DOIs: left alone

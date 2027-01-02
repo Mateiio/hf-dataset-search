@@ -83,7 +83,9 @@ def lookup(doi: str) -> dict:
 
 
 def _norm(text: str) -> str:
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", text.lower()).split())
+    """Lowercase words only: punctuation and stand-alone numbers dropped (a manuscript's
+    margin line numbers fall inside its title)."""
+    return " ".join(w for w in re.sub(r"[^a-z0-9]+", " ", text.lower()).split() if not w.isdigit())
 
 
 def first_pages(path, n: int = 2) -> str:
