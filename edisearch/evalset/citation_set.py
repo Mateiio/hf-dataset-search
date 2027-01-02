@@ -59,7 +59,8 @@ OVERLAP_GROUPS = ((0.0, 0.20), (0.20, 0.40), (0.40, 0.60), (0.60, 1.01))
 
 # ------------------------------------------------------------------ masking
 
-_DOI = re.compile(r"(?:https?://)?(?:dx\.)?(?:doi\.org/)?\b10\.\d{4,9}/[^\s,;)\]]+", re.I)
+_DOI = re.compile(r"(?:https?://)?(?:dx\.)?(?:doi\.org/)?\b10\.\d{4,9}/\s?[^\s,;)\]]+", re.I)
+_HASH = re.compile(r"\b[0-9a-f]{32}\b", re.I)      # an EDI package's checksum id, as in pasta/<hash>
 _URL = re.compile(r"(?:https?://|www\.)[^\s,;)\]]+", re.I)
 _PKG = re.compile(r"\b(?:knb-lter-[a-z]+|edi)\.\d+(?:\.\d+)?\b", re.I)
 _NUM_MARK = re.compile(r"[\[(]\s*\d{1,3}(?:\s*[-–,]\s*\d{1,3})*\s*[\])]")
@@ -74,12 +75,12 @@ def mask(sentence: str, title: str = "") -> str:
     s = sentence
     if title.strip():
         s = re.sub(re.escape(title.strip().rstrip(".")), " ", s, flags=re.I)
-    for rx in (_DOI, _URL, _PKG, _NARRATIVE, _PAREN_CITE, _NUM_MARK):
+    for rx in (_DOI, _HASH, _URL, _PKG, _NARRATIVE, _PAREN_CITE, _NUM_MARK):
         s = rx.sub(" ", s)
     s = re.sub(r"\(\s*[,;]?\s*\)|\[\s*[,;]?\s*\]", " ", s)    # brackets left empty
     s = re.sub(r"\s+([,.;:)\]])", r"\1", s)
     s = re.sub(r"([(\[])\s+", r"\1", s)
-    s = re.sub(r"([,;:])\1+", r"\1", s)
+    s = re.sub(r"[,;:]+(?=[.,;:])", "", s)                       # punctuation left doubled
     return " ".join(s.split()).strip(" ,;:")
 
 

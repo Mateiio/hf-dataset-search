@@ -14,6 +14,8 @@ class MaskTests(unittest.TestCase):
         self.assertIn("2003-2017", cs.mask("rainfall (2003-2017) at the site"))
         self.assertEqual(cs.mask("as shown by Smith et al. (2019), soils warmed"), "as shown by, soils warmed")
         self.assertEqual(cs.mask("data (12-15) and 10.1234/x.y"), "data and")
+        self.assertEqual(cs.mask("available: 10.6073/ pasta/1de25c7fd5bc23dc39171d66b29652ac; "
+                                 "1030af44239528ce4e17f7f585d00462."), "available.")
 
     def test_the_title_is_removed_case_ignored(self):
         self.assertEqual(cs.mask("We used the Ice Duration Of Lakes data.", "ice duration of lakes"),
