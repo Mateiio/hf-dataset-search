@@ -370,6 +370,46 @@ range = "not investigated"
 chosen_on = "not tuned (set directly)"
 evidence = "91dc671"
 
+[test_sets.CITATIONS_SEED]
+value = 20270101
+label = "Seed of the citation set"
+controls = "the order in which citation links are taken (edisearch.evalset.draw_citations)"
+range = "none (a seed)"
+chosen_on = "not tuned (a seed)"
+evidence = "data/testset_citations.md (decided 2027-01-01)"
+
+[test_sets.CITATIONS_PER_SERIES]
+value = 5
+label = "Citing papers per dataset, citation set"
+controls = "how many (dataset, paper) pairs one dataset series can give, so much-cited datasets do not dominate"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md (decided 2027-01-01)"
+
+[test_sets.CITATIONS_DEV]
+value = 100
+label = "Development pairs, citation set"
+controls = "the first pairs taken, used only to develop the extraction, the masking and the judges' prompts"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md (decided 2027-01-01)"
+
+[test_sets.CITATIONS_BLOCK]
+value = 100
+label = "Pairs per block, citation set"
+controls = "the test part grows by whole blocks, each complete only when every paper in it is read or marked unavailable"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md (decided 2027-01-01)"
+
+[test_sets.CITATIONS_MIN_WORDS]
+value = 4
+label = "Fewest content words, citation set"
+controls = "a masked sentence with fewer content words is left out"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md (decided 2027-01-01)"
+
 # --- Evaluation (edisearch.measure.portal and the measurements built on it)
 
 [evaluation.DEPTH]
