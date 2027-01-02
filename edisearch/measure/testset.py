@@ -3,6 +3,9 @@
     python -m edisearch.measure.testset --show     the set's datasets, as the question writer saw them
     python -m edisearch.measure.testset --check    how many of each question's words its dataset uses
     ... --set heldout                              the same for the held-out set
+    ... --set train|validation|test [--batch K]    the new datasets of the training, validation
+                                                   and test sets (data/testset_expansion.md),
+                                                   all of them or batch K of EXPANSION_BATCH
 
 Two sets, made the same way (the keys "first" and "heldout" name them in code and files):
 - the search tuning set ("first"): 40 datasets, seed 20261206, `data/testset_ai.jsonl`.
@@ -39,6 +42,15 @@ any above DIFFERENT_MAX is flagged for rewording, and so is the set if their mea
 above DIFFERENT_MEAN_MAX. `--show` prints the first ABSTRACT_CHARS characters of
 each abstract, as the question writer saw them.
 
+The new sets (keys "train", "validation", "test"): the datasets the expansion drew
+(edisearch.measure.draw_expansion, local/expansion/draw.json), in the draw's order,
+which groups them by site. The training set's 80 earlier datasets keep their files
+above; "train" here is its 420 new ones. Their questions are written in batches of
+EXPANSION_BATCH (edisearch.measure.write_questions) into data/testset_train.jsonl,
+data/testset_validation.jsonl and data/testset_test.jsonl; `--check` checks the
+questions written so far and names the datasets still without questions. Once the
+question files are complete they hold the lists, and the draw is no longer needed.
+
 One target per question. A dataset often has near-twins (the same survey another
 year, another lake); a search that returns a twin first scores a miss here.
 """
@@ -54,7 +66,7 @@ import subprocess
 import sys
 
 from hf_search import eml
-from hf_search.settings import (TESTSET_ABSTRACT_CHARS as ABSTRACT_CHARS,
+from hf_search.settings import (EXPANSION_BATCH as BATCH, TESTSET_ABSTRACT_CHARS as ABSTRACT_CHARS,
                                 TESTSET_DIFFERENT_MAX as DIFFERENT_MAX,
                                 TESTSET_DIFFERENT_MEAN_MAX as DIFFERENT_MEAN_MAX,
                                 TESTSET_DRAWN_FROM as DRAWN_FROM,
@@ -71,10 +83,16 @@ from edisearch.paths import DATA, ROOT
 QUESTIONS = DATA / "testset_ai.jsonl"
 SETS = {"first": (SEED, QUESTIONS),
         "heldout": (TESTSET_HELDOUT_SEED, DATA / "testset_heldout.jsonl")}
+# The new sets: their datasets come from the draw until their question files are complete.
+EXPANSION = {"train": DATA / "testset_train.jsonl",
+             "validation": DATA / "testset_validation.jsonl",
+             "test": DATA / "testset_test.jsonl"}
+DRAW = ROOT / "local" / "expansion" / "draw.json"   # written by edisearch.measure.draw_expansion
 WRITTEN_BY = "Claude Opus 5.5 (AI)"
 # The paper's names for what a reader sees. The keys stay as they are in the data
 # files and caches ("people" is the curated set in edisearch.measure.weight and rewrite).
-SET_LABELS = {"first": "search tuning set", "heldout": "held-out set", "people": "curated set"}
+SET_LABELS = {"first": "search tuning set", "heldout": "held-out set", "people": "curated set",
+              "train": "training set (new datasets)", "validation": "validation set", "test": "test set"}
 KIND_LABELS = {"own_words": "metadata terms", "different_words": "paraphrased", "people": "curated set"}
 # The sets are fixed lists: the datasets in the files above. Both were drawn from the
 # corpus committed in this git commit. The archive changes, so a draw from a newer
@@ -94,8 +112,29 @@ def series(pid: str) -> str:
 
 
 def datasets(which: str = "first") -> list[str]:
-    """The fixed list: the dataset series of a test set, in file order."""
+    """The fixed list: the dataset series of a test set, in file order. For a new set,
+    the draw's list while it is on disk, else the question file's."""
+    if which in EXPANSION and DRAW.exists():
+        return [series(p) for p in json.loads(DRAW.read_text(encoding="utf-8"))["sets"][which]]
+    if which in EXPANSION and not EXPANSION[which].exists():
+        raise SystemExit("local/expansion/draw.json is missing: "
+                         "run python -m edisearch.measure.draw_expansion first")
     return [q["dataset"] for q in load_questions(which)]
+
+
+def batches(which: str) -> int:
+    """How many batches of BATCH datasets a set has."""
+    return -(-len(datasets(which)) // BATCH)
+
+
+def in_batch(which: str, batch: int | None = None) -> list[str]:
+    """The datasets of batch `batch` (from 1), or all of them; with their numbers in the set."""
+    wanted = datasets(which)
+    if batch is None:
+        return wanted
+    if not 1 <= batch <= batches(which):
+        raise SystemExit(f"the {SET_LABELS[which]} has batches 1 to {batches(which)}")
+    return wanted[(batch - 1) * BATCH: batch * BATCH]
 
 
 def drawn_corpus() -> tuple[list, dict]:
@@ -140,41 +179,73 @@ def content_words(text: str) -> set[str]:
     return {_stem(w) for w in _WORD.findall(text.lower()) if w not in _STOP}
 
 
+def _doc_words(record) -> set[str]:
+    return content_words(" ".join([record.title, record.abstract, " ".join(record.keywords)]))
+
+
+def shared_words(question: str, record) -> list[str]:
+    """The question's content words (as written, once each) found in the dataset's title, abstract, keywords."""
+    doc, out = _doc_words(record), []
+    for w in _WORD.findall(question.lower()):
+        if w not in _STOP and _stem(w) in doc and w not in out:
+            out.append(w)
+    return out
+
+
 def overlap(question: str, record) -> float:
     """Share of the question's content words found in the dataset's title, abstract, keywords."""
     q = content_words(question)
     if not q:
         return 0.0
-    doc = content_words(" ".join([record.title, record.abstract, " ".join(record.keywords)]))
-    return len(q & doc) / len(q)
+    return len(q & _doc_words(record)) / len(q)
+
+
+def questions_path(which: str):
+    return EXPANSION[which] if which in EXPANSION else SETS[which][1]
 
 
 def load_questions(which: str = "first") -> list[dict]:
-    path = SETS[which][1]
+    path = questions_path(which)
     if not path.exists():
         return []
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def show(which: str = "first") -> None:
-    by_series = {series(r.id): r for r in store.load_records()}
-    for i, s in enumerate(datasets(which), 1):
-        if s not in by_series:
-            print(f"### {i}. {s}  NOT IN THE CURRENT CORPUS")
-            print()
-            continue
-        r = by_series[s]
-        print(f"### {i}. {s}  [{store._CACHE_SCOPES.get(r.id)}]")
-        print(f"TITLE: {r.title}")
-        print(f"KEYWORDS: {', '.join(r.keywords[:15])}")
-        print(f"ABSTRACT: {' '.join(r.abstract.split())[:ABSTRACT_CHARS]}")
-        print()
+def by_series() -> dict:
+    """Each dataset series of the current corpus: its record."""
+    return {series(r.id): r for r in store.load_records()}
 
 
-def check(which: str = "first") -> int:
+def dataset_text(number: int, s: str, record=None) -> list[str]:
+    """One dataset as the question writer sees it: title, keywords, the abstract's start."""
+    if record is None:
+        return [f"### {number}. {s}  NOT IN THE CURRENT CORPUS"]
+    return [f"### {number}. {s}  [{store._CACHE_SCOPES.get(record.id)}]",
+            f"TITLE: {record.title}",
+            f"KEYWORDS: {', '.join(record.keywords[:15])}",
+            f"ABSTRACT: {' '.join(record.abstract.split())[:ABSTRACT_CHARS]}"]
+
+
+def show_text(which: str = "first", batch: int | None = None) -> str:
+    """The datasets of a set, or of one batch, as the question writer sees them."""
+    records = by_series()
+    first = 1 if batch is None else (batch - 1) * BATCH + 1
+    out = []
+    for i, s in enumerate(in_batch(which, batch), first):
+        out += dataset_text(i, s, records.get(s)) + [""]
+    return "\n".join(out)
+
+
+def show(which: str = "first", batch: int | None = None) -> None:
+    print(show_text(which, batch))
+
+
+def check(which: str = "first", batch: int | None = None) -> int:
     by_series = {series(r.id): r for r in store.load_records()}
-    wanted = datasets(which)
     qs = {q["dataset"]: q for q in load_questions(which)}
+    wanted = in_batch(which, batch)
+    unwritten = [s for s in wanted if s not in qs]          # a new set is written in batches
+    wanted = [s for s in wanted if s in qs]
     missing = [s for s in wanted if s not in by_series]     # gone from the archive since
     flagged = 0
     totals = {"own_words": [], "different_words": []}
@@ -196,24 +267,30 @@ def check(which: str = "first") -> int:
             print(f"\nMean overlap, {KIND_LABELS[kind]}: {sum(xs) / len(xs):.2f} (n={len(xs)})")
     if missing:
         print(f"\n{len(missing)} datasets of the set are no longer in the corpus: {', '.join(missing)}")
+    if unwritten:
+        print(f"\n{len(unwritten)} datasets without questions yet")
     print(f"\n{flagged} paraphrased questions above {DIFFERENT_MAX} overlap")
     diff = totals["different_words"]
     too_close = bool(diff) and sum(diff) / len(diff) > DIFFERENT_MEAN_MAX
     print(f"mean overlap of the paraphrased questions {'above' if too_close else 'within'} "
           f"the limit of {DIFFERENT_MEAN_MAX}")
-    return 1 if (missing or flagged or too_close) else 0
+    return 1 if (missing or flagged or too_close or unwritten) else 0
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--check", action="store_true")
-    ap.add_argument("--set", default="first", choices=list(SETS))
+    ap.add_argument("--set", default="first", choices=list(SETS) + list(EXPANSION))
+    ap.add_argument("--batch", type=int, help="a new set only: batch K of EXPANSION_BATCH datasets")
     a = ap.parse_args(argv)
+    sys.stdout.reconfigure(encoding="utf-8")   # abstracts hold characters a Windows console code page lacks
+    if a.batch is not None and a.set not in EXPANSION:
+        ap.error("--batch is for the new sets (train, validation, test)")
     if a.show:
-        show(a.set)
+        show(a.set, a.batch)
         return 0
-    return check(a.set)
+    return check(a.set, a.batch)
 
 
 if __name__ == "__main__":

@@ -330,6 +330,22 @@ range = "none (a seed)"
 chosen_on = "not tuned (a seed)"
 evidence = "runs/plan-test-set.md (decided 2026-12-31)"
 
+[test_sets.EXPANSION_BATCH]
+value = 50
+label = "Datasets per writing batch"
+controls = "how many datasets the question writer receives in one request; every batch gets the same instruction"
+range = "none (set directly)"
+chosen_on = "not tuned (set directly): fixed in data/testset_expansion.md before any question was written"
+evidence = "data/testset_expansion.md, Step 2"
+
+[test_sets.EXPANSION_OWN_MIN]
+value = 0.5
+label = "Least overlap of a question in metadata terms with its dataset"
+controls = "a writer's reply is rejected if any question in metadata terms shares less with the dataset it is labelled with, which catches questions attached to the wrong dataset"
+range = "none (set directly): the 720 datasets written before the check had at least 0.67"
+chosen_on = "not tuned (set directly), after validation batch 7's reply labelled one dataset with its running number"
+evidence = "data/testset_expansion.md, Step 2, item 4"
+
 [test_sets.CURATED_HELDOUT_SEED]
 value = 20261227
 label = "Seed of the curated held-out set"
