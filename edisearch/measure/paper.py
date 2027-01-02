@@ -164,9 +164,93 @@ def fig_agent() -> Path:
     ax.set_ylim(0, 112)
     ax.set_ylabel("% of runs", fontsize=8.5, color=INK2)
     ax.legend(frameon=False, fontsize=7.5, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.22))
-    out = FIG / "fig4-agent.png"
+    out = FIG / "fig5-agent.png"
     fig.tight_layout()
     fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
+FLOW_TOOLS = [  # (tool, what it does, the resource it reaches, what the resource is)
+    ("search_datasets", "ranks datasets for a query", "Search index",
+     "hybrid-tf-idf, w = 1.0,\nover 458 Harvard Forest datasets"),
+    ("describe_dataset", "title, years, place, methods,\ncolumns with units", "Dataset records",
+     "EML metadata of the\ndata snapshot"),
+    ("load_table", "downloads one table,\nshows rows and a summary", "Harvard Forest Data Archive",
+     "data tables, cached\nafter the first download"),
+    ("run_python", "runs a script the model writes", "Sandbox",
+     "no network; reads downloaded\ntables, writes in the run folder;\nat most 300 s per script"),
+    ("trend_over_years", "writes a trend script\n(OLS, Theil-Sen, Mann-Kendall)", None, None),
+    ("final_answer", "answer, datasets, figures,\ncaveats in fixed fields", "Answer",
+     "refused if a dataset id\nor figure is invalid"),
+]
+
+
+def fig_agent_flow() -> Path:
+    """The analysis agent's loop: the model, its six tools, what each tool reaches,
+    and what is saved. Drawn from FLOW_TOOLS; the limits are those of hf_analyst.config."""
+    from matplotlib.patches import FancyBboxPatch
+    from hf_analyst.config import MAX_STEPS, SCRIPT_TIMEOUT_S
+    fig, ax = plt.subplots(figsize=(9.6, 6.2), dpi=200)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 101)
+    ax.axis("off")
+    tint = {"model": "#e3eefb", "tool": "#f3f3f3", "res": "#ffffff", "out": "#fde9de"}
+
+    def box(x, y, w, h, title, sub="", kind="tool", mono=False):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1.2",
+                                    facecolor=tint[kind], edgecolor=INK2, linewidth=0.8))
+        cy = y + h / 2
+        if sub:
+            ax.text(x + w / 2, cy + 1.6, title, ha="center", va="bottom", fontsize=7.6, color=INK,
+                    weight="bold", family="monospace" if mono else None)
+            ax.text(x + w / 2, cy - 0.2, sub, ha="center", va="top", fontsize=6.3, color=INK2,
+                    linespacing=1.15)
+        else:
+            ax.text(x + w / 2, cy, title, ha="center", va="center", fontsize=7.6, color=INK,
+                    weight="bold", family="monospace" if mono else None)
+
+    def arrow(x0, y0, x1, y1, both=False, dashed=False, color=INK2):
+        ax.annotate("", xy=(x1, y1), xytext=(x0, y0),
+                    arrowprops=dict(arrowstyle="<|-|>" if both else "-|>", color=color, lw=0.9,
+                                    linestyle=(0, (3, 2)) if dashed else "-", shrinkA=0, shrinkB=0,
+                                    mutation_scale=7))
+
+    # question -> model
+    box(1, 53, 14, 14, "Question", "in plain language", "res")
+    box(22, 24, 17, 74, "Language model",
+        f"Claude Opus 5.5\nor gpt-oss:20b\n\ncalls one tool a turn\nand reads its result;\n"
+        f"at most {MAX_STEPS} model turns", "model")
+    arrow(15, 60, 22, 60)
+    # tools and what they reach
+    n = len(FLOW_TOOLS)
+    top, step, th = 100, 13.2, 11.5
+    ys = [top - i * step - th for i in range(n)]
+    for (name, does, res, what), y in zip(FLOW_TOOLS, ys):
+        box(46, y, 24, th, name, does, "tool", mono=True)
+        arrow(39, y + th / 2, 46, y + th / 2, both=True)
+        if res:
+            kind = "out" if name == "final_answer" else "res"
+            h = th if name != "run_python" else th + step
+            yy = y if name != "run_python" else y - step
+            box(74.5, yy, 25, h, res, what, kind)
+            arrow(70, y + th / 2, 74.5, y + th / 2)
+    y_trend = ys[4]
+    y_call = ys[0] + th / 2 + 1.2
+    arrow(70, y_trend + th / 2, 74.5, y_trend + th / 2)
+    ax.text(72.2, y_trend + th / 2 + 0.8, "script", fontsize=5.8, color=INK2, ha="center", va="bottom")
+    ax.text(42.5, y_call, "call / result", fontsize=6.2, color=INK2, ha="center", va="bottom")
+    # saved run and what reads it
+    y0, h0 = 0, 12
+    box(22, y0, 20, h0, "Run folder", "every model turn,\nscript and output", "out")
+    box(50, y0, 20, h0, "Quality measures", "computed by code\nfrom the saved runs", "out")
+    box(78, y0, 21, h0, "Review page", "answers with their\nevidence, for a person", "out")
+    arrow(30.5, 24, 30.5, y0 + h0, dashed=True)
+    arrow(42, y0 + h0 / 2, 50, y0 + h0 / 2)
+    arrow(70, y0 + h0 / 2, 78, y0 + h0 / 2)
+    ax.text(32, 18, "saved", fontsize=6.2, color=INK2, va="center")
+    out = FIG / "fig4-agent-flow.png"
+    fig.savefig(out, bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
     return out
 
@@ -273,7 +357,7 @@ def pdf() -> Path:
 def main() -> int:
     FIG.mkdir(parents=True, exist_ok=True)
     res = json.loads((DATA / "portal_compare.json").read_text(encoding="utf-8"))
-    for f in (fig_portal(res), fig_weights(weights()), fig_agent(), fig_rewrite(), pdf()):
+    for f in (fig_portal(res), fig_weights(weights()), fig_agent_flow(), fig_agent(), fig_rewrite(), pdf()):
         if f:
             print(f.relative_to(ROOT))
     return 0
