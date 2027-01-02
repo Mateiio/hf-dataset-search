@@ -23,9 +23,9 @@ HEADING = "## Appendix C. Settings"
 SETTINGS_LINK = "[hf_search/settings.toml](../hf_search/settings.toml)"
 INTRO = ("Every setting of the search engines and of the evaluation, and the embedding and language "
          f"models of the search side, as kept in the code repository ({SETTINGS_LINK}, from which this "
-         "appendix is generated).")
-TITLES = {"search": "**C1. Search settings**", "evaluation": "**C2. Evaluation settings**",
-          "models": "**C3. Models**"}
+         "appendix is generated), in Tables C1–C3.")
+TITLES = {"search": "**Table C1. Search settings**", "evaluation": "**Table C2. Evaluation settings**",
+          "models": "**Table C3. Models**"}
 
 # name -> (the entry it shares a row with, whose label the row takes, value of the row)
 PAIRS = {

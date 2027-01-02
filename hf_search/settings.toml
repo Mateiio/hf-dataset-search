@@ -122,7 +122,7 @@ evidence = "f856d77: 'a baseline should be the textbook thing'"
 [search.EMBED_MODEL]
 value = "bge-m3"
 label = "Embedding model"
-controls = "the embedding model that turns datasets and questions into vectors, for the semantic engine and the hybrids (hf_search.ollama, hf_search.semantic, edisearch.index.semantic)"
+controls = "the embedding model that turns datasets and questions into vectors, for the semantic engine and the hybrid search engines (hf_search.ollama, hf_search.semantic, edisearch.index.semantic)"
 range = "not investigated; other models listed as future work"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only"
@@ -147,30 +147,30 @@ evidence = "65f2107 (first commit), code comment only: Ollama returns HTTP 500 o
 value = 20
 label = "Fusion constant k"
 controls = "k in Equation (3): the constant added to each rank in the fusion (hf_search.hybrid.HybridIndex)"
-range = "10, 20, 40, 60 (SWEEP_CONSTANTS; paper section 2.5, Table 2 in section 3.2)"
+range = "10, 20, 40, 60 (SWEEP_CONSTANTS; paper section 2.5, Table 3 in section 3.2)"
 chosen_on = "search tuning set (80 questions) and curated set (26): 106 questions, chosen together with LEX_WEIGHT"
 evidence = "python -m edisearch.measure.sweep, grid SWEEP_WEIGHTS x SWEEP_CONSTANTS. History: 20 since 65f2107 (code comment only); the sweep script was written for this record, since the 2026-12-08 sweep, of 20 and 60, was not saved (runs/repro-log.md, 'Hybrid fix', step 4, names it only)"
 
 [search.HYBRID_LEXICAL_DEPTH]
 value = 60
 label = "Lexical results fused"
-controls = "results of the lexical engine fused by the hybrids (hf_search.hybrid.HybridIndex.search)"
+controls = "results of the lexical engine fused by the hybrid search engines (hf_search.hybrid.HybridIndex.search)"
 range = "not recorded"
 chosen_on = "not recorded"
 evidence = "65f2107 (first commit), code comment only"
 
 [search.LEX_WEIGHT]
 value = 0.5
-label = "Lexical weight w, EDI's hybrids"
-controls = "w in Equation (3), for the hybrids over EDI (edisearch.index.store.get_engine, edisearch.serve.server)"
+label = "Lexical weight w, EDI's hybrid search engines"
+controls = "w in Equation (3), for the hybrid search engines over EDI (edisearch.index.store.get_engine, edisearch.serve.server)"
 range = "1.0, 0.75, 0.5, 0.35, 0.25 (SWEEP_WEIGHTS), each with the fusion constants 10, 20, 40, 60 (SWEEP_CONSTANTS)"
 chosen_on = "search tuning set (80 questions) and curated set (26): 106 questions"
-evidence = "python -m edisearch.measure.sweep (grid SWEEP_WEIGHTS x SWEEP_CONSTANTS; paper section 2.5, Table 2 in section 3.2); adb9ea5 and runs/repro-log.md 'Hybrid fix' (2026-12-08: 1.0 vs 0.5); python -m edisearch.measure.weight (1.0 vs 0.5, also on the held-out set, written after w was fixed)"
+evidence = "python -m edisearch.measure.sweep (grid SWEEP_WEIGHTS x SWEEP_CONSTANTS; paper section 2.5, Table 3 in section 3.2); adb9ea5 and runs/repro-log.md 'Hybrid fix' (2026-12-08: 1.0 vs 0.5); python -m edisearch.measure.weight (1.0 vs 0.5, also on the held-out set, written after w was fixed)"
 
 [search.LEX_WEIGHT_HF]
 value = 1.0
-label = "Lexical weight w, Harvard Forest engine"
-controls = "w in the Harvard Forest engine: plain rank fusion (hf_search.hybrid.HybridIndex default; also edisearch.measure.reproduce's like-for-like run)"
+label = "Lexical weight w, Harvard Forest version of hybrid-tf-idf"
+controls = "w in the Harvard Forest version of hybrid-tf-idf: plain rank fusion (hf_search.hybrid.HybridIndex default; also edisearch.measure.reproduce's like-for-like run)"
 range = "not investigated: plain rank fusion, as in the original engine"
 chosen_on = "none"
 evidence = "65f2107 (first commit), code comment only"
@@ -178,7 +178,7 @@ evidence = "65f2107 (first commit), code comment only"
 [search.SWEEP_WEIGHTS]
 value = [1.0, 0.75, 0.5, 0.35, 0.25]
 label = "Values of w tried"
-controls = "values of w combined with each value of k on the 106 questions w and k were chosen on, Section 2.5 and Table 2 (edisearch.measure.sweep.WEIGHTS)"
+controls = "values of w combined with each value of k on the 106 questions w and k were chosen on, Section 2.5 and Table 3 (edisearch.measure.sweep.WEIGHTS)"
 range = "-"
 chosen_on = "set by hand: 1.0 (plain rank fusion), the chosen 0.5, and values on either side"
 evidence = "python -m edisearch.measure.sweep"
@@ -186,7 +186,7 @@ evidence = "python -m edisearch.measure.sweep"
 [search.SWEEP_CONSTANTS]
 value = [10, 20, 40, 60]
 label = "Values of k tried"
-controls = "values of k, the fusion constant, combined with each value of w on the same questions, Section 2.5 and Table 2 (edisearch.measure.sweep.CONSTANTS)"
+controls = "values of k, the fusion constant, combined with each value of w on the same questions, Section 2.5 and Table 3 (edisearch.measure.sweep.CONSTANTS)"
 range = "-"
 chosen_on = "set by hand: the 20 in use, the 60 of Cormack et al. (2009), and 10 and 40"
 evidence = "python -m edisearch.measure.sweep"
@@ -330,6 +330,22 @@ range = "none (a seed)"
 chosen_on = "not tuned (a seed)"
 evidence = "runs/plan-test-set.md (decided 2026-12-31)"
 
+[test_sets.EXPANSION_BATCH]
+value = 50
+label = "Datasets per writing batch"
+controls = "how many datasets the question writer receives in one request; every batch gets the same instruction"
+range = "none (set directly)"
+chosen_on = "not tuned (set directly): fixed in data/testset_expansion.md before any question was written"
+evidence = "data/testset_expansion.md, Step 2"
+
+[test_sets.EXPANSION_OWN_MIN]
+value = 0.5
+label = "Least overlap of a question in metadata terms with its dataset"
+controls = "a writer's reply is rejected if any question in metadata terms shares less with the dataset it is labelled with, which catches questions attached to the wrong dataset"
+range = "none (set directly): the 720 datasets written before the check had at least 0.67"
+chosen_on = "not tuned (set directly), after validation batch 7's reply labelled one dataset with its running number"
+evidence = "data/testset_expansion.md, Step 2, item 4"
+
 [test_sets.CURATED_HELDOUT_SEED]
 value = 20261227
 label = "Seed of the curated held-out set"
@@ -369,6 +385,62 @@ controls = "abstract length a dataset needs"
 range = "not investigated"
 chosen_on = "not tuned (set directly)"
 evidence = "91dc671"
+
+[test_sets.CITATIONS_SEED]
+value = 20270101
+label = "Seed of the citation set"
+controls = "the order in which citation links are taken (edisearch.evalset.draw_citations)"
+range = "none (a seed)"
+chosen_on = "not tuned (a seed)"
+evidence = "data/testset_citations.md (decided 2027-01-01)"
+
+[test_sets.CITATIONS_PER_SERIES]
+value = 5
+label = "Citing papers per dataset, citation set"
+controls = "how many (dataset, paper) pairs one dataset series can give, so much-cited datasets do not dominate"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md (decided 2027-01-01)"
+
+[test_sets.CITATIONS_DEV]
+value = 100
+label = "Development pairs, citation set"
+controls = "the first pairs taken, used only to develop the extraction, the masking and the judges' prompts"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md (decided 2027-01-01)"
+
+[test_sets.CITATIONS_BLOCK]
+value = 100
+label = "Pairs per block, citation set"
+controls = "the test part grows by whole blocks, each complete only when every paper in it is read or marked unavailable"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md (decided 2027-01-01)"
+
+[test_sets.CITATIONS_MIN_SHARED]
+value = 2
+label = "Shared words for a creator-and-year sentence, citation set"
+controls = "a body sentence found by the dataset's creator and year ranks with the strong candidates only if it shares this many content words with the dataset"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md, Step 2, item 3a (decided 2027-01-02)"
+
+[test_sets.CITATIONS_JUDGE_CANDIDATES]
+value = 5
+label = "Candidates judge B reads, citation set"
+controls = "in selection J, how many of a paper's ranked candidate sentences judge B answers for"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md, Step 2, item 3a (decided 2027-01-02)"
+
+[test_sets.CITATIONS_MIN_WORDS]
+value = 4
+label = "Fewest content words, citation set"
+controls = "a masked sentence with fewer content words is left out"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md (decided 2027-01-01)"
 
 # --- Evaluation (edisearch.measure.portal and the measurements built on it)
 
@@ -450,7 +522,7 @@ evidence = "edisearch.measure.weight.halves"
 [models.BGE_M3]
 value = "bge-m3"
 label = "bge-m3"
-used_for = "embedding model: turns datasets and questions into vectors, for the semantic engine and the hybrids (Section 2.2)"
+used_for = "embedding model: turns datasets and questions into vectors, for the semantic engine and the hybrid search engines (Section 2.2)"
 size = "566,703,104 parameters (about 567 million), 24 layers, 1,024-dimensional vectors, inputs up to 8,192 tokens, 16-bit (F16) weights"
 access = "run locally through Ollama"
 evidence = "Ollama /api/show for bge-m3: general.parameter_count, bert.block_count, bert.embedding_length, bert.context_length, quantization_level"

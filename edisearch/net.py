@@ -26,6 +26,17 @@ def _throttle(host: str) -> None:
     _last[host] = time.monotonic()
 
 
+def ascii_url(url: str) -> str:
+    """The URL with any non-ASCII character percent-encoded (and a non-ASCII host in IDNA),
+    since an HTTP request line must be ASCII. Characters already encoded are left alone."""
+    parts = urllib.parse.urlsplit(url)
+    host = parts.netloc.encode("idna").decode("ascii") if not parts.netloc.isascii() else parts.netloc
+    safe = "/:?#[]@!$&'()*+,;=%~-._"
+    return urllib.parse.urlunsplit((parts.scheme, host, urllib.parse.quote(parts.path, safe=safe),
+                                    urllib.parse.quote(parts.query, safe=safe),
+                                    urllib.parse.quote(parts.fragment, safe=safe)))
+
+
 def get(url: str, headers: dict | None = None, timeout: int = 120,
         retries: int = 3, data: bytes | None = None) -> tuple[int, bytes, str]:
     """(status, body, final_url). Status 0 means no HTTP answer; body is the error.
@@ -33,6 +44,7 @@ def get(url: str, headers: dict | None = None, timeout: int = 120,
     With `data` it is a POST. Headers are never logged here or anywhere else in
     this package: the PASTA+ client puts a credential in one.
     """
+    url = ascii_url(url)
     host = urllib.parse.urlsplit(url).netloc
     req = urllib.request.Request(url, data=data,
                                  headers={"User-Agent": USER_AGENT, **(headers or {})})
