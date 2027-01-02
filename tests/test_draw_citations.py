@@ -102,6 +102,11 @@ class MatchSavedTests(unittest.TestCase):
                                                ("am.pdf", "10.1016_j.ecss.2020.106767.pdf"),
                                                ("tundra.pdf", "10.1139_as-2025-0083.pdf")])
             self.assertTrue((Path(d) / "mystery.pdf").exists())
+            (Path(d) / "copy.pdf").write_bytes(b"%PDF-1.4")           # a second copy of a matched paper
+            self.assertEqual(dc.match_saved(papers, read=lambda f: {**pages, "copy.pdf": "OPEN ACCESS Species "
+                             "community shifts in fertilized tundra affect decomposition"}[f.name]),
+                             [("copy.pdf", "")])
+            self.assertFalse((Path(d) / "copy.pdf").exists())
             self.assertTrue((Path(d) / "two.pdf").exists())     # two listed DOIs: left alone
 
 

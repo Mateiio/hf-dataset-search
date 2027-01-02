@@ -98,10 +98,12 @@ def first_pages(path, n: int = 2) -> str:
 
 
 def match_saved(papers: dict[str, str], read=first_pages) -> list[tuple[str, str]]:
-    """Rename papers saved under any name to the name the draw looks for.
-    papers: {citing DOI: title} of the papers still to save. A file in the manual folder
-    that no paper is found under is matched by its first two pages: the one listed DOI
-    printed there, else the one listed title. Returns (old name, new name) per rename."""
+    """Rename papers saved under any name to the name the draw looks for, and remove copies.
+    papers: {citing DOI: title} of every paper taken. A file in the manual folder that no
+    paper is found under is matched by its first two pages: the one listed DOI printed
+    there, else the one listed title. If that paper has no file yet, the file is renamed
+    to its name; if it has one, the file is a second copy and is removed.
+    Returns (old name, new name, or "" for a removed copy) per file."""
     manual = fulltext.MANUAL
     if not manual.exists():
         return []
@@ -112,14 +114,19 @@ def match_saved(papers: dict[str, str], read=first_pages) -> list[tuple[str, str
             continue
         text = read(f)
         low, norm = text.lower(), _norm(text)
-        hits = [d for d in papers if fulltext.manual_file(d) is None and d.lower() in low]
+        hits = [d for d in papers if d.lower() in low]
         if len(hits) != 1:
-            hits = [d for d in papers if fulltext.manual_file(d) is None and papers[d]
-                    and len(_norm(papers[d])) > 20 and _norm(papers[d]) in norm]
-        if len(hits) == 1:
+            hits = [d for d in papers if papers[d] and len(_norm(papers[d])) > 20
+                    and _norm(papers[d]) in norm]
+        if len(hits) != 1:
+            continue
+        if fulltext.manual_file(hits[0]) is None:
             new = manual / f"{fulltext.slug(hits[0])}.pdf"
             f.rename(new)
             renames.append((f.name, new.name))
+        else:
+            f.unlink()
+            renames.append((f.name, ""))
     return renames
 
 
@@ -183,13 +190,14 @@ def main(argv=None) -> int:
     n = DEV + a.blocks * BLOCK
     taken, skipped = take(links, n, series_of, snapshot, judged_pairs(), draw_expansion.heldout_series())
     gone = unavailable()
-    todo = {}
+    papers = {}
     for link in taken:
         meta = fulltext.text(link["citing_doi"])
-        if not meta.get("route") and meta.get("outcome") not in NOT_PAPERS:
-            todo[link["citing_doi"]] = fulltext.openalex(link["citing_doi"]).get("title") or ""
-    for old, new in match_saved(todo):
-        print(f"matched a saved paper by its first pages: {old} -> {new}")
+        if meta.get("outcome") not in NOT_PAPERS:
+            papers[link["citing_doi"]] = fulltext.openalex(link["citing_doi"]).get("title") or ""
+    for old, new in match_saved(papers):
+        print(f"matched a saved paper by its first pages: {old} -> {new}" if new
+              else f"removed a second copy of a saved paper: {old}")
     rows = []
     for i, link in enumerate(taken):
         meta = fulltext.text(link["citing_doi"])
