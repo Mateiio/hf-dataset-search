@@ -14,7 +14,7 @@ part may be searched before the test run of the frozen system (Step 7 of the rul
   citation entries), masked (mask()), with its word overlap and the number of content words it
   shares with the dataset, ranked by how it points to the dataset (tier(); Step 2, item 3a).
   Candidates with fewer than CITATIONS_MIN_WORDS content words are dropped.
-  Writes local/citations/sentences-<part>.jsonl.
+  Writes data/citations/sentences-<part>.jsonl (committed: the papers are not).
 - judge: selection R is the first candidate; selection J asks judge B about the first
   CITATIONS_JUDGE_CANDIDATES candidates and takes the first "yes", else the first "partly",
   else the first candidate. Then judges A and B answer for each selected sentence. The prompts
@@ -132,7 +132,12 @@ def _draw(part: str) -> list[dict]:
 
 
 def _path(kind: str, part: str):
-    return OUT / f"{kind}-{part.replace(' ', '')}.{'jsonl' if kind == 'sentences' else 'json'}"
+    """The candidates are committed (data/citations/), since the papers they come from are not;
+    the choices and searches are rebuilt from them and the saved judgments (local/citations/)."""
+    name = part.replace(" ", "")
+    if kind == "sentences":
+        return DATA / "citations" / f"sentences-{name}.jsonl"
+    return OUT / f"{kind}-{name}.json"
 
 
 def tier(hit: dict, shared: int) -> int:
@@ -269,13 +274,19 @@ class Judge:
 
     def __init__(self, part: str):
         self.part, self.saved, self.tpl = part, judgments(), prompts()
-        self.tokens, self.sent = Counter(), 0
+        self.tokens, self.sent, self.ready = Counter(), 0, False
 
     def answer(self, name: str, key: str, masked: str, rec) -> dict | None:
         text = prompt_for(name, masked, rec, self.tpl)
         sha = hashlib.sha256(text.encode("utf-8")).hexdigest()
         if sha in self.saved:
             return self.saved[sha]["answer"]
+        if not self.ready:                 # the key is needed only when a prompt is sent
+            _env()
+            why = gateway.problem(JUDGE)
+            if why:
+                raise SystemExit(f"{JUDGE} can't be used here: {why}")
+            self.ready = True
         answer, reply, r = None, "", None
         for _ in range(2):                 # a bad reply is retried once (Step 4, item 3)
             r = gateway._claude().messages.create(model=JUDGE, max_tokens=JUDGE_MAX_TOKENS,
@@ -306,10 +317,6 @@ class Judge:
 
 
 def judge(part: str) -> None:
-    _env()
-    why = gateway.problem(JUDGE)
-    if why:
-        raise SystemExit(f"{JUDGE} can't be used here: {why}")
     records, j, choices = _by_series(), Judge(part), {}
     for s in load_sentences(part):
         rec, cands = records[s["series"]], s["candidates"]
