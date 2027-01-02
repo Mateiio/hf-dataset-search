@@ -4,7 +4,7 @@
     python -m edisearch.measure.sweep --json PATH     also write the ranks and the table
     python -m edisearch.measure.sweep --refresh       search again, ignoring the cache
 
-Paper section 2.5 (Table 2 in section 3.2): w in SWEEP_WEIGHTS {1.0, 0.75, 0.5,
+Paper section 2.5 (Table 3 in section 3.2): w in SWEEP_WEIGHTS {1.0, 0.75, 0.5,
 0.35, 0.25} and K in SWEEP_CONSTANTS {10, 20, 40, 60} (hf_search/settings.toml), for
 hybrid (tf-idf) and hybrid-bm25 over the EDI corpus, on the search tuning set
 (data/testset_ai.jsonl: 40 questions in metadata terms, 40 paraphrased) and the

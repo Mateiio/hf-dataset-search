@@ -58,5 +58,8 @@ reports/for-reader.html
 reports/portal-comparison.md
 reports/paper_hs_search.html
 reports/figures/
+# The paper PDF is built by python -m edisearch.measure.paper and read locally; it is
+# committed only at milestones (git add -f reports/paper_hs_search.pdf).
+reports/paper_hs_search.pdf
 data/results.jsonl
 data/portal_compare.json

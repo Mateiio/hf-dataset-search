@@ -39,7 +39,7 @@ INK, INK2, GRID = "#1f1f1f", "#6b6b6b", "#e7e7e7"
 
 NAMES = {"hybrid": "hybrid-tf-idf", "hybrid-bm25": "hybrid-bm25"}  # engine mode -> name in the paper
 
-GROUPS = [  # (label, test), in the column order of the paper's Table 1
+GROUPS = [  # (label, test), in the column order of the paper's Table 2
     ("Held-out,\nparaphrased (40)", lambda r: r["source"] == "ai heldout different words"),
     ("Held-out,\nmetadata terms (40)", lambda r: r["source"] == "ai heldout own words"),
     ("Search tuning,\nparaphrased (40)", lambda r: r["source"] == "ai different words"),
@@ -93,7 +93,7 @@ def fig_portal(res) -> Path:
     ax.set_ylim(0, 108)
     ax.set_ylabel("Target in top 5 (% of questions)", fontsize=8.5, color=INK2)
     ax.legend(frameon=False, fontsize=8, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.12))
-    out = FIG / "fig1-found-in-top5.png"
+    out = FIG / "fig2-found-in-top5.png"
     fig.tight_layout()
     fig.savefig(out)
     plt.close(fig)
@@ -139,7 +139,7 @@ def fig_weights(wt) -> Path:
     axes[0].set_ylabel("Paraphrased questions: targets in top 5 (of 40)", fontsize=8, color=INK2)
     axes[0].set_ylim(0, 20)
     axes[0].legend(frameon=False, fontsize=8, loc="lower right")
-    out = FIG / "fig2-fusion-weight.png"
+    out = FIG / "fig3-fusion-weight.png"
     fig.tight_layout()
     fig.savefig(out)
     plt.close(fig)
@@ -171,24 +171,24 @@ def fig_agent() -> Path:
     return out
 
 
-FLOW_TOOLS = [  # (tool, what it does, the resource it reaches, what the resource is)
-    ("search_datasets", "ranks datasets for a query", "Search index",
+FLOW_STAGES = [  # (stage, its tool name in hf_analyst, what it does, the resource it reaches, what that is)
+    ("Search stage", "search_datasets", "ranks datasets for a query", "Search index",
      "hybrid-tf-idf, w = 1.0,\nover 458 Harvard Forest datasets"),
-    ("describe_dataset", "title, years, place, methods,\ncolumns with units", "Dataset records",
+    ("Description stage", "describe_dataset", "title, years, methods, columns", "Dataset records",
      "EML metadata of the\ndata snapshot"),
-    ("load_table", "downloads one table,\nshows rows and a summary", "Harvard Forest Data Archive",
+    ("Loading stage", "load_table", "downloads one table", "Harvard Forest Data Archive",
      "data tables, cached\nafter the first download"),
-    ("run_python", "runs a script the model writes", "Sandbox",
+    ("Analysis stage", "run_python", "runs a script the model writes", "Sandbox",
      "no network; reads downloaded\ntables, writes in the run folder;\nat most 300 s per script"),
-    ("trend_over_years", "writes a trend script\n(OLS, Theil-Sen, Mann-Kendall)", None, None),
-    ("final_answer", "answer, datasets, figures,\ncaveats in fixed fields", "Answer",
+    ("Trend stage", "trend_over_years", "writes a trend script", None, None),
+    ("Answer stage", "final_answer", "the answer in fixed fields", "Answer",
      "refused if a dataset id\nor figure is invalid"),
 ]
 
 
 def fig_agent_flow() -> Path:
-    """The analysis agent's loop: the model, its six tools, what each tool reaches,
-    and what is saved. Drawn from FLOW_TOOLS; the limits are those of hf_analyst.config."""
+    """Figure 1, the analysis agent's loop: the model, its six stages (numbered as in the
+    paper's Section 2.7), what each stage reaches, and what is saved. Drawn from FLOW_STAGES; the limits are those of hf_analyst.config."""
     from matplotlib.patches import FancyBboxPatch
     from hf_analyst.config import MAX_STEPS, SCRIPT_TIMEOUT_S
     fig, ax = plt.subplots(figsize=(9.6, 6.2), dpi=200)
@@ -219,15 +219,15 @@ def fig_agent_flow() -> Path:
     # question -> model
     box(1, 53, 14, 14, "Question", "in plain language", "res")
     box(22, 24, 17, 74, "Language model",
-        f"Claude Opus 5.5\nor gpt-oss:20b\n\ncalls one tool a turn\nand reads its result;\n"
+        f"Claude Opus 5.5\nor gpt-oss:20b\n\ncalls one stage a turn\nand reads its result;\n"
         f"at most {MAX_STEPS} model turns", "model")
     arrow(15, 60, 22, 60)
     # tools and what they reach
-    n = len(FLOW_TOOLS)
+    n = len(FLOW_STAGES)
     top, step, th = 100, 13.2, 11.5
     ys = [top - i * step - th for i in range(n)]
-    for (name, does, res, what), y in zip(FLOW_TOOLS, ys):
-        box(46, y, 24, th, name, does, "tool", mono=True)
+    for k, ((stage, name, does, res, what), y) in enumerate(zip(FLOW_STAGES, ys), 1):
+        box(46, y, 24, th, f"{k}  {stage}", f"{name}\n{does}", "tool")
         arrow(39, y + th / 2, 46, y + th / 2, both=True)
         if res:
             kind = "out" if name == "final_answer" else "res"
@@ -249,7 +249,7 @@ def fig_agent_flow() -> Path:
     arrow(42, y0 + h0 / 2, 50, y0 + h0 / 2)
     arrow(70, y0 + h0 / 2, 78, y0 + h0 / 2)
     ax.text(32, 18, "saved", fontsize=6.2, color=INK2, va="center")
-    out = FIG / "fig4-agent-flow.png"
+    out = FIG / "fig1-agent-flow.png"
     fig.savefig(out, bbox_inches="tight", pad_inches=0.05)
     plt.close(fig)
     return out
@@ -293,7 +293,7 @@ def fig_rewrite() -> Path | None:
     ax.set_ylim(0, 80)
     ax.set_ylabel("Target in top 5, hybrid-bm25 (%)", fontsize=8.5, color=INK2)
     ax.legend(frameon=False, fontsize=8, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.13))
-    out = FIG / "fig3-rewrite.png"
+    out = FIG / "fig4-rewrite.png"
     fig.tight_layout()
     fig.savefig(out)
     plt.close(fig)
