@@ -36,6 +36,7 @@ from datetime import date
 
 from hf_search.settings import (CITATIONS_BLOCK as BLOCK, CITATIONS_DEV as DEV,
                                 CITATIONS_PER_SERIES as PER_SERIES, CITATIONS_SEED as SEED)
+from edisearch import net
 from edisearch.evalset import candidates, fulltext
 from edisearch.index import store
 from edisearch.measure import draw_expansion, testset
@@ -45,6 +46,7 @@ OUT = ROOT / "local" / "citations"
 UNAVAILABLE = DATA / "citations" / "unavailable.txt"
 VERDICTS = EVALSET / "verdicts.json"
 NOT_PAPERS = ("not-a-paper", "non-doi")
+DOI_CHECKS = EVALSET / "doi_checks.json"   # cache: citing DOI -> resolves at doi.org
 
 
 def key(link: dict) -> str:
@@ -161,11 +163,26 @@ def part(i: int) -> str:
     return "dev" if i < DEV else f"block {(i - DEV) // BLOCK + 1}"
 
 
-def state(meta: dict, doi: str, gone: set[str]) -> str:
+def resolves(doi: str) -> bool:
+    """Whether doi.org knows the DOI (its handle API; cached). A link whose citing DOI
+    does not resolve, such as a truncated one, can't be tied to any paper."""
+    cache = json.loads(DOI_CHECKS.read_text(encoding="utf-8")) if DOI_CHECKS.exists() else {}
+    if doi not in cache:
+        code, _, _ = net.get(f"https://doi.org/api/handles/{doi}")
+        if code not in (200, 404):
+            return True                     # no answer: assume it resolves, ask again next run
+        cache[doi] = code == 200
+        DOI_CHECKS.write_text(json.dumps(cache, indent=1, sort_keys=True), encoding="utf-8")
+    return cache[doi]
+
+
+def state(meta: dict, doi: str, gone: set[str], title: str = "x", check=resolves) -> str:
     if meta.get("route"):
         return "read"
     if meta.get("outcome") in NOT_PAPERS:
         return "not a paper"
+    if not title and not check(doi):
+        return "DOI not found"
     if doi.lower() in gone:
         return "unavailable"
     return "to save"
@@ -202,7 +219,8 @@ def main(argv=None) -> int:
     for i, link in enumerate(taken):
         meta = fulltext.text(link["citing_doi"])
         oa = fulltext.openalex(link["citing_doi"]) if not meta.get("route") else {}
-        rows.append({**link, "part": part(i), "state": state(meta, link["citing_doi"], gone),
+        rows.append({**link, "part": part(i),
+                     "state": state(meta, link["citing_doi"], gone, oa.get("title") if oa else "x"),
                      "outcome": meta.get("outcome"),
                      "paper": {k: oa.get(k) for k in ("title", "journal", "year")}})
         print(f"\r{i + 1}/{len(taken)} papers tried", end="", flush=True)

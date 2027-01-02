@@ -43,6 +43,10 @@ class TakeTests(unittest.TestCase):
         self.assertEqual(dc.state({"route": None, "outcome": "walled"}, "10.1/X", {"10.1/x"}), "unavailable")
         self.assertEqual(dc.state({"route": None, "outcome": "closed"}, "10.1/x", set()), "to save")
         self.assertEqual(dc.state({"route": None, "outcome": "non-doi"}, "x", set()), "not a paper")
+        closed = {"route": None, "outcome": "closed"}
+        self.assertEqual(dc.state(closed, "10.1/cut", set(), "", check=lambda d: False), "DOI not found")
+        self.assertEqual(dc.state(closed, "10.1/ok", set(), "", check=lambda d: True), "to save")
+        self.assertEqual(dc.state(closed, "10.1/t", set(), "A title", check=lambda d: False), "to save")
 
 
 class LookupTests(unittest.TestCase):
