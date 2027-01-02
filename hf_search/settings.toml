@@ -402,6 +402,22 @@ range = "not investigated"
 chosen_on = "not tuned (set directly)"
 evidence = "data/testset_citations.md (decided 2027-01-01)"
 
+[test_sets.CITATIONS_MIN_SHARED]
+value = 2
+label = "Shared words for a creator-and-year sentence, citation set"
+controls = "a body sentence found by the dataset's creator and year ranks with the strong candidates only if it shares this many content words with the dataset"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md, Step 2, item 3a (decided 2027-01-02)"
+
+[test_sets.CITATIONS_JUDGE_CANDIDATES]
+value = 5
+label = "Candidates judge B reads, citation set"
+controls = "in selection J, how many of a paper's ranked candidate sentences judge B answers for"
+range = "not investigated"
+chosen_on = "not tuned (set directly)"
+evidence = "data/testset_citations.md, Step 2, item 3a (decided 2027-01-02)"
+
 [test_sets.CITATIONS_MIN_WORDS]
 value = 4
 label = "Fewest content words, citation set"
