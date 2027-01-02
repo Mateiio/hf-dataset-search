@@ -123,6 +123,20 @@ def near_duplicates(which: str) -> list[tuple[float, str, str]]:
     return sorted(out, reverse=True)
 
 
+def _rewording_note() -> str:
+    """How many paraphrases went through the rewording pass, and what it did to their length."""
+    from edisearch.measure import write_questions
+    if not write_questions.REWORDING.exists():
+        return ""
+    rw = [json.loads(l) for l in write_questions.REWORDING.read_text(encoding="utf-8").splitlines() if l.strip()]
+    draft = mean(len(r["draft"].split()) for r in rw)
+    final = mean(len((r["reworded"] if r["kept"] == "reworded" else r["draft"]).split()) for r in rw)
+    return (f"{len(rw)} of the {sum(len(testset.load_questions(w)) for w in NEW)} paraphrases were reworded "
+            f"(Step 3a), but their first drafts were already {draft:.1f} words long ({final:.1f} after "
+            "rewording), so the length comes from the writing, not the rewording; why the writer wrote "
+            "longer questions this time is not known.")
+
+
 def pct(x: float) -> str:
     return f"{100 * x:.0f}%"
 
@@ -159,8 +173,8 @@ def report() -> str:
           f"(the author's: {pct(hu['year'])} and {pct(hu['named'])}). They give a search engine more "
           "to match than the author's questions do.",
           f"2. They are longer than the earlier AI sets' paraphrases ({earlier['words']:.1f} words, "
-          f"{pct(earlier['year'])} with a year), although the writer and its rules are the same; why is not known. Results on "
-          "the earlier sets may therefore not carry over, and the new questions may be easier to search.",
+          f"{pct(earlier['year'])} with a year), although the writer and its rules are the same. " + _rewording_note() +
+          " Results on the earlier sets may therefore not carry over, and the new questions may be easier to search.",
           f"3. No template dominates: the most used opening, \"{top_o}\", begins {top_n} of {len(new_all)}; "
           f"{pct(ai_shape['question_mark'])} end with a question mark and {pct(ai_shape['wh'])} open with a "
           "question word, so most are noun phrases, as typed into a search box.",
