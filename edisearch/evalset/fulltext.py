@@ -197,11 +197,17 @@ def manual_file(doi: str) -> Path | None:
     `data/evalset/manual/<doi-slug>.pdf` (or `.xml` for JATS). The slug is
     the DOI lowercased with everything but letters, digits, `.`, `_` and `-`
     replaced by `_`; `data/evalset/worksheet.md` prints it per walled pair.
+    The slug without its `10.<registrant>_` prefix is accepted too (for
+    10.1002/eap.2676, `eap.2676.pdf`), since a browser saves a paper under the
+    publisher's name, which is often the DOI's suffix.
     """
-    for ext in (".pdf", ".xml"):
-        p = MANUAL / f"{slug(doi)}{ext}"
-        if p.exists() and p.stat().st_size > 0:
-            return p
+    full = slug(doi)
+    names = [full] + ([full.split("_", 1)[1]] if re.match(r"10\.\d+_.", full) else [])
+    for name in names:
+        for ext in (".pdf", ".xml"):
+            p = MANUAL / f"{name}{ext}"
+            if p.exists() and p.stat().st_size > 0:
+                return p
     return None
 
 

@@ -64,5 +64,20 @@ class LookupTests(unittest.TestCase):
                     dc.lookup("10.6073/other")
 
 
+class ManualFileTests(unittest.TestCase):
+    def test_a_saved_paper_is_found_by_its_slug_or_by_the_doi_suffix(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from edisearch.evalset import fulltext
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(fulltext, "MANUAL", Path(d)):
+            self.assertIsNone(fulltext.manual_file("10.1002/essoar.10511088.1"))
+            (Path(d) / "essoar.10511088.1.pdf").write_bytes(b"%PDF-1.4")
+            self.assertEqual(fulltext.manual_file("10.1002/essoar.10511088.1").name, "essoar.10511088.1.pdf")
+            (Path(d) / "10.1002_eap.2676.pdf").write_bytes(b"%PDF-1.4")
+            self.assertEqual(fulltext.manual_file("10.1002/eap.2676").name, "10.1002_eap.2676.pdf")
+            self.assertIsNone(fulltext.manual_file("10.1002/other"))
+
+
 if __name__ == "__main__":
     unittest.main()
